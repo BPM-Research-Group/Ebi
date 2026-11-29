@@ -671,8 +671,8 @@ mod tests {
             .unwrap();
         let mut semantics = sdfa.to_semantics_trait();
 
-        let a = semantics.activity_key_mut().process_activity("a");
-        let b = semantics.activity_key_mut().process_activity("b");
+        let a = semantics.activity_key_mut().label_to_activity("a");
+        let b = semantics.activity_key_mut().label_to_activity("b");
 
         let trace = vec![b, b];
 
@@ -717,8 +717,8 @@ mod tests {
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
         let lang = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
 
-        let a = semantics.activity_key_mut().process_activity("a");
-        let b = semantics.activity_key_mut().process_activity("b");
+        let a = semantics.activity_key_mut().label_to_activity("a");
+        let b = semantics.activity_key_mut().label_to_activity("b");
 
         let alignment = semantics.align_language(lang).unwrap();
 
@@ -759,8 +759,8 @@ mod tests {
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
         let lang = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
 
-        let a = semantics.activity_key_mut().process_activity("a");
-        let b = semantics.activity_key_mut().process_activity("b");
+        let a = semantics.activity_key_mut().label_to_activity("a");
+        let b = semantics.activity_key_mut().label_to_activity("b");
 
         let alignment = semantics.align_language(lang).unwrap();
 
@@ -800,8 +800,8 @@ mod tests {
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
         let lang = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
 
-        let a = semantics.activity_key_mut().process_activity("a");
-        let b = semantics.activity_key_mut().process_activity("b");
+        let a = semantics.activity_key_mut().label_to_activity("a");
+        let b = semantics.activity_key_mut().label_to_activity("b");
 
         let alignment = semantics.align_language(lang).unwrap();
 
@@ -831,8 +831,8 @@ mod tests {
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
         let lang = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
 
-        let a = semantics.activity_key_mut().process_activity("a");
-        let b = semantics.activity_key_mut().process_activity("b");
+        let a = semantics.activity_key_mut().label_to_activity("a");
+        let b = semantics.activity_key_mut().label_to_activity("b");
 
         let alignment = semantics.align_language(lang).unwrap();
 
@@ -863,8 +863,8 @@ mod tests {
 
         let alignment = semantics.align_language(lang).unwrap();
 
-        let a = semantics.activity_key_mut().process_activity("a");
-        let b = semantics.activity_key_mut().process_activity("b");
+        let a = semantics.activity_key_mut().label_to_activity("a");
+        let b = semantics.activity_key_mut().label_to_activity("b");
 
         let correct_1 = vec![
             Move::SynchronousMove {

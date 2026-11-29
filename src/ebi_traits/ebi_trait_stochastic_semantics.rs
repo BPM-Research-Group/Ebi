@@ -10,6 +10,8 @@ use crate::{
         stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
     },
 };
+#[cfg(any(test, doctest, feature = "testactivities"))]
+use ebi_objects::ebi_activity_key::TestActivityKey;
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_objects::{
@@ -134,6 +136,18 @@ impl TranslateActivityKey for EbiTraitStochasticSemantics {
             EbiTraitStochasticSemantics::TreeMarking(semantics) => {
                 semantics.translate_using_activity_key(to_activity_key)
             }
+        }
+    }
+}
+
+#[cfg(any(test, doctest, feature = "testactivities"))]
+impl TestActivityKey for EbiTraitStochasticSemantics {
+    fn test_activity_key(&self) {
+        match self {
+            EbiTraitStochasticSemantics::Usize(sem) => sem.test_activity_key(),
+            EbiTraitStochasticSemantics::AutomatonState(sem) => sem.test_activity_key(),
+            EbiTraitStochasticSemantics::Marking(sem) => sem.test_activity_key(),
+            EbiTraitStochasticSemantics::TreeMarking(sem) => sem.test_activity_key(),
         }
     }
 }

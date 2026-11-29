@@ -322,7 +322,7 @@ impl<DState: Displayable, LState: Displayable>
                         log::debug!(
                             "\t\tconsider activity {:?} {}",
                             activity,
-                            self.activity_key().deprocess_activity(&activity)
+                            self.activity_key().activity_to_label(&activity)
                         );
 
                         let new_q_state =
@@ -612,7 +612,7 @@ mod tests {
         let enabled1 = slpn.get_deterministic_enabled_activities(&state1);
         assert_eq!(enabled1.len(), 2);
 
-        let a = slpn.activity_key_mut().process_activity("a");
+        let a = slpn.activity_key_mut().label_to_activity("a");
 
         let state2 = slpn.execute_deterministic_activity(&state1, a).unwrap();
         let enabled2 = slpn.get_deterministic_enabled_activities(&state2);
@@ -945,7 +945,7 @@ mod tests {
         assert_eq!(sdfa.get_deterministic_enabled_activities(&state).len(), 2);
 
         //take a b
-        let b = sdfa.activity_key_mut().process_activity("a");
+        let b = sdfa.activity_key_mut().label_to_activity("a");
         sdfa.execute_deterministic_activity(&state, b).unwrap();
 
         let semantics = EbiTraitStochasticDeterministicSemantics::AutomatonState(Box::new(sdfa));

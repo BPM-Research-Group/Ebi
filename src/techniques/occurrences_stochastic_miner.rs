@@ -46,7 +46,7 @@ impl OccurrencesStochasticMinerBPMN for BusinessProcessModelAndNotation {
         }
         for (trace, probability) in language.iter_traces_probabilities() {
             for log_activity in trace {
-                let model_activity = translator.translate_activity(log_activity);
+                let model_activity = translator.translate_activity(*log_activity);
                 model_activity2frequency
                     .entry(model_activity)
                     .and_modify(|f: &mut Fraction| *f += probability);
@@ -98,7 +98,7 @@ impl OccurrencesStochasticMinerLPN for LabelledPetriNet {
         }
         for (trace, probability) in language.iter_traces_probabilities() {
             for log_activity in trace {
-                let model_activity = translator.translate_activity(log_activity);
+                let model_activity = translator.translate_activity(*log_activity);
                 model_activity2frequency
                     .entry(model_activity)
                     .and_modify(|f: &mut Fraction| *f += probability);
@@ -139,7 +139,7 @@ impl OccurrencesStochasticMinerTree for ProcessTree {
         }
         for (trace, probability) in language.iter_traces_probabilities() {
             for log_activity in trace {
-                let model_activity = translator.translate_activity(log_activity);
+                let model_activity = translator.translate_activity(*log_activity);
                 model_activity2frequency
                     .entry(model_activity)
                     .and_modify(|f: &mut Fraction| *f += probability);

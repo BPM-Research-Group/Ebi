@@ -270,7 +270,7 @@ impl C {
                 .lock()
                 .as_mut()
                 .unwrap()
-                .process_activity(resource_string),
+                .label_to_activity(resource_string),
         )
     }
 

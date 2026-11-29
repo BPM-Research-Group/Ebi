@@ -10,7 +10,7 @@ pub trait DirectlyFollowsAbstractor {
 
 impl DirectlyFollowsAbstractor for dyn EbiTraitEventLog {
     fn abstract_to_directly_follows_graph(&self) -> DirectlyFollowsGraph {
-        let mut result = DirectlyFollowsGraph::new(self.activity_key().clone());
+        let mut result = DirectlyFollowsGraph::new_with_activity_key(self.activity_key().clone());
 
         //If the language has no traces, then the directly follows graph has no start activities and no empty traces.
         for trace in self.iter_traces() {
@@ -40,7 +40,7 @@ impl DirectlyFollowsAbstractor for dyn EbiTraitEventLog {
 
 impl DirectlyFollowsAbstractor for dyn EbiTraitFiniteStochasticLanguage + '_ {
     fn abstract_to_directly_follows_graph(&self) -> DirectlyFollowsGraph {
-        let mut result = DirectlyFollowsGraph::new(self.activity_key().clone());
+        let mut result = DirectlyFollowsGraph::new_with_activity_key(self.activity_key().clone());
 
         //If the language has no traces, then the directly follows graph has no start activities and no empty traces.
 

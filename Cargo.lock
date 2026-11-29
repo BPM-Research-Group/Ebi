@@ -20,9 +20,9 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "ahash"
-version = "0.8.14"
+version = "0.8.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54dae3d1d7b8956f3506c4e999a74e77f932a59153ccf38ab8cf96db74bb9dc0"
+checksum = "3019c0b8d883a8a17df3129e417ef463c087807d245e8881a31d583dee1c0519"
 dependencies = [
  "cfg-if",
  "getrandom 0.4.3",
@@ -164,9 +164,9 @@ checksum = "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb"
 
 [[package]]
 name = "arrayvec"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "arrow-format"
@@ -850,9 +850,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_activity_key"
-version = "0.0.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5a62ad52d7d82bbfaeb57cece5bff882d839dcecb79dc958b9b6893f38536858"
+version = "0.0.9"
+source = "git+https://github.com/BPM-Research-Group/Ebi_activity_key.git#a542a38b7ec61a6e562cb111d07b4edae18a1c24"
 dependencies = [
  "fnv",
  "intmap",
@@ -877,8 +876,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_bpmn"
-version = "0.0.56"
-source = "git+https://github.com/BPM-Research-Group/Ebi_BPMN.git#f0d99822aeb7b25a9fdab0248db76ce73f6557cf"
+version = "0.0.58"
+source = "git+https://github.com/BPM-Research-Group/Ebi_BPMN.git#24eca02f09c1aa9041b19bbc9616d065d74af6ba"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -907,8 +906,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_objects"
-version = "0.3.204"
-source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#c28b13bfba7c6ae8568e9c76ad47e3f5dd1eeb2c"
+version = "0.3.205"
+source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#7879f81d1c6bf747c69e72eae8984e065ae8bb75"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -1486,7 +1485,7 @@ dependencies = [
  "moxcms",
  "num-traits",
  "png 0.18.1",
- "zune-core 0.5.3",
+ "zune-core 0.5.4",
  "zune-jpeg 0.5.15",
 ]
 
@@ -4687,9 +4686,9 @@ checksum = "3f423a2c17029964870cfaabb1f13dfab7d092a62a29a89264f4d36990ca414a"
 
 [[package]]
 name = "zune-core"
-version = "0.5.3"
+version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d56377fd46368984a170bc5aac5567e52ca5da874caa60bea39fcbca78fb658b"
+checksum = "c1a65ee146f41cb456b005bc898af3ab1495ded4ee61ac3637103f40ccacac18"
 
 [[package]]
 name = "zune-jpeg"
@@ -4706,5 +4705,5 @@ version = "0.5.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "27bc9d5b815bc103f142aa054f561d9187d191692ec7c2d1e2b4737f8dbd7296"
 dependencies = [
- "zune-core 0.5.3",
+ "zune-core 0.5.4",
 ]

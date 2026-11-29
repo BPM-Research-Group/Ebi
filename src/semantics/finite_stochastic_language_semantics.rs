@@ -1,4 +1,6 @@
 use crate::semantics::semantics_trait::Semantics;
+#[cfg(any(test, doctest, feature = "testactivities"))]
+use ebi_objects::ebi_activity_key::TestActivityKey;
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{Fraction, Zero},
@@ -106,16 +108,7 @@ impl TranslateActivityKey for FiniteStochasticLanguageSemantics {
         self.nodes.iter_mut().for_each(|map| {
             *map = map
                 .drain()
-                .map(|(activity, x)| {
-                    (
-                        if let Some(a) = activity {
-                            Some(translator.translate_activity(&a))
-                        } else {
-                            activity
-                        },
-                        x,
-                    )
-                })
+                .map(|(activity, x)| (activity.map(|a| translator.translate_activity(a)), x))
                 .collect()
         });
 
@@ -173,6 +166,18 @@ impl Semantics for FiniteStochasticLanguageSemantics {
             result.push(self.activity_to_transition_index(activity));
         }
         result
+    }
+}
+
+#[cfg(any(test, doctest, feature = "testactivities"))]
+impl TestActivityKey for FiniteStochasticLanguageSemantics {
+    fn test_activity_key(&self) {
+        self.nodes.iter().for_each(|x| {
+            x.iter().for_each(|y| {
+                y.0.iter()
+                    .for_each(|z| self.activity_key.assert_activity_is_of_key(z))
+            })
+        });
     }
 }
 

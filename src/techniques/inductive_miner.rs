@@ -349,7 +349,7 @@ mod log_splitting {
         let mut activity_2_part = vec![usize::MAX; log.activity_key().len()];
         for (part_i, part) in parts.iter().enumerate() {
             for activity in part {
-                activity_2_part[activity.id] = part_i;
+                activity_2_part[log.activity_key().activity_to_id(activity)] = part_i;
             }
         }
 

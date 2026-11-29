@@ -2,6 +2,7 @@ use ebi_objects::{
     ebi_arithmetic::{Fraction, One, Zero},
     DirectlyFollowsGraph, TranslateActivityKey,
 };
+use itertools::Itertools;
 
 /// DFG-difference ignoring frequency, counts differences in empty-trace, start, end, and edge presence.
 pub trait EdgeDifferenceNoFrequencies {
@@ -70,7 +71,7 @@ impl EdgeDifferenceNoFrequencies for DirectlyFollowsGraph {
         }
 
         //edges
-        let activities = self.activity_key.activities().to_vec();
+        let activities = self.activity_key.activities().collect_vec();
 
         for &a in &activities {
             for &b in &activities {

@@ -127,7 +127,7 @@ pub const EBI_FILTER_LANG_TRACES_EVENT_ACTIVITY: EbiCommand = EbiCommand::Comman
         let event_selector = inputs.remove(0).to_type::<EventSelector>()?;
         let activity_label = *inputs.remove(0).to_type::<String>()?;
 
-        let activity = log.activity_key_mut().process_activity(&activity_label);
+        let activity = log.activity_key_mut().label_to_activity(&activity_label);
 
         log.remove_traces_event_activity(*event_selector, activity);
 
@@ -238,7 +238,7 @@ pub const EBI_FILTER_LOG_TRACES_EVENT_ACTIVITY: EbiCommand = EbiCommand::Command
         let event_selector = inputs.remove(0).to_type::<EventSelector>()?;
         let activity_label = *inputs.remove(0).to_type::<String>()?;
 
-        let activity = log.activity_key_mut().process_activity(&activity_label);
+        let activity = log.activity_key_mut().label_to_activity(&activity_label);
 
         log.remove_traces_event_activity(*event_selector, activity);
 
@@ -417,7 +417,7 @@ pub const EBI_FILTER_SLANG_TRACES_EVENT_ACTIVITY: EbiCommand = EbiCommand::Comma
         let event_selector = inputs.remove(0).to_type::<EventSelector>()?;
         let activity_label = *inputs.remove(0).to_type::<String>()?;
 
-        let activity = log.activity_key_mut().process_activity(&activity_label);
+        let activity = log.activity_key_mut().label_to_activity(&activity_label);
 
         log.remove_traces_event_activity(*event_selector, activity);
 

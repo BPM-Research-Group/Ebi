@@ -433,7 +433,7 @@ use crate::semantics::stochastic_deterministic_semantics::stochastic_determinist
         let mut slpn: StochasticLabelledPetriNet =
             fin1.parse::<StochasticLabelledPetriNet>().unwrap();
 
-        let a = slpn.activity_key_mut().process_activity("a");
+        let a = slpn.activity_key_mut().label_to_activity("a");
 
         //emtpy prefix
         let mut state = slpn.get_deterministic_initial_state().unwrap().unwrap();

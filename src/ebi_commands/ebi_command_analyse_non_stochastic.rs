@@ -51,7 +51,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_ACTIVITIES: EbiCommand = EbiCommand::Comman
     execute: |mut objects, _| {
         let activities = objects.remove(0).to_type::<dyn EbiTraitActivities>()?;
         let mut f = vec![];
-        for label in &activities.activity_key().activity2name {
+        for label in activities.activity_key().labels() {
             writeln!(f, "{}", label)?;
         }
         Ok(EbiOutput::String(String::from_utf8(f)?))

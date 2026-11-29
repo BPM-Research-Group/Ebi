@@ -91,8 +91,8 @@ mod tests {
 
         // dfg.translate_using_activity_key(slang.activity_key_mut());
 
-        let a_submitted = dfg.activity_key_mut().process_activity("A_SUBMITTED");
-        let a_partlysubmitted = dfg.activity_key_mut().process_activity("A_PARTLYSUBMITTED");
+        let a_submitted = dfg.activity_key_mut().label_to_activity("A_SUBMITTED");
+        let a_partlysubmitted = dfg.activity_key_mut().label_to_activity("A_PARTLYSUBMITTED");
 
         println!("{:?}", dfg.activity_key);
         println!("node_2_activity  {:?}", dfg.state_2_activity);

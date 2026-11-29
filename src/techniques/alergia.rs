@@ -173,7 +173,7 @@ fn alergia_compatible(
         return false;
     }
 
-    let mut activities: Vec<Activity> = fpta.activity_key.name2activity.values().copied().collect();
+    let mut activities: Vec<Activity> = fpta.activity_key.activities().copied().collect();
     activities.sort();
 
     for activity in activities {

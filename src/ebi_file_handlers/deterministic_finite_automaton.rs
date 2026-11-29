@@ -92,7 +92,7 @@ mod tests {
     fn insert_wrong_edge() {
         let mut dfa = DeterministicFiniteAutomaton::default();
         let state = dfa.get_initial_state().unwrap();
-        let activity = dfa.activity_key_mut().process_activity("a");
+        let activity = dfa.activity_key_mut().label_to_activity("a");
 
         assert!(dfa.add_transition(state, activity, state).is_ok());
         assert!(dfa.add_transition(state, activity, state).is_err());

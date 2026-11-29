@@ -9,6 +9,8 @@ use crate::{
         labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
     },
 };
+#[cfg(any(test, doctest, feature = "testactivities"))]
+use ebi_objects::ebi_activity_key::TestActivityKey;
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_bpmn::BPMNMarking,
@@ -133,6 +135,20 @@ impl FromEbiTraitObject for EbiTraitSemantics {
                 object.get_type().get_article(),
                 object.get_type()
             )),
+        }
+    }
+}
+
+#[cfg(any(test, doctest, feature = "testactivities"))]
+impl TestActivityKey for EbiTraitSemantics {
+    fn test_activity_key(&self) {
+        match self {
+            EbiTraitSemantics::Usize(semantics) => semantics.test_activity_key(),
+            EbiTraitSemantics::AutomatonState(semantics) => semantics.test_activity_key(),
+            EbiTraitSemantics::Marking(semantics) => semantics.test_activity_key(),
+            EbiTraitSemantics::TreeMarking(semantics) => semantics.test_activity_key(),
+            EbiTraitSemantics::BPMNMarking(semantics) => semantics.test_activity_key(),
+            EbiTraitSemantics::FspolangMarking(semantics) => semantics.test_activity_key(),
         }
     }
 }

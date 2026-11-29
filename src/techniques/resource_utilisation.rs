@@ -40,7 +40,7 @@ pub fn set_resource_utilisations(executions: &mut Executions) -> Result<()> {
             }
 
             //set resource marking
-            resource_marking.occupy(resource)?;
+            resource_marking.occupy(resource, &executions.resource_key)?;
         }
     }
 
@@ -49,7 +49,7 @@ pub fn set_resource_utilisations(executions: &mut Executions) -> Result<()> {
         {
             //free this resource as it is completed
             if let Some(resource) = execution.resource {
-                resource_marking.free(resource)?;
+                resource_marking.free(resource, &executions.resource_key)?;
             }
 
             //compute and set resource utilisation of later executions
@@ -74,7 +74,7 @@ pub fn set_resource_utilisations(executions: &mut Executions) -> Result<()> {
             //start later executions
             for later_execution in &execution_2_starting[execution_i] {
                 if let Some(resource) = executions.executions[*later_execution].resource {
-                    resource_marking.occupy(resource)?;
+                    resource_marking.occupy(resource, &executions.resource_key)?;
                 }
             }
         }
@@ -180,7 +180,8 @@ impl ResourceModel {
                 transition_2_resources.push(bitvec![0; number_of_resources]);
             }
             if let Some(resource) = execution.resource {
-                transition_2_resources[execution.fired_transition].set(resource.id, true);
+                transition_2_resources[execution.fired_transition]
+                    .set(executions.resource_key.activity_to_id(resource), true);
             }
         }
 
@@ -242,19 +243,19 @@ impl Display for ResourceModel {
 pub struct ResourceMarking(Vec<bool>);
 
 impl ResourceMarking {
-    pub fn free(&mut self, resource: Activity) -> Result<()> {
-        if !self.0[resource.id] {
+    pub fn free(&mut self, resource: Activity, resource_key: &ActivityKey) -> Result<()> {
+        if !self.0[resource_key.activity_to_id(resource)] {
             return Err(anyhow!("Resource {} was not busy.", resource));
         }
-        self.0[resource.id] = false;
+        self.0[resource_key.activity_to_id(resource)] = false;
         Ok(())
     }
 
-    pub fn occupy(&mut self, resource: Activity) -> Result<()> {
-        if self.0[resource.id] {
+    pub fn occupy(&mut self, resource: Activity, resource_key: &ActivityKey) -> Result<()> {
+        if self.0[resource_key.activity_to_id(resource)] {
             return Err(anyhow!("Resource {} was already busy.", resource));
         }
-        self.0[resource.id] = true;
+        self.0[resource_key.activity_to_id(resource)] = true;
         Ok(())
     }
 }

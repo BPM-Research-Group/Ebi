@@ -69,7 +69,7 @@ mod tests {
         let mut dfm = fin.parse::<DirectlyFollowsModel>().unwrap();
 
         let mut activity_key = ActivityKey::default();
-        let x = activity_key.process_activity("xyz");
+        let x = activity_key.label_to_activity("xyz");
 
         dfm.translate_using_activity_key(&mut activity_key);
 

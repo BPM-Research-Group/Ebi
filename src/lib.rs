@@ -381,7 +381,7 @@ pub mod tests {
     pub mod fallible_test_list;
     #[cfg(feature = "test_generation")]
     pub mod test_input;
-    #[cfg(any(test, feature = "test_generation"))]
+    #[cfg(any(test, doctest, feature = "test_generation"))]
     pub mod tests;
     #[cfg(test)]
     pub mod tests_autogen;

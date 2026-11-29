@@ -317,7 +317,7 @@ pub mod tests {
         let mut ak1 = ActivityKey::default();
         let ak2 = ActivityKey::default();
 
-        let a = ak1.process_activity("a");
+        let a = ak1.label_to_activity("a");
         ak2.activity_to_label(&a);
     }
 }

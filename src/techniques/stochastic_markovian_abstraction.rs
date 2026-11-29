@@ -39,13 +39,12 @@ pub struct MarkovianAbstraction {
 impl MarkovianAbstraction {
     pub fn create_start_end(activity_key: &mut ActivityKey) -> (Activity, Activity) {
         let max_len = activity_key
-            .activity2name
-            .iter()
+            .labels()
             .map(|name| name.len())
             .max()
             .unwrap_or(0);
-        let start_activity = activity_key.process_activity(&"+".repeat(max_len + 1));
-        let end_activity = activity_key.process_activity(&"-".repeat(max_len + 1));
+        let start_activity = activity_key.label_to_activity(&"+".repeat(max_len + 1));
+        let end_activity = activity_key.label_to_activity(&"-".repeat(max_len + 1));
         (start_activity, end_activity)
     }
 
@@ -61,34 +60,13 @@ impl MarkovianAbstraction {
                     .activity_to_label(&other.start_activity)
                     .len(),
             );
-            //self
-            {
-                let self_name = self
-                    .activity_key
-                    .activity_to_label(&self.start_activity)
-                    .to_string();
-                let self_id = self.activity_key.activity_to_id(self.start_activity);
-                self.activity_key.name2activity.remove(&self_name);
-                self.activity_key
-                    .name2activity
-                    .insert("+".repeat(max_len_start), self.start_activity);
-                self.activity_key.activity2name[self_id] = "+".repeat(max_len_start);
-            }
 
-            //other
-            {
-                let other_name = other
-                    .activity_key
-                    .activity_to_label(&other.start_activity)
-                    .to_string();
-                let other_id = other.activity_key.activity_to_id(other.start_activity);
-                other.activity_key.name2activity.remove(&other_name);
-                other
-                    .activity_key
-                    .name2activity
-                    .insert("+".repeat(max_len_start), other.start_activity);
-                other.activity_key.activity2name[other_id] = "+".repeat(max_len_start);
-            }
+            let new_start_label = "+".repeat(max_len_start);
+            self.activity_key
+                .replace_label(self.start_activity, new_start_label.clone()).unwrap();
+            other
+                .activity_key
+                .replace_label(other.start_activity, new_start_label).unwrap();
         }
         //end
         {
@@ -101,34 +79,12 @@ impl MarkovianAbstraction {
                     .activity_to_label(&other.end_activity)
                     .len(),
             );
-            //self
-            {
-                let self_name = self
-                    .activity_key
-                    .activity_to_label(&self.end_activity)
-                    .to_string();
-                let self_id = self.activity_key.activity_to_id(self.end_activity);
-                self.activity_key.name2activity.remove(&self_name);
-                self.activity_key
-                    .name2activity
-                    .insert("-".repeat(max_len_end), self.end_activity);
-                self.activity_key.activity2name[self_id] = "-".repeat(max_len_end);
-            }
-
-            //other
-            {
-                let other_name = other
-                    .activity_key
-                    .activity_to_label(&other.end_activity)
-                    .to_string();
-                let other_id = other.activity_key.activity_to_id(other.end_activity);
-                other.activity_key.name2activity.remove(&other_name);
-                other
-                    .activity_key
-                    .name2activity
-                    .insert("-".repeat(max_len_end), other.end_activity);
-                other.activity_key.activity2name[other_id] = "-".repeat(max_len_end);
-            }
+            let new_end_label = "-".repeat(max_len_end);
+            self.activity_key
+                .replace_label(self.end_activity, new_end_label.clone()).unwrap();
+            other
+                .activity_key
+                .replace_label(other.end_activity, new_end_label).unwrap();
         }
     }
 }
@@ -141,7 +97,7 @@ impl Display for MarkovianAbstraction {
                 "[{}]: {}",
                 trace
                     .iter()
-                    .map(|activity| self.activity_key.deprocess_activity(activity))
+                    .map(|activity| self.activity_key.activity_to_label(activity))
                     .join(", "),
                 probability
             )?;

@@ -414,10 +414,10 @@ mod tests {
         snfa.add_transition(a!(2), None, a!(1), frac!(1, 2))
             .unwrap();
 
-        let acta = Some(snfa.activity_key.process_activity("a"));
-        let actb = Some(snfa.activity_key.process_activity("b"));
-        let actc = Some(snfa.activity_key.process_activity("c"));
-        let actd = Some(snfa.activity_key.process_activity("d"));
+        let acta = Some(snfa.activity_key.label_to_activity("a"));
+        let actb = Some(snfa.activity_key.label_to_activity("b"));
+        let actc = Some(snfa.activity_key.label_to_activity("c"));
+        let actd = Some(snfa.activity_key.label_to_activity("d"));
 
         snfa.add_transition(a!(0), acta, a!(0), frac!(3, 5))
             .unwrap();
@@ -475,8 +475,8 @@ mod tests {
         snfa.add_transition(a!(2), None, a!(1), frac!(1, 3))
             .unwrap();
 
-        let actv = Some(snfa.activity_key.process_activity("v"));
-        let actw = Some(snfa.activity_key.process_activity("w"));
+        let actv = Some(snfa.activity_key.label_to_activity("v"));
+        let actw = Some(snfa.activity_key.label_to_activity("w"));
 
         // visible edges
         snfa.add_transition(a!(2), actv, a!(2), frac!(1, 2))
@@ -506,7 +506,7 @@ mod tests {
     #[test]
     fn tau_removal_no_tau_edges_is_identity() {
         let mut snfa = StochasticNondeterministicFiniteAutomaton::default();
-        let actx = Some(snfa.activity_key.process_activity("x"));
+        let actx = Some(snfa.activity_key.label_to_activity("x"));
         snfa.add_transition(a!(0), actx, a!(0), frac!(2, 3))
             .unwrap();
 
@@ -537,7 +537,7 @@ mod tests {
             snfa.add_state();
         }
 
-        let acta = Some(snfa.activity_key.process_activity("a"));
+        let acta = Some(snfa.activity_key.label_to_activity("a"));
 
         snfa.add_transition(a!(0), None, a!(1), frac!(1, 5))
             .unwrap();
@@ -593,8 +593,8 @@ mod tests {
         let mut snfa = StochasticNondeterministicFiniteAutomaton::default();
         snfa.add_state();
 
-        let actx = Some(snfa.activity_key.process_activity("x"));
-        let acty = Some(snfa.activity_key.process_activity("y"));
+        let actx = Some(snfa.activity_key.label_to_activity("x"));
+        let acty = Some(snfa.activity_key.label_to_activity("y"));
 
         snfa.add_transition(a!(0), actx, a!(0), frac!(1, 2))
             .unwrap();

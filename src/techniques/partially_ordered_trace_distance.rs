@@ -230,11 +230,11 @@ mod tests {
 
         let ac0 = spolang
             .activity_key()
-            .try_process_activity("Register claim\n(2min)")
+            .try_label_to_activity("Register claim\n(2min)")
             .unwrap();
         let ac1 = spolang
             .activity_key()
-            .try_process_activity("Check easy claim\n(5 min)")
+            .try_label_to_activity("Check easy claim\n(5 min)")
             .unwrap();
 
         let trace = vec![ac0, ac1];
