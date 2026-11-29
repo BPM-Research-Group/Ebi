@@ -11,10 +11,10 @@ use crate::{
         ebi_trait_object::EbiTraitObject,
     },
     ebi_traits::{
-        EbiTraitActivities, EbiTraitEventLog, EbiTraitEventLogEventAttributes,
-        EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage,
-        EbiTraitGraphable, EbiTraitIterableLanguage, EbiTraitIterableStochasticLanguage,
-        EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
+        EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
+        EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
+        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
+        EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
         EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
         EbiTraitStochasticSemantics,
     },
@@ -650,6 +650,14 @@ pub fn default(input_types: &[&EbiInputType]) -> Option<String> {
 
 #[derive(Debug, Clone)]
 pub enum EbiTraitImporter {
+    Activities(
+        fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitActivities>>,
+        &'static [ImporterParameter],
+    ),
+    BoundedSemantics(
+        fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiTraitBoundedSemantics>,
+        &'static [ImporterParameter],
+    ),
     FiniteLanguage(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitFiniteLanguage>>,
         &'static [ImporterParameter],
@@ -723,15 +731,12 @@ pub enum EbiTraitImporter {
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitGraphable>>,
         &'static [ImporterParameter],
     ),
-    Activities(
-        fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitActivities>>,
-        &'static [ImporterParameter],
-    ),
 }
 
 impl EbiTraitImporter {
     pub fn get_trait(&self) -> EbiTrait {
         match self {
+            EbiTraitImporter::BoundedSemantics(_, _) => EbiTrait::BoundedSemantics,
             EbiTraitImporter::FiniteLanguage(_, _) => EbiTrait::FiniteLanguage,
             EbiTraitImporter::FiniteStochasticLanguage(_, _) => EbiTrait::FiniteStochasticLanguage,
             EbiTraitImporter::QueriableStochasticLanguage(_, _) => {
@@ -759,7 +764,8 @@ impl EbiTraitImporter {
 
     pub fn parameters(&self) -> &'static [ImporterParameter] {
         match self {
-            EbiTraitImporter::FiniteLanguage(_, importer_parameters)
+            EbiTraitImporter::BoundedSemantics(_, importer_parameters)
+            | EbiTraitImporter::FiniteLanguage(_, importer_parameters)
             | EbiTraitImporter::FiniteStochasticLanguage(_, importer_parameters)
             | EbiTraitImporter::QueriableStochasticLanguage(_, importer_parameters)
             | EbiTraitImporter::IterableLanguage(_, importer_parameters)
@@ -790,6 +796,9 @@ impl EbiTraitImporter {
         parameter_values: &ImporterParameterValues,
     ) -> Result<EbiTraitObject> {
         Ok(match self {
+            EbiTraitImporter::BoundedSemantics(f, _) => {
+                EbiTraitObject::BoundedSemantics((f)(reader, parameter_values)?)
+            }
             EbiTraitImporter::FiniteLanguage(f, _) => {
                 EbiTraitObject::FiniteLanguage((f)(reader, parameter_values)?)
             }

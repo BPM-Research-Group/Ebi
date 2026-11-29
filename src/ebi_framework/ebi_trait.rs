@@ -4,10 +4,10 @@ use super::{
     ebi_input::{EbiInput, EbiInputType},
 };
 use crate::ebi_traits::{
-    EbiTraitActivities, EbiTraitEventLog, EbiTraitEventLogEventAttributes,
-    EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage,
-    EbiTraitGraphable, EbiTraitIterableLanguage, EbiTraitIterableStochasticLanguage,
-    EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
+    EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
+    EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
+    EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
+    EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
     EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
 };
 use ebi_objects::{
@@ -31,6 +31,8 @@ pub enum EbiTrait {
     EventLogEventAttributes,
     #[strum(serialize = "event log with trace attributes")]
     EventLogTraceAttributes,
+    #[strum(serialize = "finite automaton")]
+    BoundedSemantics,
     #[strum(serialize = "finite language")]
     FiniteLanguage,
     #[strum(serialize = "finite stochastic language")]
@@ -78,6 +80,7 @@ impl EbiTrait {
             EbiTrait::EventLogEventAttributes => "an",
             EbiTrait::EventLogTraceAttributes => "an",
             EbiTrait::IterableLanguage => "an",
+            EbiTrait::BoundedSemantics => "a",
             EbiTrait::FiniteLanguage => "a",
             EbiTrait::FiniteStochasticLanguage => "a",
             EbiTrait::IterableStochasticLanguage => "an",
@@ -110,6 +113,7 @@ impl EbiTrait {
 
     pub fn get_explanation(&self) -> &str {
         match self {
+            EbiTrait::BoundedSemantics => EbiTraitBoundedSemantics::trait_explanation(),
             EbiTrait::EventLog => <ebi_objects::EventLog as EbiTraitEventLog>::trait_explanation(),
             EbiTrait::EventLogEventAttributes => {
                 <ebi_objects::EventLogEventAttributes as EbiTraitEventLogEventAttributes>::trait_explanation()

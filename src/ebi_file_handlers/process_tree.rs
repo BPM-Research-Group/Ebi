@@ -9,7 +9,8 @@ use crate::{
             ImportAsPartiallyOrderedWorkflowLanguageObject,
         },
         trait_importers::{
-            ImportAsActivitiesTrait, ImportAsGraphableTrait, ImportAsSemanticsTrait,
+            ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
+            ImportAsSemanticsTrait,
         },
         validate::Validate,
     },
@@ -33,6 +34,10 @@ pub const EBI_PROCESS_TREE: EbiFileHandler = EbiFileHandler {
     trait_importers: &[
         EbiTraitImporter::Activities(
             ProcessTree::import_as_activities_trait,
+            ProcessTree::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            ProcessTree::import_as_bounded_semantics_trait,
             ProcessTree::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::Semantics(

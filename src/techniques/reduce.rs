@@ -9,7 +9,7 @@ pub trait ReduceLanguageEquivalentlyForPetriNets {
 
 mod tree {
     use crate::techniques::{
-        empty_traces::has_empty_traces_node,
+        empty_traces::has_empty_traces_node_process_tree,
         reduce::{ReduceLanguageEquivalently, ReduceLanguageEquivalentlyForPetriNets},
     };
     use ebi_objects::{ProcessTree, TreeNode, TreeOperator};
@@ -216,10 +216,9 @@ mod tree {
                     {
                         //there is a tau child
 
-                        if tree
-                            .children(node)
-                            .any(|child| child != tau_child && has_empty_traces_node(tree, child))
-                        {
+                        if tree.children(node).any(|child| {
+                            child != tau_child && has_empty_traces_node_process_tree(tree, child)
+                        }) {
                             //there is another child with the empty trace
                             //remove the tau
 
@@ -239,11 +238,9 @@ mod tree {
                     {
                         //there is a tau child
 
-                        if tree
-                            .children(node)
-                            .skip(1)
-                            .any(|child| child != tau_child && has_empty_traces_node(tree, child))
-                        {
+                        if tree.children(node).skip(1).any(|child| {
+                            child != tau_child && has_empty_traces_node_process_tree(tree, child)
+                        }) {
                             //there is another child with the empty trace
                             //remove the tau
                             _ = tree.remove(tau_child);
@@ -329,11 +326,11 @@ mod tree {
                     if let Some((i, child1)) = tree
                         .children(node)
                         .enumerate()
-                        .find(|(_, child)| has_empty_traces_node(tree, *child))
+                        .find(|(_, child)| has_empty_traces_node_process_tree(tree, *child))
                         && let Some(child2) = tree
                             .children(node)
                             .skip(i + 1)
-                            .find(|child| has_empty_traces_node(tree, *child))
+                            .find(|child| has_empty_traces_node_process_tree(tree, *child))
                     {
                         let end2 = tree.traverse(child2);
                         let end1 = tree.traverse(child1);

@@ -5,7 +5,10 @@ use crate::ebi_framework::{
     object_importers::{
         ImportAsBusinessProcessModelAndNotationObject, ImportAsLabelledPetriNetObject,
     },
-    trait_importers::{ImportAsActivitiesTrait, ImportAsGraphableTrait, ImportAsSemanticsTrait},
+    trait_importers::{
+        ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
+        ImportAsSemanticsTrait,
+    },
     validate::Validate,
 };
 use ebi_objects::{Exportable, Importable, ProcessTreeMarkupLanguage};
@@ -23,6 +26,10 @@ pub const EBI_PROCESS_TREE_MARKUP_LANGUAGE: EbiFileHandler = EbiFileHandler {
     trait_importers: &[
         EbiTraitImporter::Activities(
             ProcessTreeMarkupLanguage::import_as_activities_trait,
+            ProcessTreeMarkupLanguage::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            ProcessTreeMarkupLanguage::import_as_bounded_semantics_trait,
             ProcessTreeMarkupLanguage::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::Semantics(

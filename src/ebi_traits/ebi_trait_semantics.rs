@@ -36,8 +36,9 @@ macro_rules! trait_definition_finalisation {
         "Each deadlock is a final state, and each final state is a deadlock. It is not necessary that a final state is always reachable, and thus you may end up in a livelock.
         \\begin{tabularx}{\\linewidth}{XXccc}
             \\toprule
-            \\rotatebox{90}{File type} & \\rotatebox{90}{use} & \\rotatebox{90}{stochastic} & \\rotatebox{90}{deterministic} & \\rotatebox{90}{silent transitions}\\\\
+            \\rotatebox{90}{Trait} & \\rotatebox{90}{use} & \\rotatebox{90}{stochastic} & \\rotatebox{90}{deterministic} & \\rotatebox{90}{silent transitions}\\\\
             \\midrule
+            \\hyperref[trait:bounded semantics]{bounded semantics} & bounded state space traversal & no & no & yes\\\\
             \\hyperref[trait:semantics]{semantics} & state space traversal & no & no & yes\\\\
             \\hyperref[trait:stochastic semantics]{stochastic semantics} & stochastic state space traversal & yes & no & yes\\\\
             \\hyperref[trait:stochastic deterministic semantics]{stochastic deterministic semantics} & stochastic state space traversal, where in each state, each label is enabled at most once & yes & yes & no\\\\
@@ -71,7 +72,7 @@ impl EbiTraitSemantics {
         Self: Sized,
     {
         concat!(
-            "The trait ``semantics'' allows a state space can be traversed.",
+            "The trait ``semantics'' allows a state space to be traversed.",
             trait_definition_finalisation!()
         )
     }
@@ -277,8 +278,7 @@ impl ToSemanticsTrait for FiniteStochasticPartiallyOrderedLanguage {
 
 impl ToSemanticsTrait for ProcessTreeMarkupLanguage {
     fn to_semantics_trait(self) -> EbiTraitSemantics {
-        let lpn: LabelledPetriNet = self.into();
-        EbiTraitSemantics::Marking(Box::new(lpn))
+        EbiTraitSemantics::TreeMarking(Box::new(self.tree))
     }
 }
 

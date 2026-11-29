@@ -11,9 +11,9 @@ use crate::ebi_framework::{
         TryToBusinessProcessModelAndNotationObject,
     },
     trait_importers::{
-        ImportAsActivitiesTrait, ImportAsGraphableTrait, ImportAsQueriableStochasticLanguageTrait,
-        ImportAsSemanticsTrait, ImportAsStochasticDeterministicSemanticsTrait,
-        ImportAsStochasticSemanticsTrait,
+        ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
+        ImportAsQueriableStochasticLanguageTrait, ImportAsSemanticsTrait,
+        ImportAsStochasticDeterministicSemanticsTrait, ImportAsStochasticSemanticsTrait,
     },
     validate::Validate,
 };
@@ -35,6 +35,10 @@ pub const EBI_DIRECTLY_FOLLOWS_GRAPH: EbiFileHandler = EbiFileHandler {
     trait_importers: &[
         EbiTraitImporter::Activities(
             DirectlyFollowsGraph::import_as_activities_trait,
+            DirectlyFollowsGraph::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            DirectlyFollowsGraph::import_as_bounded_semantics_trait,
             DirectlyFollowsGraph::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::QueriableStochasticLanguage(

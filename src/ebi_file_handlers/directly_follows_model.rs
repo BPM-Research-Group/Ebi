@@ -5,7 +5,10 @@ use crate::ebi_framework::{
     object_importers::{
         ImportAsLabelledPetriNetObject, TryToBusinessProcessModelAndNotationObject,
     },
-    trait_importers::{ImportAsActivitiesTrait, ImportAsGraphableTrait, ImportAsSemanticsTrait},
+    trait_importers::{
+        ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
+        ImportAsSemanticsTrait,
+    },
     validate::Validate,
 };
 use ebi_objects::{DirectlyFollowsModel, Exportable, Importable};
@@ -23,6 +26,10 @@ pub const EBI_DIRECTLY_FOLLOWS_MODEL: EbiFileHandler = EbiFileHandler {
     trait_importers: &[
         EbiTraitImporter::Activities(
             DirectlyFollowsModel::import_as_activities_trait,
+            DirectlyFollowsModel::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            DirectlyFollowsModel::import_as_bounded_semantics_trait,
             DirectlyFollowsModel::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::Semantics(

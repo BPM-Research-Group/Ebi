@@ -1,16 +1,18 @@
 use crate::{
     ebi_framework::ebi_trait::EbiTrait,
     ebi_traits::{
-        EbiTraitActivities, EbiTraitEventLog, EbiTraitEventLogEventAttributes,
-        EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage,
-        EbiTraitGraphable, EbiTraitIterableLanguage, EbiTraitIterableStochasticLanguage,
-        EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
+        EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
+        EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
+        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
+        EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
         EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
         EbiTraitStochasticSemantics,
     },
 };
 
 pub enum EbiTraitObject {
+    Activities(Box<dyn EbiTraitActivities>),
+    BoundedSemantics(EbiTraitBoundedSemantics),
     EventLog(Box<dyn EbiTraitEventLog>),
     EventLogEventAttributes(Box<dyn EbiTraitEventLogEventAttributes>),
     EventLogTraceAttributes(Box<dyn EbiTraitEventLogTraceAttributes>),
@@ -24,12 +26,12 @@ pub enum EbiTraitObject {
     StochasticSemantics(EbiTraitStochasticSemantics),
     Semantics(EbiTraitSemantics),
     Graphable(Box<dyn EbiTraitGraphable>),
-    Activities(Box<dyn EbiTraitActivities>),
 }
 
 impl EbiTraitObject {
     pub fn get_trait(&self) -> EbiTrait {
         match self {
+            EbiTraitObject::BoundedSemantics(_) => EbiTrait::BoundedSemantics,
             EbiTraitObject::EventLog(_) => EbiTrait::EventLog,
             EbiTraitObject::EventLogEventAttributes(_) => EbiTrait::EventLogEventAttributes,
             EbiTraitObject::EventLogTraceAttributes(_) => EbiTrait::EventLogTraceAttributes,

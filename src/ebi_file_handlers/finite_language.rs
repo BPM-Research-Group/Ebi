@@ -5,8 +5,8 @@ use crate::ebi_framework::{
     ebi_trait::FromEbiTraitObject,
     object_importers::ImportAsDeterministicFiniteAutomatonObject,
     trait_importers::{
-        ImportAsActivitiesTrait, ImportAsFiniteLanguageTrait, ImportAsIterableLanguageTrait,
-        ImportAsSemanticsTrait,
+        ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsFiniteLanguageTrait,
+        ImportAsIterableLanguageTrait, ImportAsSemanticsTrait,
     },
     validate::Validate,
 };
@@ -28,6 +28,10 @@ pub const EBI_FINITE_LANGUAGE: EbiFileHandler = EbiFileHandler {
     trait_importers: &[
         EbiTraitImporter::Activities(
             FiniteLanguage::import_as_activities_trait,
+            FiniteLanguage::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            FiniteLanguage::import_as_bounded_semantics_trait,
             FiniteLanguage::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::IterableLanguage(

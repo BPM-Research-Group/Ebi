@@ -8,7 +8,7 @@ use crate::ebi_framework::{
         ImportAsStochasticNondeterministicFiniteAutomatonObject,
     },
     trait_importers::{
-        ImportAsActivitiesTrait, ImportAsFiniteLanguageTrait,
+        ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsFiniteLanguageTrait,
         ImportAsFiniteStochasticLanguageTrait, ImportAsIterableLanguageTrait,
         ImportAsIterableStochasticLanguageTrait, ImportAsQueriableStochasticLanguageTrait,
         ImportAsSemanticsTrait, ImportAsStochasticDeterministicSemanticsTrait,
@@ -34,6 +34,10 @@ pub const EBI_FINITE_STOCHASTIC_LANGUAGE: EbiFileHandler = EbiFileHandler {
     trait_importers: &[
         EbiTraitImporter::Activities(
             FiniteStochasticLanguage::import_as_activities_trait,
+            FiniteStochasticLanguage::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            FiniteStochasticLanguage::import_as_bounded_semantics_trait,
             FiniteStochasticLanguage::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::IterableLanguage(

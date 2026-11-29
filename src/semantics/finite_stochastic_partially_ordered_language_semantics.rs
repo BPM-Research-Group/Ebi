@@ -30,7 +30,7 @@ impl Semantics for FiniteStochasticPartiallyOrderedLanguage {
             state.event_2_executed.set(transition, true);
         } else {
             state.trace = Some(transition);
-            state.event_2_executed = bitvec!(0; self.traces[transition].number_of_events());
+            state.event_2_executed = bitvec!(0; self.traces[transition].len());
         }
         Ok(())
     }
@@ -68,7 +68,7 @@ impl Semantics for FiniteStochasticPartiallyOrderedLanguage {
         if let Some(trace) = state.trace {
             let trace = &self.traces[trace];
             let mut result = vec![];
-            'outer: for event in 0..trace.number_of_events() {
+            'outer: for event in 0..trace.len() {
                 if !state.event_2_executed[event] {
                     for predecessor in &trace.event_2_predecessors[event] {
                         if !state.event_2_executed[*predecessor] {

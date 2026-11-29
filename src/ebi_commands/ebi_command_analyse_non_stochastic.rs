@@ -11,12 +11,12 @@ use crate::{
         EbiTraitSemantics,
     },
     techniques::{
-        AnyTraces, Bounded, empty_traces::HasEmptyTraces,
         executions::FindExecutions, infinitely_many_traces::InfinitelyManyTraces,
         medoid_non_stochastic::MedoidNonStochastic, timestamps_ordered::TimestampsOrdered,
+        AnyTraces, Bounded, HasEmptyTraces, HasEmptyTracesInStateSpace,
     },
 };
-use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType, ProcessTree};
+use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType};
 use std::io::Write;
 
 pub const EBI_ANALYSE_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
@@ -210,13 +210,28 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_EMPTY_TRACES: EbiCommand = EbiCommand::Comm
     latex_link: None,
     cli_command: None,
     exact_arithmetic: true,
-    input_types: &[&[&EbiInputType::Object(EbiObjectType::ProcessTree)]],
-    input_names: &["TREE"],
-    input_helps: &["A process tree"],
+    input_types: &[&[
+        &EbiInputType::Object(EbiObjectType::ProcessTree),
+        &EbiInputType::Trait(EbiTrait::EventLog),
+        &EbiInputType::Trait(EbiTrait::FiniteLanguage),
+        &EbiInputType::Object(EbiObjectType::FiniteStochasticPartiallyOrderedLanguage),
+        &EbiInputType::Trait(EbiTrait::BoundedSemantics),
+    ]],
+    input_names: &["FILE"],
+    input_helps: &["A log or model"],
     execute: |mut objects, _| {
-        let model = objects.remove(0).to_type::<ProcessTree>()?;
-
-        Ok(EbiOutput::Bool(model.has_empty_traces()))
+        Ok(EbiOutput::Bool(match objects.remove(0) {
+            EbiInput::Object(EbiObject::ProcessTree(tree), _) => tree.has_empty_traces(),
+            EbiInput::Trait(EbiTraitObject::EventLog(log), _) => log.has_empty_traces(),
+            EbiInput::Trait(EbiTraitObject::FiniteLanguage(lang), _) => lang.has_empty_traces(),
+            EbiInput::Object(EbiObject::FiniteStochasticPartiallyOrderedLanguage(spolang), _) => {
+                spolang.has_empty_traces()
+            }
+            EbiInput::Trait(EbiTraitObject::BoundedSemantics(sem), _) => {
+                sem.has_empty_traces_in_state_space()
+            }
+            _ => return Err(anyhow!("Unknown object provided.")),
+        }))
     },
     output_type: &EbiOutputType::Bool,
 };

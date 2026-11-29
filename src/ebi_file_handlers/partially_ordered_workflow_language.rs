@@ -6,7 +6,10 @@ use crate::ebi_framework::{
     object_importers::{
         ImportAsBusinessProcessModelAndNotationObject, ImportAsLabelledPetriNetObject,
     },
-    trait_importers::{ImportAsActivitiesTrait, ImportAsGraphableTrait, ImportAsSemanticsTrait},
+    trait_importers::{
+        ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
+        ImportAsSemanticsTrait,
+    },
     validate::Validate,
 };
 use ebi_objects::{
@@ -28,6 +31,10 @@ pub const EBI_PARTIALLY_ORDERED_WORKFLOW_LANGUAGE: EbiFileHandler = EbiFileHandl
     trait_importers: &[
         EbiTraitImporter::Activities(
             PartiallyOrderedWorkflowLanguage::import_as_activities_trait,
+            PartiallyOrderedWorkflowLanguage::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            PartiallyOrderedWorkflowLanguage::import_as_bounded_semantics_trait,
             PartiallyOrderedWorkflowLanguage::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::Semantics(

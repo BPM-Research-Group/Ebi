@@ -11,10 +11,8 @@ use crate::{
         EbiTraitStochasticDeterministicSemantics,
     },
     techniques::{
-        CohortAnalysis, Completeness,
-        edge_difference::EdgeDifference, edge_difference_no_freq::EdgeDifferenceNoFrequencies,
         entropy::Entropy, medoid, probability_queries::ProbabilityQueries,
-        process_variety::ProcessVariety,
+        process_variety::ProcessVariety, CohortAnalysis, Completeness, EdgeDifference,
     },
 };
 use ebi_objects::{

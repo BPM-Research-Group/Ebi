@@ -73,9 +73,9 @@ impl PartiallyOrderedTraceDistance for Vec<Activity> {
         &self,
         other: &PartiallyOrderedTrace,
     ) -> Fraction {
-        if !self.is_empty() || other.number_of_events() != 0 {
+        if !self.is_empty() || !other.is_empty() {
             let distance = self.partially_ordered_trace_distance(other);
-            Fraction::from((distance, self.len().max(other.number_of_events())))
+            Fraction::from((distance, self.len().max(other.len())))
         } else {
             Fraction::zero()
         }
@@ -153,13 +153,10 @@ impl PartiallyOrderedTraceDistance for PartiallyOrderedTrace {
         &self,
         other: &PartiallyOrderedTrace,
     ) -> Fraction {
-        if self.number_of_events() > 0 || other.number_of_events() > 0 {
+        if !self.is_empty() || !self.is_empty() {
             let distance = self.partially_ordered_trace_distance(other);
 
-            Fraction::from((
-                distance,
-                self.number_of_events().max(other.number_of_events()),
-            ))
+            Fraction::from((distance, self.len().max(other.len())))
         } else {
             Fraction::zero()
         }
@@ -174,7 +171,7 @@ struct PartiallyOrderedTraceMarking {
 impl PartiallyOrderedTraceMarking {
     pub fn from_trace(po_trace: &PartiallyOrderedTrace) -> Self {
         Self {
-            event_2_executed: bitvec!(0; po_trace.number_of_events()),
+            event_2_executed: bitvec!(0; po_trace.len()),
         }
     }
 
@@ -266,15 +263,15 @@ mod tests {
         for spotrace in spolang.traces {
             println!(
                 "trace length {:?}, distance {}",
-                spotrace.number_of_events(),
+                spotrace.len(),
                 slangtrace.partially_ordered_trace_distance(&spotrace)
             );
 
             assert_eq!(
-                spotrace.number_of_events(),
+                spotrace.len(),
                 slangtrace.partially_ordered_trace_distance(&spotrace)
             );
-            if spotrace.number_of_events() == 0 {
+            if spotrace.is_empty() {
                 assert_eq!(
                     slangtrace.normalised_partially_ordered_trace_distance(&spotrace),
                     Fraction::zero()

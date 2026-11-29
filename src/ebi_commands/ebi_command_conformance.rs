@@ -9,8 +9,6 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
-        ChiSquareStochasticConformance,
-        EarthMoversStochasticConformance,
         entropic_relevance::EntropicRelvance,
         gain_precision_recall::PotentialGainRecallPrecision,
         hellinger_stochastic_conformance::HellingerStochasticConformance,
@@ -21,6 +19,7 @@ use crate::{
             DistanceMeasure, StochasticMarkovianConformance,
         },
         unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance,
+        ChiSquareStochasticConformance, EarthMoversStochasticConformance,
     },
     EbiInputTypeEnum,
 };
@@ -791,8 +790,7 @@ pub const EBI_CONFORMANCE_GAIN_RECALL: EbiCommand = EbiCommand::Command {
 #[cfg(test)]
 pub mod tests {
     use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::EarthMoversStochasticConformance,
+        ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::EarthMoversStochasticConformance,
     };
     use ebi_objects::FiniteStochasticLanguage;
     use std::fs;

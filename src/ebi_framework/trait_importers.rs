@@ -1,10 +1,10 @@
 use crate::{
     ebi_framework::ebi_trait_object::EbiTraitObject,
     ebi_traits::{
-        EbiTraitActivities, EbiTraitEventLog, EbiTraitEventLogEventAttributes,
-        EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage,
-        EbiTraitGraphable, EbiTraitIterableLanguage, EbiTraitIterableStochasticLanguage,
-        EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
+        EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
+        EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
+        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
+        EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
         EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
         EbiTraitStochasticSemantics,
     },
@@ -85,6 +85,7 @@ import_as_trait_dyn!(FiniteStochasticLanguage, finite_stochastic_language);
 import_as_trait_dyn!(EventLog, event_log);
 import_as_trait_dyn!(EventLogEventAttributes, event_log_event_attributes);
 import_as_trait_dyn!(EventLogTraceAttributes, event_log_trace_attributes);
+import_as_trait!(BoundedSemantics, bounded_semantics);
 import_as_trait!(Semantics, semantics);
 import_as_trait!(StochasticSemantics, stochastic_semantics);
 import_as_trait!(

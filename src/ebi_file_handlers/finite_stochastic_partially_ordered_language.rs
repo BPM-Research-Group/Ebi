@@ -2,7 +2,10 @@ use crate::ebi_framework::{
     ebi_file_handler::EbiFileHandler,
     ebi_input::{EbiObjectImporter, EbiTraitImporter},
     ebi_output::EbiObjectExporter,
-    trait_importers::{ImportAsActivitiesTrait, ImportAsGraphableTrait, ImportAsSemanticsTrait},
+    trait_importers::{
+        ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
+        ImportAsSemanticsTrait,
+    },
     validate::Validate,
 };
 use ebi_objects::{Exportable, FiniteStochasticPartiallyOrderedLanguage, Importable};
@@ -20,6 +23,10 @@ pub const EBI_FINITE_STOCHASTIC_PARTIALLY_ORDERED_LANGUAGE: EbiFileHandler = Ebi
     trait_importers: &[
         EbiTraitImporter::Activities(
             FiniteStochasticPartiallyOrderedLanguage::import_as_activities_trait,
+            FiniteStochasticPartiallyOrderedLanguage::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            FiniteStochasticPartiallyOrderedLanguage::import_as_bounded_semantics_trait,
             FiniteStochasticPartiallyOrderedLanguage::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::Graphable(

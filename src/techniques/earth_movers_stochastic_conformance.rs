@@ -7,7 +7,7 @@ use ebi_objects::{anyhow::Result, ebi_arithmetic::Fraction};
 /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two finite stochastic languages, using (Leemans, van der Aalst, Brockhoff, Polyvyanyy, 2021).
 pub trait EarthMoversStochasticConformance {
     /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two finite stochastic languages, using (Leemans, van der Aalst, Brockhoff, Polyvyanyy, 2021).
-    /// 
+    ///
     /// Both inputs are mutable, as one is translated into the other.
     fn earth_movers_stochastic_conformance(
         &mut self,

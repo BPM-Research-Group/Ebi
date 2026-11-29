@@ -8,9 +8,9 @@ use crate::ebi_framework::{
         TryToBusinessProcessModelAndNotationObject,
     },
     trait_importers::{
-        ImportAsActivitiesTrait, ImportAsGraphableTrait, ImportAsQueriableStochasticLanguageTrait,
-        ImportAsSemanticsTrait, ImportAsStochasticDeterministicSemanticsTrait,
-        ImportAsStochasticSemanticsTrait,
+        ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
+        ImportAsQueriableStochasticLanguageTrait, ImportAsSemanticsTrait,
+        ImportAsStochasticDeterministicSemanticsTrait, ImportAsStochasticSemanticsTrait,
     },
     validate::Validate,
 };
@@ -33,6 +33,10 @@ pub const EBI_STOCHASTIC_NONDETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = Ebi
     trait_importers: &[
         EbiTraitImporter::Activities(
             StochasticNondeterministicFiniteAutomaton::import_as_activities_trait,
+            StochasticNondeterministicFiniteAutomaton::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            StochasticNondeterministicFiniteAutomaton::import_as_bounded_semantics_trait,
             StochasticNondeterministicFiniteAutomaton::IMPORTER_PARAMETERS,
         ),
          EbiTraitImporter::QueriableStochasticLanguage(

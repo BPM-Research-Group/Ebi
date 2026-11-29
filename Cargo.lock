@@ -851,8 +851,9 @@ dependencies = [
 [[package]]
 name = "ebi_activity_key"
 version = "0.0.9"
-source = "git+https://github.com/BPM-Research-Group/Ebi_activity_key.git#a542a38b7ec61a6e562cb111d07b4edae18a1c24"
+source = "git+https://github.com/BPM-Research-Group/Ebi_activity_key.git#39a1b99f5c121d929f0903b186c8ef23995ab0d8"
 dependencies = [
+ "document-features",
  "fnv",
  "intmap",
  "uuid",
@@ -907,7 +908,7 @@ dependencies = [
 [[package]]
 name = "ebi_objects"
 version = "0.3.205"
-source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#7879f81d1c6bf747c69e72eae8984e065ae8bb75"
+source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#7b49ede54262432a06c578d6b4ba041aba073340"
 dependencies = [
  "anyhow",
  "bitvec",

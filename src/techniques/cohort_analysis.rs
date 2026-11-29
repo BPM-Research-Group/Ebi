@@ -14,7 +14,6 @@ use std::{collections::HashMap, fmt::Display, sync::Arc};
 
 /// Compute which trace attribute associates with the highest trace-difference, using (Leemans, Shabaninejad, Goel, Khosravi, Sadiq, Wynn, 2020).
 pub trait CohortAnalysis {
-
     /// Compute which trace attribute associates with the highest trace-difference, using (Leemans, Shabaninejad, Goel, Khosravi, Sadiq, Wynn, 2020).
     fn cohort_analysis(
         &self,

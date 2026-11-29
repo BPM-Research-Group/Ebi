@@ -5,7 +5,10 @@ use crate::ebi_framework::{
     object_importers::{
         ImportAsLabelledPetriNetObject, TryToBusinessProcessModelAndNotationObject,
     },
-    trait_importers::{ImportAsActivitiesTrait, ImportAsGraphableTrait, ImportAsSemanticsTrait},
+    trait_importers::{
+        ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
+        ImportAsSemanticsTrait,
+    },
     validate::Validate,
 };
 use ebi_objects::{DeterministicFiniteAutomaton, Exportable, Importable};
@@ -23,6 +26,10 @@ pub const EBI_DETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = EbiFileHandler {
     trait_importers: &[
         EbiTraitImporter::Activities(
             DeterministicFiniteAutomaton::import_as_activities_trait,
+            DeterministicFiniteAutomaton::IMPORTER_PARAMETERS,
+        ),
+        EbiTraitImporter::BoundedSemantics(
+            DeterministicFiniteAutomaton::import_as_bounded_semantics_trait,
             DeterministicFiniteAutomaton::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::Semantics(

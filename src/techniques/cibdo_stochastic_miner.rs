@@ -8,13 +8,12 @@ use ebi_objects::{
     Activity, LabelledPetriNet, StochasticLabelledPetriNet, TranslateActivityKey,
 };
 use rayon::iter::ParallelIterator;
+use rayon::prelude::*;
+use std::time::{Duration, Instant};
 use std::{
     collections::{HashMap, VecDeque},
     fmt,
 };
-
-use rayon::prelude::*;
-use std::time::{Duration, Instant};
 
 const WEIGHT_LOWER_BOUND: ConstFraction = ConstFraction::of(1, 1_000_000);
 const WEIGHT_UPPER_BOUND: ConstFraction = ConstFraction::of(100, 1);
@@ -36,6 +35,66 @@ const REFINEMENT_INITIAL_STEP: ConstFraction = ConstFraction::of(25, 2);
 const REFINEMENT_MINIMUM_STEP: ConstFraction = ConstFraction::of(1, WEIGHT_RESOLUTION);
 const REFINEMENT_MAXIMUM_SWEEPS: usize = 200;
 const OBJECTIVE_TOLERANCE: ConstFraction = ConstFraction::of(1, 1_000_000_000);
+
+/// Optimise transition weights on an event log using (Leemans, Li, Montali, Polyvyanyy, 2024).
+pub trait CIBDOStochasticMinerLPN {
+    fn mine_cibdo_stochastic_lpn(
+        self,
+        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
+    ) -> Result<StochasticLabelledPetriNet>;
+}
+
+impl CIBDOStochasticMinerLPN for LabelledPetriNet {
+    fn mine_cibdo_stochastic_lpn(
+        mut self,
+        log: Box<dyn EbiTraitFiniteStochasticLanguage>,
+    ) -> Result<StochasticLabelledPetriNet> {
+        //if there is no initial marking, then the language is empty and we can return an SLPN with the empty language.
+        if self.initial_marking.is_none() {
+            return Ok(StochasticLabelledPetriNet::new_empty_language());
+        }
+
+        // Step 1: translate the LPN once, before entering the parallel trace loop.
+        let mut activity_key = log.activity_key().clone();
+        self.translate_using_activity_key(&mut activity_key);
+
+        // Step 2: build equation systems and collect probabilities in parallel.
+        let trace_data = log
+            .par_iter_traces_probabilities()
+            .map(|(trace, probability)| -> Result<(LinearSystem, Fraction)> {
+                let system = self
+                    .create_equation_system(trace)
+                    .with_context(|| anyhow!("Building equation system for trace {trace:?}"))?;
+                Ok((system, probability.clone()))
+            })
+            .collect::<Result<Vec<_>>>()?;
+
+        // Step 3: build optimizer inputs.
+        let trace_inputs: Vec<TraceInput> = trace_data
+            .into_iter()
+            .map(|(system, log_probability)| TraceInput {
+                log_probability,
+                system,
+            })
+            .collect();
+
+        let num_transitions = self.transition2input_places.len();
+        log::info!(
+            "Optimising uEMSC: {} unique traces, {} transitions",
+            trace_inputs.len(),
+            num_transitions
+        );
+
+        // Step 4: run the optimisation.
+        let solution = maximize_uemsc(&trace_inputs, num_transitions)
+            .context("The search could not evaluate the uEMSC discovery model")?;
+
+        log::info!("Best uEMSC = {}", solution.uemsc_value);
+
+        // Step 5: build the SLPN directly from the exact weights.
+        Ok((self, solution.weights).into())
+    }
+}
 
 fn divide_monomial(m1: &[String], m2: &[String]) -> Option<Vec<String>> {
     let mut res = Vec::new();
@@ -1739,66 +1798,6 @@ impl DeterministicRng {
 
     fn index(&mut self, upper: usize) -> usize {
         (self.next_u64() % upper as u64) as usize
-    }
-}
-
-/// Optimise transition weights on an event log using (Leemans, Li, Montali, Polyvyanyy, 2024).
-pub trait CIBDOStochasticMinerLPN {
-    fn mine_cibdo_stochastic_lpn(
-        self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> Result<StochasticLabelledPetriNet>;
-}
-
-impl CIBDOStochasticMinerLPN for LabelledPetriNet {
-    fn mine_cibdo_stochastic_lpn(
-        mut self,
-        log: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> Result<StochasticLabelledPetriNet> {
-        //if there is no initial marking, then the language is empty and we can return an SLPN with the empty language.
-        if self.initial_marking.is_none() {
-            return Ok(StochasticLabelledPetriNet::new_empty_language());
-        }
-
-        // Step 1: translate the LPN once, before entering the parallel trace loop.
-        let mut activity_key = log.activity_key().clone();
-        self.translate_using_activity_key(&mut activity_key);
-
-        // Step 2: build equation systems and collect probabilities in parallel.
-        let trace_data = log
-            .par_iter_traces_probabilities()
-            .map(|(trace, probability)| -> Result<(LinearSystem, Fraction)> {
-                let system = self
-                    .create_equation_system(trace)
-                    .with_context(|| anyhow!("Building equation system for trace {trace:?}"))?;
-                Ok((system, probability.clone()))
-            })
-            .collect::<Result<Vec<_>>>()?;
-
-        // Step 3: build optimizer inputs.
-        let trace_inputs: Vec<TraceInput> = trace_data
-            .into_iter()
-            .map(|(system, log_probability)| TraceInput {
-                log_probability,
-                system,
-            })
-            .collect();
-
-        let num_transitions = self.transition2input_places.len();
-        log::info!(
-            "Optimising uEMSC: {} unique traces, {} transitions",
-            trace_inputs.len(),
-            num_transitions
-        );
-
-        // Step 4: run the optimisation.
-        let solution = maximize_uemsc(&trace_inputs, num_transitions)
-            .context("The search could not evaluate the uEMSC discovery model")?;
-
-        log::info!("Best uEMSC = {}", solution.uemsc_value);
-
-        // Step 5: build the SLPN directly from the exact weights.
-        Ok((self, solution.weights).into())
     }
 }
 

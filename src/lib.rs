@@ -138,6 +138,7 @@ pub mod ebi_framework {
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub mod ebi_traits {
     mod ebi_trait_activities;
+    mod ebi_trait_bounded_semantics;
     mod ebi_trait_event_log;
     mod ebi_trait_event_log_event_attributes;
     mod ebi_trait_event_log_trace_attributes;
@@ -153,6 +154,7 @@ pub mod ebi_traits {
     mod ebi_trait_stochastic_semantics;
 
     pub use ebi_trait_activities::EbiTraitActivities;
+    pub use ebi_trait_bounded_semantics::EbiTraitBoundedSemantics;
     pub use ebi_trait_event_log::EbiTraitEventLog;
     pub use ebi_trait_event_log_event_attributes::EbiTraitEventLogEventAttributes;
     pub use ebi_trait_event_log_trace_attributes::EbiTraitEventLogTraceAttributes;
@@ -230,6 +232,12 @@ pub mod python {
 /// This module contains code that defines the behaviour of objects, if that is not included in the Ebi_objects crate.
 pub mod semantics {
     pub mod automaton_semantics;
+    pub mod bounded_semantics {
+        pub mod automaton_bounded_semantics;
+        pub mod bounded_semantics_trait;
+        pub mod finite_stochastic_language_bounded_semantics;
+        pub mod process_tree_bounded_semantics;
+    }
     pub mod business_process_model_and_notation_semantics;
     pub mod finite_stochastic_language_semantics;
     pub mod finite_stochastic_partially_ordered_language_semantics;
@@ -331,10 +339,9 @@ pub mod techniques {
     #[cfg(all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")))]
     mod earth_movers_stochastic_conformance_exact;
     #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
-    pub mod earth_movers_stochastic_conformance_f64;
-    pub mod edge_difference;
-    pub mod edge_difference_no_freq;
-    pub mod empty_traces;
+    mod earth_movers_stochastic_conformance_f64;
+    mod edge_difference;
+    mod empty_traces;
     pub mod entropic_relevance;
     pub mod entropy;
     pub mod escaping_edges_precision;
@@ -393,6 +400,9 @@ pub mod techniques {
     pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
     pub use directly_follows_model_miner::DirectlyFollowsModelMinerFiltering;
     pub use earth_movers_stochastic_conformance::EarthMoversStochasticConformance;
+    pub use edge_difference::EdgeDifference;
+    pub use empty_traces::HasEmptyTraces;
+    pub use empty_traces::HasEmptyTracesInStateSpace;
 }
 
 /// Ebi generates its some of its own tests, for which generation code is found in this module.

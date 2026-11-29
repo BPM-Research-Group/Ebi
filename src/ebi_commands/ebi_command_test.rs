@@ -1,16 +1,20 @@
 use crate::{
     ebi_commands::{
         ebi_command_association::DEFAULT_NUMBER_OF_SAMPLES, ebi_command_info::ebi_info,
-    }, ebi_framework::{
+    },
+    ebi_framework::{
         ebi_command::EbiCommand,
         ebi_input::EbiInputType,
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
-    }, ebi_traits::{
+    },
+    ebi_traits::{
         EbiTraitEventLog, EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage,
         EbiTraitStochasticSemantics,
-    }, techniques::{
-        BootstrapTest, BootstrapTestCategoricalAttribute, permutation_test::PermutationTest, permutation_test_log_model::PermutationTestLogModel,
+    },
+    techniques::{
+        permutation_test::PermutationTest, permutation_test_log_model::PermutationTestLogModel,
+        BootstrapTest, BootstrapTestCategoricalAttribute,
     },
 };
 use ebi_objects::{
