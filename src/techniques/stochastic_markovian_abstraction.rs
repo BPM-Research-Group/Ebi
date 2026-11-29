@@ -63,10 +63,12 @@ impl MarkovianAbstraction {
 
             let new_start_label = "+".repeat(max_len_start);
             self.activity_key
-                .replace_label(self.start_activity, new_start_label.clone()).unwrap();
+                .replace_label(self.start_activity, new_start_label.clone())
+                .unwrap();
             other
                 .activity_key
-                .replace_label(other.start_activity, new_start_label).unwrap();
+                .replace_label(other.start_activity, new_start_label)
+                .unwrap();
         }
         //end
         {
@@ -81,10 +83,12 @@ impl MarkovianAbstraction {
             );
             let new_end_label = "-".repeat(max_len_end);
             self.activity_key
-                .replace_label(self.end_activity, new_end_label.clone()).unwrap();
+                .replace_label(self.end_activity, new_end_label.clone())
+                .unwrap();
             other
                 .activity_key
-                .replace_label(other.end_activity, new_end_label).unwrap();
+                .replace_label(other.end_activity, new_end_label)
+                .unwrap();
         }
     }
 }

@@ -89,8 +89,7 @@ impl FlowerMinerDFA for EbiTraitSemantics {
         let activities = result
             .activity_key()
             .activities()
-            .into_iter()
-            .cloned()
+            .copied()
             .collect::<Vec<_>>();
 
         for activity in activities {
@@ -105,11 +104,7 @@ impl FlowerMinerTree for EbiTraitSemantics {
     ///This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
     fn mine_flower_tree(&self) -> ProcessTree {
         let activity_key = self.activity_key().clone();
-        let activities = activity_key
-            .activities()
-            .into_iter()
-            .cloned()
-            .collect::<Vec<_>>();
+        let activities = activity_key.activities().copied().collect::<Vec<_>>();
 
         if activities.is_empty() {
             return tau!();
@@ -143,8 +138,7 @@ impl FlowerMinerDFA for dyn HasActivityKey {
         let activities = result
             .activity_key()
             .activities()
-            .into_iter()
-            .cloned()
+            .copied()
             .collect::<Vec<_>>();
 
         for activity in activities {
@@ -159,11 +153,7 @@ impl FlowerMinerTree for dyn HasActivityKey {
     ///This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
     fn mine_flower_tree(&self) -> ProcessTree {
         let activity_key = self.activity_key().clone();
-        let activities = activity_key
-            .activities()
-            .into_iter()
-            .cloned()
-            .collect::<Vec<_>>();
+        let activities = activity_key.activities().copied().collect::<Vec<_>>();
 
         if activities.is_empty() {
             return tau!();
