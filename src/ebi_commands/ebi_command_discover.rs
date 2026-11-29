@@ -8,10 +8,6 @@ use crate::{
     },
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage},
     techniques::{
-        alergia::Alergia,
-        alignment_stochastic_miner::AlignmentMiner,
-        cibdo_stochastic_miner::CIBDOStochasticMinerLPN,
-        directly_follows_model_miner::DirectlyFollowsModelMinerFiltering,
         occurrences_stochastic_miner::{
             OccurrencesStochasticMinerBPMN, OccurrencesStochasticMinerLPN,
             OccurrencesStochasticMinerTree,
@@ -21,6 +17,7 @@ use crate::{
             UniformStochasticBusinessProcessModelAndNotation, UniformStochasticMinerLPN,
             UniformStochasticMinerTree,
         },
+        Alergia, AlignmentMiner, CIBDOStochasticMinerLPN, DirectlyFollowsModelMinerFiltering,
     },
 };
 use ebi_objects::{

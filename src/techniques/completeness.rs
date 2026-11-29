@@ -2,13 +2,10 @@ use ebi_objects::ebi_arithmetic::{f, Fraction, One, Zero};
 use fnv::FnvBuildHasher;
 use std::collections::HashMap;
 
+/// Compute the estimated completess of an event log, using (Kabierski, Richter, Weidlich, 2023).
 pub trait Completeness {
-    /*
-     * computes the completeness of the sample data. A value of '1' indicates full completeness,
-     * whereas as value of '0' indicates total incompleteness
-     * :param obs_species_counts: the species with corresponding incidence counts
-     * :return: the estimated completeness
-     */
+    /// Computes the completeness of the sample data. A value of '1' indicates full completeness,
+    /// whereas as value of '0' indicates total incompleteness, using (Kabierski, Richter, Weidlich, 2023).
     fn estimate_completeness(&self) -> Fraction;
 }
 

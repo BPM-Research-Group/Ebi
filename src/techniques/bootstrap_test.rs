@@ -20,10 +20,11 @@ use std::sync::{
     Arc,
 };
 
+/// Performs a bootstrap test on whether two languages could have been derived from the same underlying process, using (Leemans, McGree, Polyvyanyy, ter Hofstede, 2023).
 pub trait BootstrapTest {
-    /**
-     * Performs the bootstrap test. It is the responsibility of the caller to ensure that the acitvity keys match.
-     */
+    /// Performs the bootstrap test on whether `self` and `other` could have been derived from the same underlying process, using (Leemans, McGree, Polyvyanyy, ter Hofstede, 2023).
+    ///
+    /// It is the responsibility of the caller to ensure that the [crate::ActivityKey]s match.
     fn bootstrap_test(
         &mut self,
         other: &mut dyn EbiTraitFiniteStochasticLanguage,
@@ -32,13 +33,11 @@ pub trait BootstrapTest {
     ) -> Result<(Fraction, bool)>;
 }
 
-pub trait StatisticalTestsLogCategoricalAttribute {
-    /**
-     * Perform a test on the hypothesis that the sub-logs defined by the categorical attribute are derived from identical processes and return the p-value of the test, and whether the hypothesis was sustained.
-     *
-     * See Statistical Tests and Association Measures for Business Processes. Sander J.J. Leemans, James M. McGree, Artem Polyvyanyy, Arthur H.M. ter Hofstede. IEEE Transactions on Knowledge and Data Engineering 2023.
-     */
-    fn log_categorical_attribute(
+/// Perform a test on the hypothesis that the sub-logs defined by the categorical attribute are derived from identical processes, using (Leemans, McGree, Polyvyanyy, ter Hofstede, 2023).
+pub trait BootstrapTestCategoricalAttribute {
+    /// Perform a test on the hypothesis that the sub-logs defined by the categorical attribute are derived from identical processes and return the p-value of the test.
+    /// Returns whether the hypothesis was sustained, using (Leemans, McGree, Polyvyanyy, ter Hofstede, 2023).
+    fn test_log_categorical_attribute(
         &self,
         number_of_samples: usize,
         trace_attribute: Attribute,
@@ -46,8 +45,8 @@ pub trait StatisticalTestsLogCategoricalAttribute {
     ) -> Result<(Fraction, bool)>;
 }
 
-impl StatisticalTestsLogCategoricalAttribute for dyn EbiTraitEventLogTraceAttributes {
-    fn log_categorical_attribute(
+impl BootstrapTestCategoricalAttribute for dyn EbiTraitEventLogTraceAttributes {
+    fn test_log_categorical_attribute(
         &self,
         number_of_samples: usize,
         trace_attribute: Attribute,
@@ -249,7 +248,7 @@ impl BootstrapTest for dyn EbiTraitFiniteStochasticLanguage {
 mod tests {
     use crate::{
         ebi_traits::{EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage},
-        techniques::bootstrap_test::{BootstrapTest, StatisticalTestsLogCategoricalAttribute},
+        techniques::bootstrap_test::{BootstrapTest, BootstrapTestCategoricalAttribute},
     };
     use ebi_objects::{
         ebi_arithmetic::Fraction, EventLog, EventLogTraceAttributes, FiniteStochasticLanguage,
@@ -268,7 +267,7 @@ mod tests {
             .unwrap();
 
         let (_, sustain) = event_log
-            .log_categorical_attribute(500, attribute, &Fraction::from((1, 20)))
+            .test_log_categorical_attribute(500, attribute, &Fraction::from((1, 20)))
             .unwrap();
         assert!(sustain) //The hypothesis should be rejected if we consider the meaning of things, however, as we have only two traces, it will be sustained.
     }

@@ -7,7 +7,7 @@ use crate::{
         ebi_trait::EbiTrait,
     },
     ebi_traits::EbiTraitEventLogTraceAttributes,
-    techniques::association::Associations,
+    techniques::Associations,
 };
 use ebi_objects::anyhow::{anyhow, Context};
 use std::io::Write;

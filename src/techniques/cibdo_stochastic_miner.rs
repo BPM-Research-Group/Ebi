@@ -1742,6 +1742,7 @@ impl DeterministicRng {
     }
 }
 
+/// Optimise transition weights on an event log using (Leemans, Li, Montali, Polyvyanyy, 2024).
 pub trait CIBDOStochasticMinerLPN {
     fn mine_cibdo_stochastic_lpn(
         self,

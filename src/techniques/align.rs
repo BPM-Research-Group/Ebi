@@ -12,6 +12,7 @@ use ebi_objects::{
     Activity, EbiObject, LanguageOfAlignments, ProcessTree, StochasticLanguageOfAlignments,
 };
 
+/// Computes an optimal alignment between a trace or language and a struct, using one of several algorithms.
 pub trait Align {
     fn align_language(
         &mut self,
@@ -23,9 +24,7 @@ pub trait Align {
         log: Box<dyn EbiTraitFiniteStochasticLanguage>,
     ) -> Result<StochasticLanguageOfAlignments>;
 
-    /**
-     * Please note to ensure the trace and the semantics use the same ActivityKey, or they have been translated
-     */
+    /// Please note to ensure the trace and the semantics use the same [crate::ActivityKey], or they have been translated.
     fn align_trace(&self, trace: &[Activity]) -> Result<(Vec<Move>, usize)>;
 }
 

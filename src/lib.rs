@@ -4,6 +4,11 @@
     clippy::doc_overindented_list_items,
     clippy::type_complexity
 )]
+#![deny(rustdoc::broken_intra_doc_links)]
+#![deny(rustdoc::private_intra_doc_links)]
+#![deny(rustdoc::invalid_html_tags)]
+#![deny(rustdoc::bare_urls)]
+// #![warn(missing_docs)]
 #![cfg_attr(not(doctest), doc = include_str!("../README.md"))]
 
 //! ## Sister crates
@@ -16,6 +21,9 @@
 //! 1. The crate [Ebi_activity_key](https://docs.rs/ebi_activity_key/latest/ebi_activity_key/) contains a string-deduplication abstraction.
 //! 1. The crate [Ebi_optimisation](https://docs.rs/ebi_optimisation/latest/ebi_optimisation/) contains optimisation routines.
 //! 1. The crate [Ebi_derive](https://docs.rs/ebi_derive/latest/ebi_derive/) contains derivation macros.
+//!
+//! # Feature flags
+#![doc = document_features::document_features!()]
 
 /// A command makes a technique available to the Ebi framework.
 /// This module contains the command hierarchy.
@@ -296,22 +304,22 @@ pub mod surfaces {
 
 /// The implementations of algorithms can be found in this module.
 pub mod techniques {
-    pub mod alergia;
-    pub mod align;
-    pub mod align_astar;
-    pub mod align_process_tree;
-    pub mod alignment_stochastic_miner;
-    pub mod any_traces;
-    pub mod association;
-    pub mod bootstrap_test;
-    pub mod bounded;
-    pub mod chi_square_stochastic_conformance;
-    pub mod cibdo_stochastic_miner;
-    pub mod cohort_analysis;
-    pub mod completeness;
-    pub mod directly_follows_graph_abstractor;
-    pub mod directly_follows_model_miner;
-    pub mod earth_movers_stochastic_conformance;
+    mod alergia;
+    pub(crate) mod align;
+    pub(crate) mod align_astar;
+    mod align_process_tree;
+    mod alignment_stochastic_miner;
+    mod any_traces;
+    mod association;
+    mod bootstrap_test;
+    mod bounded;
+    mod chi_square_stochastic_conformance;
+    mod cibdo_stochastic_miner;
+    mod cohort_analysis;
+    mod completeness;
+    mod directly_follows_graph_abstractor;
+    mod directly_follows_model_miner;
+    mod earth_movers_stochastic_conformance;
     #[cfg(any(
         all(
             not(feature = "eexactarithmetic"),
@@ -319,9 +327,9 @@ pub mod techniques {
         ),
         all(feature = "eexactarithmetic", feature = "eapproximatearithmetic")
     ))]
-    pub mod earth_movers_stochastic_conformance_enum;
+    mod earth_movers_stochastic_conformance_enum;
     #[cfg(all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")))]
-    pub mod earth_movers_stochastic_conformance_exact;
+    mod earth_movers_stochastic_conformance_exact;
     #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
     pub mod earth_movers_stochastic_conformance_f64;
     pub mod edge_difference;
@@ -369,6 +377,22 @@ pub mod techniques {
     pub mod trace_probability;
     pub mod uniform_stochastic_miner;
     pub mod unit_earth_movers_stochastic_conformance;
+
+    pub use alergia::Alergia;
+    pub use align::Align;
+    pub use align_process_tree::ProcessTreeAligner;
+    pub use alignment_stochastic_miner::AlignmentMiner;
+    pub use any_traces::AnyTraces;
+    pub use association::Associations;
+    pub use bootstrap_test::{BootstrapTest, BootstrapTestCategoricalAttribute};
+    pub use bounded::Bounded;
+    pub use chi_square_stochastic_conformance::ChiSquareStochasticConformance;
+    pub use cibdo_stochastic_miner::CIBDOStochasticMinerLPN;
+    pub use cohort_analysis::CohortAnalysis;
+    pub use completeness::Completeness;
+    pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
+    pub use directly_follows_model_miner::DirectlyFollowsModelMinerFiltering;
+    pub use earth_movers_stochastic_conformance::EarthMoversStochasticConformance;
 }
 
 /// Ebi generates its some of its own tests, for which generation code is found in this module.
@@ -393,3 +417,6 @@ pub(crate) mod multiple_reader;
 
 /// Helper functions for text manipulation.
 pub(crate) mod text;
+
+#[allow(unused)]
+pub(crate) use ebi_objects::ebi_activity_key::ActivityKey;

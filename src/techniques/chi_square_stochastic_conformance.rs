@@ -10,6 +10,7 @@ use ebi_objects::{
 use rayon::iter::ParallelIterator;
 use std::sync::{Arc, Mutex};
 
+/// Compute the chi-squared stochastic conformance.
 pub trait ChiSquareStochasticConformance {
     fn chi_square_stochastic_conformance(
         &self,

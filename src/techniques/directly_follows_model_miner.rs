@@ -7,10 +7,11 @@ use ebi_objects::{
 };
 use std::collections::HashSet;
 
+/// Discover a directly follows model, with at least the given fitness, using (Leemans, Poppe, Wynn, 2019).
 pub trait DirectlyFollowsModelMinerFiltering {
-    /**
-     * This will yield a DFM with at least the given fitness. This method may change the log in-place.
-     */
+    /// Returns a DFM with at least the given fitness.
+    ///
+    /// This method may change the log in-place and remove traces.
     fn mine_directly_follows_model_filtering(
         &mut self,
         minimum_fitness: &Fraction,

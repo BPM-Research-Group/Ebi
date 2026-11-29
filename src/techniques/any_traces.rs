@@ -19,6 +19,7 @@ use ebi_objects::{
     StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
 };
 
+/// Compute whether the struct expresses any traces.
 pub trait AnyTraces {
     type LivState: Displayable;
 

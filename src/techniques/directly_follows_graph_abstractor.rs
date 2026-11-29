@@ -4,7 +4,9 @@ use ebi_objects::{
     DirectlyFollowsGraph, FiniteStochasticLanguage,
 };
 
+/// Computes the directly-follows graph from a struct.
 pub trait DirectlyFollowsAbstractor {
+    /// Computes the directly-follows graph from a struct.
     fn abstract_to_directly_follows_graph(&self) -> DirectlyFollowsGraph;
 }
 

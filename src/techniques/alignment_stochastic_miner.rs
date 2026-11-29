@@ -9,6 +9,7 @@ use ebi_objects::{
     StochasticLabelledPetriNet,
 };
 
+/// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
 pub trait AlignmentMiner {
     type T;
 

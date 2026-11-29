@@ -1,21 +1,16 @@
 use crate::{
     ebi_commands::{
         ebi_command_association::DEFAULT_NUMBER_OF_SAMPLES, ebi_command_info::ebi_info,
-    },
-    ebi_framework::{
+    }, ebi_framework::{
         ebi_command::EbiCommand,
         ebi_input::EbiInputType,
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
-    },
-    ebi_traits::{
+    }, ebi_traits::{
         EbiTraitEventLog, EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage,
         EbiTraitStochasticSemantics,
-    },
-    techniques::{
-        bootstrap_test::{BootstrapTest, StatisticalTestsLogCategoricalAttribute},
-        permutation_test::PermutationTest,
-        permutation_test_log_model::PermutationTestLogModel,
+    }, techniques::{
+        BootstrapTest, BootstrapTestCategoricalAttribute, permutation_test::PermutationTest, permutation_test_log_model::PermutationTestLogModel,
     },
 };
 use ebi_objects::{
@@ -87,7 +82,7 @@ pub const EBI_TEST_LOG_ATTRIBUTE: EbiCommand = EbiCommand::Command {
             .ok_or_else(|| anyhow!("the log does not contain the attribute {}", attribute_label))?;
 
         let (value, sustained) = event_log
-            .log_categorical_attribute(*number_of_samples, attribute, &p_value)
+            .test_log_categorical_attribute(*number_of_samples, attribute, &p_value)
             .with_context(|| format!("attribute {}", attribute))?;
 
         let mut f = vec![];

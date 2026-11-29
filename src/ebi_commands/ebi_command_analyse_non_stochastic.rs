@@ -11,7 +11,7 @@ use crate::{
         EbiTraitSemantics,
     },
     techniques::{
-        any_traces::AnyTraces, bounded::Bounded, empty_traces::HasEmptyTraces,
+        AnyTraces, Bounded, empty_traces::HasEmptyTraces,
         executions::FindExecutions, infinitely_many_traces::InfinitelyManyTraces,
         medoid_non_stochastic::MedoidNonStochastic, timestamps_ordered::TimestampsOrdered,
     },

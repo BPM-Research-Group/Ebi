@@ -161,7 +161,7 @@ impl EbiInputType {
             EbiInputType::Usize(_, _, _) => value_parser!(usize).into(),
             EbiInputType::FileHandler => value_parser!(EbiFileHandler).into(),
             EbiInputType::Fraction(_, _, _) => value_parser!(FractionNotParsedYet).into(),
-            EbiInputType::StringList => value_parser!(String).into(),
+            EbiInputType::StringList => value_parser!(String),
         }
     }
 

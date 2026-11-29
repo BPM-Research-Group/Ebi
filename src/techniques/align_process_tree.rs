@@ -17,6 +17,8 @@ use std::{
     sync::Arc,
 };
 
+/// Computes an optimal alignment between a trace or language and a process-tree like struct without duplicated activity labels,
+/// using (Schwanen, Pakusa, van der Aalst 2024).
 pub struct ProcessTreeAligner<'a> {
     tree: &'a ProcessTree,
     node_metadata: Vec<NodeMetadata>,

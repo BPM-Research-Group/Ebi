@@ -1,6 +1,6 @@
 use ebi::{
     ebi_traits::EbiTraitFiniteStochasticLanguage,
-    techniques::earth_movers_stochastic_conformance::EarthMoversStochasticConformance,
+    techniques::EarthMoversStochasticConformance,
 };
 use ebi_objects::ebi_arithmetic::{Fraction, One};
 use ebi_objects::FiniteStochasticLanguage;
