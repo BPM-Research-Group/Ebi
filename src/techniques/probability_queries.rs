@@ -471,7 +471,7 @@ impl<DState: Displayable, LState: Displayable> ProbabilityQueries
     for dyn StochasticDeterministicSemantics<DetState = DState, LivState = LState>
 {
     fn analyse_minimum_probability(&self, at_least: &Fraction) -> Result<FiniteStochasticLanguage> {
-        if !at_least.is_positive() && self.infinitely_many_traces()? {
+        if !at_least.is_positive() && self.infinitely_many_traces_in_state_space()? {
             return Err(anyhow!(
                 "All traces were requested, but as the model has infinitely many traces, this is impossible."
             ));
@@ -939,10 +939,14 @@ mod tests {
         assert_eq!(sdfa.terminating_probabilities.len(), 6);
         assert_eq!(sdfa.sources.len(), 5);
 
+        println!("1");
+
         //initial state
         let state = sdfa.get_deterministic_initial_state().unwrap().unwrap();
         assert_eq!(state.0, 0);
         assert_eq!(sdfa.get_deterministic_enabled_activities(&state).len(), 2);
+
+        println!("2");
 
         //take a b
         let b = sdfa.activity_key_mut().label_to_activity("a");
@@ -952,10 +956,14 @@ mod tests {
 
         // let semantics = slang.clone().to_stochastic_deterministic_semantics();
 
+        println!("3");
+
         //should return the same
         let slang2 = semantics
             .analyse_minimum_probability(&Fraction::zero())
             .unwrap();
+
+        println!("4");
 
         assert_eq!(slang, slang2)
     }

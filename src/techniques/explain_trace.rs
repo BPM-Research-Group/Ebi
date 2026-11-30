@@ -77,7 +77,6 @@ impl Eq for StochasticWeightedCost {}
 
 /// Find the most-likely explanation for a trace, using (Li, Polyvyanyy, Leemans, 2025).
 pub trait ExplainTrace {
-
     /// Find the most-likely explanation for a trace, using (Li, Polyvyanyy, Leemans, 2025).
     fn explain_trace(&self, trace: &[Activity], balance: &Fraction)
         -> Result<LanguageOfAlignments>;

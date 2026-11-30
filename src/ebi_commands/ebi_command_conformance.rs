@@ -9,9 +9,6 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
-        EntropicRelvance,
-        PotentialGainRecallPrecision,
-        HellingerStochasticConformance,
         jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance,
         partially_ordered_earth_movers_stochastic_conformance::PartiallyOrderedEarthMoversStochasticConformance,
         stochastic_markovian_abstraction::AbstractMarkovian,
@@ -19,7 +16,8 @@ use crate::{
             DistanceMeasure, StochasticMarkovianConformance,
         },
         unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance,
-        ChiSquareStochasticConformance, EarthMoversStochasticConformance,
+        ChiSquareStochasticConformance, EarthMoversStochasticConformance, EntropicRelvance,
+        HellingerStochasticConformance, PotentialGainRecallPrecision,
     },
     EbiInputTypeEnum,
 };

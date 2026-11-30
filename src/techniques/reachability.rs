@@ -1,8 +1,9 @@
 use crate::{ebi_framework::displayable::Displayable, semantics::semantics_trait::Semantics};
 use ebi_objects::{
     anyhow::Result, AutomatonSemantics, AutomatonState, DeterministicFiniteAutomaton,
-    DirectlyFollowsGraph, DirectlyFollowsModel, StochasticDeterministicFiniteAutomaton,
-    StochasticDirectlyFollowsModel, StochasticNondeterministicFiniteAutomaton,
+    DirectlyFollowsGraph, DirectlyFollowsModel, NondeterministicFiniteAutomaton,
+    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+    StochasticNondeterministicFiniteAutomaton,
 };
 use pastey::paste;
 use std::collections::VecDeque;
@@ -79,3 +80,4 @@ aut!(DirectlyFollowsGraph);
 aut!(StochasticNondeterministicFiniteAutomaton);
 aut!(DirectlyFollowsModel);
 aut!(StochasticDirectlyFollowsModel);
+aut!(NondeterministicFiniteAutomaton);

@@ -1,17 +1,5 @@
-use crate::{
-    ebi_framework::displayable::Displayable,
-    ebi_traits::{
-        EbiTraitEventLog, EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes,
-        EbiTraitFiniteLanguage,
-    },
-};
-use ebi_objects::{anyhow::Result, EventLog, FiniteLanguage, FiniteStochasticLanguage};
-use fnv::FnvBuildHasher;
-use std::{
-    collections::{hash_map::Entry, HashMap},
-    fmt::Display,
-    hash::Hash,
-};
+use crate::ebi_framework::displayable::Displayable;
+use ebi_objects::anyhow::Result;
 
 /// Compute whether the struct has infinitely many traces.
 ///
@@ -36,8 +24,7 @@ mod tree {
     use ebi_objects::{
         anyhow::Result, ebi_objects::partially_ordered_workflow_language::PowlNode,
         strongly_connected_components::StronglyConnectedComponents,
-        PartiallyOrderedWorkflowLanguage, ProcessTree, ProcessTreeMarkupLanguage,
-        StochasticProcessTree,
+        PartiallyOrderedWorkflowLanguage, ProcessTree, StochasticProcessTree,
     };
 
     macro_rules! tree {
@@ -293,25 +280,17 @@ mod lpn {
 pub(super) mod automata {
     use super::HasInfinitelyManyTraces;
     use crate::{
-        ebi_framework::displayable::Displayable,
-        ebi_traits::EbiTraitBoundedSemantics,
-        semantics::{
-            bounded_semantics::bounded_semantics_trait::BoundedSemantics,
-            labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
-        },
+        semantics::semantics_trait::Semantics,
         techniques::{livelock::IsPartOfLivelock, reachability::IsReachable},
     };
     use ebi_objects::{
         anyhow::Result, strongly_connected_components::StronglyConnectedComponents,
         AutomatonSemantics, AutomatonState, DeterministicFiniteAutomaton, DirectlyFollowsGraph,
-        DirectlyFollowsModel, StochasticDeterministicFiniteAutomaton,
-        StochasticDirectlyFollowsModel, StochasticNondeterministicFiniteAutomaton,
+        DirectlyFollowsModel, NondeterministicFiniteAutomaton,
+        StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+        StochasticNondeterministicFiniteAutomaton,
     };
-    use fnv::FnvBuildHasher;
-    use std::{
-        collections::{hash_map::Entry, HashMap, HashSet},
-        fmt::Display,
-    };
+    use std::collections::HashSet;
 
     macro_rules! aut {
         ($type:ty) => {
@@ -387,6 +366,7 @@ pub(super) mod automata {
     aut!(DeterministicFiniteAutomaton);
     aut!(StochasticNondeterministicFiniteAutomaton);
     aut!(DirectlyFollowsGraph);
+    aut!(NondeterministicFiniteAutomaton);
 }
 
 mod lang {
@@ -426,15 +406,13 @@ mod lang {
 }
 
 mod semantics {
-    use std::collections::{HashMap, HashSet};
-
-use crate::{
-        ebi_framework::displayable::Displayable, ebi_traits::EbiTraitBoundedSemantics,
+    use crate::{
+        ebi_framework::displayable::Displayable,
+        ebi_traits::EbiTraitBoundedSemantics,
         semantics::bounded_semantics::bounded_semantics_trait::BoundedSemantics,
-        techniques::HasInfinitelyManyTracesInStateSpace,
+        techniques::{HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace},
     };
-    use ebi_objects::{anyhow::Result, strongly_connected_components::StronglyConnectedComponents};
-use fnv::FnvBuildHasher;
+    use ebi_objects::anyhow::Result;
 
     impl HasInfinitelyManyTracesInStateSpace for EbiTraitBoundedSemantics {
         type LivState = usize;
@@ -468,15 +446,17 @@ use fnv::FnvBuildHasher;
                 return Ok(false);
             };
 
-            let nfa = self.to_nondeterministic_automaton();
-            nfa.infinitely_many_traces_in_state_space()
+            let nfa = self.to_nondeterministic_automaton_ref();
+            nfa.infinitely_many_traces()
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::infinitely_many_traces::HasInfinitelyManyTraces;
+    use crate::techniques::{
+        infinitely_many_traces::HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace,
+    };
     use ebi_objects::{
         AutomatonSemantics, DeterministicFiniteAutomaton, DirectlyFollowsGraph, LabelledPetriNet,
         ProcessTree, StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,
@@ -489,7 +469,7 @@ mod tests {
         let fin = fs::read_to_string("testfiles/a-loop.lpn").unwrap();
         let lpn = fin.parse::<LabelledPetriNet>().unwrap();
 
-        assert!(lpn.infinitely_many_traces().unwrap());
+        assert!(lpn.infinitely_many_traces_in_state_space().unwrap());
     }
 
     #[test]
@@ -497,7 +477,7 @@ mod tests {
         let fin = fs::read_to_string("testfiles/empty_net.slpn").unwrap();
         let slpn = fin.parse::<StochasticLabelledPetriNet>().unwrap();
 
-        assert!(!slpn.infinitely_many_traces().unwrap());
+        assert!(!slpn.infinitely_many_traces_in_state_space().unwrap());
     }
 
     #[test]

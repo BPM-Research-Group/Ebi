@@ -8,9 +8,10 @@ use crate::{
 use ebi_objects::{
     anyhow::{anyhow, Result},
     AutomatonSemantics, AutomatonState, DeterministicFiniteAutomaton, DirectlyFollowsGraph,
-    DirectlyFollowsModel, LabelledPetriNet, ProcessTree, StochasticDeterministicFiniteAutomaton,
-    StochasticDirectlyFollowsModel, StochasticLabelledPetriNet,
-    StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
+    DirectlyFollowsModel, LabelledPetriNet, NondeterministicFiniteAutomaton, ProcessTree,
+    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+    StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
+    TreeMarking,
 };
 use pastey::paste;
 use std::collections::{hash_map::Entry, HashMap, HashSet};
@@ -224,6 +225,7 @@ aut!(StochasticNondeterministicFiniteAutomaton);
 aut!(StochasticDirectlyFollowsModel);
 aut!(DirectlyFollowsModel);
 aut!(DirectlyFollowsGraph);
+aut!(NondeterministicFiniteAutomaton);
 
 #[cfg(test)]
 mod tests {

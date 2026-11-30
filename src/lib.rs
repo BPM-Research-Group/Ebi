@@ -70,6 +70,7 @@ pub mod ebi_file_handlers {
     mod labelled_petri_net;
     mod language_of_alignments;
     mod lola_net;
+    mod nondeterministic_finite_automaton;
     mod partially_ordered_workflow_language;
     mod petri_net_markup_language;
     mod portable_document_format;
@@ -101,6 +102,7 @@ pub mod ebi_file_handlers {
     pub use labelled_petri_net::EBI_LABELLED_PETRI_NET;
     pub use language_of_alignments::EBI_LANGUAGE_OF_ALIGNMENTS;
     pub use lola_net::EBI_LOLA_NET;
+    pub use nondeterministic_finite_automaton::EBI_NONDETERMINISTIC_FINITE_AUTOMATON;
     pub use partially_ordered_workflow_language::EBI_PARTIALLY_ORDERED_WORKFLOW_LANGUAGE;
     pub use petri_net_markup_language::EBI_PETRI_NET_MARKUP_LANGUAGE;
     pub use portable_document_format::EBI_PORTABLE_DOCUMENT_FORMAT;

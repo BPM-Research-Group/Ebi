@@ -1,4 +1,6 @@
-use ebi_objects::{ebi_bpmn::BPMNMarking, marking::Marking, AutomatonState, TreeMarking};
+use ebi_objects::{
+    ebi_bpmn::BPMNMarking, marking::Marking, AutomatonState, FspolangMarking, TreeMarking,
+};
 use std::{
     fmt::{Debug, Display},
     hash::Hash,
@@ -15,3 +17,5 @@ impl Displayable for Marking {}
 impl Displayable for BPMNMarking {}
 
 impl Displayable for AutomatonState {}
+
+impl Displayable for FspolangMarking {}

@@ -3,8 +3,9 @@ use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_objects::labelled_petri_net::TransitionIndex,
     Activity, AutomatonSemantics, AutomatonState, DeterministicFiniteAutomaton,
-    DirectlyFollowsGraph, DirectlyFollowsModel, StochasticDeterministicFiniteAutomaton,
-    StochasticDirectlyFollowsModel, StochasticNondeterministicFiniteAutomaton,
+    DirectlyFollowsGraph, DirectlyFollowsModel, NondeterministicFiniteAutomaton,
+    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+    StochasticNondeterministicFiniteAutomaton,
 };
 
 macro_rules! aut {
@@ -63,6 +64,7 @@ aut!(StochasticDeterministicFiniteAutomaton);
 aut!(StochasticNondeterministicFiniteAutomaton);
 aut!(DirectlyFollowsModel);
 aut!(StochasticDirectlyFollowsModel);
+aut!(NondeterministicFiniteAutomaton);
 
 #[cfg(test)]
 mod tests {

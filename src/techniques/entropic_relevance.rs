@@ -14,7 +14,7 @@ use std::collections::HashSet;
 /// Compute entropic relevance, using (Alkhammash, Polyvyanyy, Moffat, Garcia-Banuelos, 2022).
 pub trait EntropicRelvance {
     /// Returns entropic relevance, using (Alkhammash, Polyvyanyy, Moffat, Garcia-Banuelos, 2022).
-    /// 
+    ///
     /// Uniform background model
     fn entropic_relevance(
         &self,

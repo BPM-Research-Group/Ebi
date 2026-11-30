@@ -5,7 +5,6 @@ use crate::{
     },
     semantics::{
         finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics,
-        finite_stochastic_partially_ordered_language_semantics::FspolangMarking,
         labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
     },
 };
@@ -23,12 +22,12 @@ use ebi_objects::{
     ActivityKey, AutomatonState, BusinessProcessModelAndNotation, DeterministicFiniteAutomaton,
     DirectlyFollowsGraph, DirectlyFollowsModel, EventLog, EventLogPython, EventLogTraceAttributes,
     EventLogXes, FiniteLanguage, FiniteStochasticLanguage,
-    FiniteStochasticPartiallyOrderedLanguage, HasActivityKey, LabelledPetriNet, LolaNet,
-    PetriNetMarkupLanguage, ProcessTree, ProcessTreeMarkupLanguage,
-    StochasticBusinessProcessModelAndNotation, StochasticDeterministicFiniteAutomaton,
-    StochasticDirectlyFollowsModel, StochasticLabelledPetriNet,
-    StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TranslateActivityKey,
-    TreeMarking,
+    FiniteStochasticPartiallyOrderedLanguage, FspolangMarking, HasActivityKey, LabelledPetriNet,
+    LolaNet, NondeterministicFiniteAutomaton, PetriNetMarkupLanguage, ProcessTree,
+    ProcessTreeMarkupLanguage, StochasticBusinessProcessModelAndNotation,
+    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+    StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
+    TranslateActivityKey, TreeMarking,
 };
 
 macro_rules! trait_definition_finalisation {
@@ -239,6 +238,12 @@ impl ToSemanticsTrait for DirectlyFollowsGraph {
 }
 
 impl ToSemanticsTrait for DirectlyFollowsModel {
+    fn to_semantics_trait(self) -> EbiTraitSemantics {
+        EbiTraitSemantics::AutomatonState(Box::new(self))
+    }
+}
+
+impl ToSemanticsTrait for NondeterministicFiniteAutomaton {
     fn to_semantics_trait(self) -> EbiTraitSemantics {
         EbiTraitSemantics::AutomatonState(Box::new(self))
     }

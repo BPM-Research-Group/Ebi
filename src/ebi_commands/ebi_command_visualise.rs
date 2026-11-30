@@ -37,6 +37,7 @@ pub const EBI_VISUALISE_TEXT: EbiCommand = EbiCommand::Command {
             EbiInput::Object(EbiObject::BusinessProcessModelAndNotation(bpmn), _) => {
                 bpmn.to_string()
             }
+            EbiInput::Object(EbiObject::NondeterministicFiniteAutomaton(nfa), _) => nfa.to_string(),
             EbiInput::Object(EbiObject::StochasticBusinessProcessModelAndNotation(bpmn), _) => {
                 bpmn.to_string()
             }

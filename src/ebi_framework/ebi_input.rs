@@ -933,6 +933,10 @@ pub enum EbiObjectImporter {
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+    NondeterministicFiniteAutomaton(
+        fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
+        &'static [ImporterParameter],
+    ),
     ProcessTree(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
@@ -1003,6 +1007,9 @@ impl EbiObjectImporter {
             EbiObjectImporter::DeterministicFiniteAutomaton(_, _) => {
                 EbiObjectType::DeterministicFiniteAutomaton
             }
+            EbiObjectImporter::NondeterministicFiniteAutomaton(_, _) => {
+                EbiObjectType::NondeterministicFiniteAutomaton
+            }
             EbiObjectImporter::ProcessTree(_, _) => EbiObjectType::ProcessTree,
             EbiObjectImporter::StochasticProcessTree(_, _) => EbiObjectType::StochasticProcessTree,
             EbiObjectImporter::PartiallyOrderedWorkflowLanguage(_, _) => {
@@ -1040,6 +1047,7 @@ impl EbiObjectImporter {
             EbiObjectImporter::StochasticLabelledPetriNet(_, parameters) => parameters,
             EbiObjectImporter::LanguageOfAlignments(_, parameters) => parameters,
             EbiObjectImporter::DeterministicFiniteAutomaton(_, parameters) => parameters,
+            EbiObjectImporter::NondeterministicFiniteAutomaton(_, parameters) => parameters,
             EbiObjectImporter::ProcessTree(_, parameters) => parameters,
             EbiObjectImporter::Executions(_, parameters) => parameters,
             EbiObjectImporter::StochasticLanguageOfAlignments(_, parameters) => parameters,
@@ -1081,6 +1089,7 @@ impl EbiObjectImporter {
             EbiObjectImporter::LanguageOfAlignments(importer, _) => *importer,
             EbiObjectImporter::StochasticLanguageOfAlignments(importer, _) => *importer,
             EbiObjectImporter::DeterministicFiniteAutomaton(importer, _) => *importer,
+            EbiObjectImporter::NondeterministicFiniteAutomaton(importer, _) => *importer,
             EbiObjectImporter::ProcessTree(importer, _) => *importer,
             EbiObjectImporter::StochasticProcessTree(importer, _) => *importer,
             EbiObjectImporter::PartiallyOrderedWorkflowLanguage(importer, _) => *importer,

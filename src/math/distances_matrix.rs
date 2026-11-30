@@ -9,7 +9,7 @@
 use ebi_objects::ebi_arithmetic::malachite::Natural;
 use ebi_objects::{
     ebi_arithmetic::{Fraction, Zero},
-    FiniteStochasticPartiallyOrderedLanguage,
+    FiniteStochasticPartiallyOrderedLanguage, NumberOfTraces,
 };
 #[cfg(any(
     all(

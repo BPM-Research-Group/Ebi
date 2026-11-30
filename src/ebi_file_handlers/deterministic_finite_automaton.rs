@@ -72,6 +72,7 @@ pub const EBI_DETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = EbiFileHandler {
         ),
         EbiObjectExporter::EventLogCsv(DeterministicFiniteAutomaton::export_from_object),
         EbiObjectExporter::EventLogXes(DeterministicFiniteAutomaton::export_from_object),
+        EbiObjectExporter::EventLogOcel(DeterministicFiniteAutomaton::export_from_object),
         EbiObjectExporter::FiniteStochasticLanguage(
             DeterministicFiniteAutomaton::export_from_object,
         ),

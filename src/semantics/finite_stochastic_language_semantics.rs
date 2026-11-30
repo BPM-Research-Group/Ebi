@@ -8,23 +8,24 @@ use ebi_objects::{
     Activity, ActivityKey, ActivityKeyTranslator, FiniteStochasticLanguage, HasActivityKey,
     IntoRefTraceProbabilityIterator, NumberOfTraces, TranslateActivityKey,
 };
+use fnv::FnvBuildHasher;
 use std::collections::HashMap;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct FiniteStochasticLanguageSemantics {
     activity_key: ActivityKey,
-    pub(crate) nodes: Vec<HashMap<Option<Activity>, (usize, Fraction)>>, //state -> activity or silent -> (state, probability)
+    pub(crate) nodes: Vec<HashMap<Option<Activity>, (usize, Fraction), FnvBuildHasher>>, //state -> activity or silent -> (state, probability)
 }
 
 impl FiniteStochasticLanguageSemantics {
     pub fn from_language(lang: &FiniteStochasticLanguage) -> Self {
         let activity_key = lang.activity_key().clone();
 
-        let mut nodes: Vec<HashMap<Option<Activity>, (usize, Fraction)>> = vec![];
+        let mut nodes: Vec<HashMap<Option<Activity>, (usize, Fraction), FnvBuildHasher>> = vec![];
         if lang.number_of_traces().is_zero() {
             //empty language
         } else {
-            nodes.push(HashMap::new()); //0: root
+            nodes.push(HashMap::default()); //0: root
 
             for (trace, trace_probability) in lang.iter_traces_probabilities() {
                 let mut node_index = 0usize;
@@ -38,7 +39,7 @@ impl FiniteStochasticLanguageSemantics {
                         new_probability += trace_probability.to_owned();
                     } else {
                         child_index = nodes.len();
-                        nodes.push(HashMap::new());
+                        nodes.push(HashMap::default());
                         new_probability = trace_probability.to_owned();
                     }
                     nodes[node_index].insert(Some(*activity), (child_index, new_probability));
@@ -55,7 +56,7 @@ impl FiniteStochasticLanguageSemantics {
                         new_probability = old_probability + trace_probability;
                     } else {
                         child_index = nodes.len();
-                        nodes.push(HashMap::new());
+                        nodes.push(HashMap::default());
                         new_probability = trace_probability.clone();
                     }
                     nodes[node_index].insert(activity, (child_index, new_probability));

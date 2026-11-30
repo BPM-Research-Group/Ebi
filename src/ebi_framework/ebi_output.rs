@@ -190,6 +190,14 @@ impl EbiOutputType {
                     &EBI_BUSINESS_PROCESS_MODEL_AND_NOTATION,
                 )
             }
+            EbiOutputType::ObjectType(EbiObjectType::NondeterministicFiniteAutomaton) => {
+                EbiExporter::Object(
+                    &EbiObjectExporter::NondeterministicFiniteAutomaton(
+                        BusinessProcessModelAndNotation::export_from_object,
+                    ),
+                    &EBI_BUSINESS_PROCESS_MODEL_AND_NOTATION,
+                )
+            }
             EbiOutputType::ObjectType(EbiObjectType::StochasticBusinessProcessModelAndNotation) => {
                 EbiExporter::Object(
                     &EbiObjectExporter::StochasticBusinessProcessModelAndNotation(
@@ -535,6 +543,7 @@ pub enum EbiObjectExporter {
     EventLogXes(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
     EventLogPython(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
     DirectlyFollowsModel(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+    NondeterministicFiniteAutomaton(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
     StochasticDirectlyFollowsModel(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
     FiniteLanguage(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
     FiniteStochasticLanguage(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
@@ -579,6 +588,9 @@ impl EbiObjectExporter {
             EbiObjectExporter::EventLogTraceAttributes(_) => EbiObjectType::EventLogTraceAttributes,
             EbiObjectExporter::EventLogXes(_) => EbiObjectType::EventLogXes,
             EbiObjectExporter::DirectlyFollowsModel(_) => EbiObjectType::DirectlyFollowsModel,
+            EbiObjectExporter::NondeterministicFiniteAutomaton(_) => {
+                EbiObjectType::NondeterministicFiniteAutomaton
+            }
             EbiObjectExporter::StochasticBusinessProcessModelAndNotation(_) => {
                 EbiObjectType::StochasticBusinessProcessModelAndNotation
             }
@@ -636,6 +648,9 @@ impl EbiObjectExporter {
                 EbiObjectExporter::EventLogTraceAttributes(exporter) => (exporter)(object, f),
                 EbiObjectExporter::EventLogXes(exporter) => (exporter)(object, f),
                 EbiObjectExporter::DirectlyFollowsModel(exporter) => (exporter)(object, f),
+                EbiObjectExporter::NondeterministicFiniteAutomaton(exporter) => {
+                    (exporter)(object, f)
+                }
                 EbiObjectExporter::StochasticBusinessProcessModelAndNotation(exporter) => {
                     (exporter)(object, f)
                 }

@@ -3,7 +3,6 @@ use crate::{
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage, EbiTraitSemantics},
     semantics::{
         finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics,
-        finite_stochastic_partially_ordered_language_semantics::FspolangMarking,
         labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
     },
     techniques::align::Align,
@@ -17,7 +16,8 @@ use ebi_objects::{
     },
     Activity, ActivityKeyTranslator, AutomatonState, BusinessProcessModelAndNotation,
     DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel,
-    FiniteStochasticPartiallyOrderedLanguage, LabelledPetriNet, LanguageOfAlignments, ProcessTree,
+    FiniteStochasticPartiallyOrderedLanguage, FspolangMarking, LabelledPetriNet,
+    LanguageOfAlignments, NondeterministicFiniteAutomaton, ProcessTree,
     StochasticBusinessProcessModelAndNotation, StochasticDeterministicFiniteAutomaton,
     StochasticDirectlyFollowsModel, StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
     StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
@@ -645,6 +645,7 @@ treemarking!(PartiallyOrderedWorkflowLanguage);
 aut!(DirectlyFollowsGraph);
 aut!(DirectlyFollowsModel);
 aut!(StochasticDirectlyFollowsModel);
+aut!(NondeterministicFiniteAutomaton);
 
 #[cfg(test)]
 mod tests {

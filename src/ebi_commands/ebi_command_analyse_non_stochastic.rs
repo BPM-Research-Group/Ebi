@@ -5,11 +5,15 @@ use crate::{
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
-    }, ebi_traits::{
+    },
+    ebi_traits::{
         EbiTraitActivities, EbiTraitEventLogEventAttributes, EbiTraitFiniteLanguage,
         EbiTraitSemantics,
-    }, techniques::{
-        AnyTraces, Bounded, FindExecutions, HasEmptyTraces, HasEmptyTracesInStateSpace, HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace, medoid_non_stochastic::MedoidNonStochastic, timestamps_ordered::TimestampsOrdered,
+    },
+    techniques::{
+        medoid_non_stochastic::MedoidNonStochastic, timestamps_ordered::TimestampsOrdered,
+        AnyTraces, Bounded, FindExecutions, HasEmptyTraces, HasEmptyTracesInStateSpace,
+        HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace,
     },
 };
 use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType};
@@ -89,7 +93,9 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_BOUNDED: EbiCommand = EbiCommand::Command {
         let model = objects.remove(0);
         let result = match model {
             EbiInput::Object(EbiObject::ProcessTree(tree), _) => tree.bounded()?,
-            EbiInput::Object(EbiObject::NondeterministicFiniteAutomaton(nfa), _) => nfa.bounded()?,
+            EbiInput::Object(EbiObject::NondeterministicFiniteAutomaton(nfa), _) => {
+                nfa.bounded()?
+            }
             EbiInput::Object(EbiObject::StochasticProcessTree(tree), _) => tree.bounded()?,
             EbiInput::Object(EbiObject::PartiallyOrderedWorkflowLanguage(powl), _) => {
                 powl.bounded()?

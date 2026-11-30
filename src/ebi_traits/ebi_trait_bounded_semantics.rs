@@ -4,19 +4,16 @@ use crate::{
         trait_importers::ToBoundedSemanticsTrait,
     },
     ebi_traits::ebi_trait_semantics::trait_definition_finalisation,
-    semantics::{
-        bounded_semantics::bounded_semantics_trait::BoundedSemantics,
-        finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics,
-        finite_stochastic_partially_ordered_language_semantics::FspolangMarking,
-    },
+    semantics::bounded_semantics::bounded_semantics_trait::BoundedSemantics,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
     AutomatonState, DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel,
     FiniteLanguage, FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage,
-    PartiallyOrderedWorkflowLanguage, ProcessTree, ProcessTreeMarkupLanguage,
-    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
-    StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
+    FspolangMarking, NondeterministicFiniteAutomaton, PartiallyOrderedWorkflowLanguage,
+    ProcessTree, ProcessTreeMarkupLanguage, StochasticDeterministicFiniteAutomaton,
+    StochasticDirectlyFollowsModel, StochasticNondeterministicFiniteAutomaton,
+    StochasticProcessTree, TreeMarking,
 };
 
 pub enum EbiTraitBoundedSemantics {
@@ -68,6 +65,7 @@ automaton!(StochasticDeterministicFiniteAutomaton);
 automaton!(StochasticDirectlyFollowsModel);
 automaton!(DirectlyFollowsGraph);
 automaton!(DirectlyFollowsModel);
+automaton!(NondeterministicFiniteAutomaton);
 
 macro_rules! tree {
     ($t:ty) => {
@@ -97,9 +95,7 @@ impl ToBoundedSemanticsTrait for FiniteLanguage {
 
 impl ToBoundedSemanticsTrait for FiniteStochasticLanguage {
     fn to_bounded_semantics_trait(self) -> EbiTraitBoundedSemantics {
-        EbiTraitBoundedSemantics::Usize(Box::new(FiniteStochasticLanguageSemantics::from_language(
-            &self,
-        )))
+        DeterministicFiniteAutomaton::from(self).to_bounded_semantics_trait()
     }
 }
 
