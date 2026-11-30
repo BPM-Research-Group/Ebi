@@ -22,7 +22,11 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+/// Compute the executions between an event log and a model; that is, compute alignments and enrich them with time, resources and other attributes.
 pub trait FindExecutions {
+    /// Compute the executions of the event log on the model.
+    ///
+    /// The log and model will be translated (see [ActivityKey]).
     fn find_executions(
         &mut self,
         log: &mut dyn EbiTraitEventLogEventAttributes,

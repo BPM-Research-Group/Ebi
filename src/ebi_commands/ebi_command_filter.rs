@@ -7,8 +7,7 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{
-        filter_stochastic_trace::FilterStochasticTraces,
-        filter_trace::{EventSelector, FilterTrace, Operator},
+        FilterStochasticTraces, filter_trace::{EventSelector, FilterTrace, Operator},
     },
     EbiInputTypeEnum,
 };

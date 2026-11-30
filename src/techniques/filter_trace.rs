@@ -10,6 +10,7 @@ use ebi_objects::{
     FiniteStochasticLanguage,
 };
 
+/// Filter traces based on their events.
 pub trait FilterTrace {
     /// keep all traces that have a given length
     fn remove_traces_length(&mut self, operator: Operator, value: usize);

@@ -4,7 +4,9 @@ use ebi_objects::{
     StochasticLanguageOfAlignments,
 };
 
+/// Compute the fraction of correct moves over the fraction of all moves in an alignment.
 pub trait Fitness {
+    /// Returns the fraction of correct moves over the fraction of all moves in an alignment, taking weights into account.
     fn trace_fitness(self) -> Fraction;
 }
 

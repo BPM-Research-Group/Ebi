@@ -1,21 +1,23 @@
-use crate::{
-    ebi_traits::{EbiTraitFiniteLanguage, EbiTraitSemantics},
-    semantics::semantics_trait::Semantics,
-};
+use crate::{ebi_traits::EbiTraitFiniteLanguage, semantics::semantics_trait::Semantics};
 use ebi_objects::{
     anyhow::{anyhow, Result},
     tau, DeterministicFiniteAutomaton, HasActivityKey, ProcessTree, TreeNode, TreeOperator,
 };
 use std::collections::HashSet;
 
+/// Discover a process tree flower model.
 pub trait FlowerMinerTree {
+    /// Returns a process tree flower model.
     fn mine_flower_tree(&self) -> ProcessTree;
 }
 
+/// Discover a DFA flower model.
 pub trait FlowerMinerDFA {
+    /// Returns a DFA flower model.
     fn mine_flower_dfa(&self) -> Result<DeterministicFiniteAutomaton>;
 }
 
+/// This implementation takes the activities from the language, rather than its [crate::ActivityKey].
 impl FlowerMinerTree for dyn EbiTraitFiniteLanguage {
     fn mine_flower_tree(&self) -> ProcessTree {
         if self.number_of_traces() == 0 {
@@ -51,6 +53,7 @@ impl FlowerMinerTree for dyn EbiTraitFiniteLanguage {
     }
 }
 
+/// This implementation takes the activities from the language, rather than its [crate::ActivityKey].
 impl FlowerMinerDFA for dyn EbiTraitFiniteLanguage {
     fn mine_flower_dfa(&self) -> Result<DeterministicFiniteAutomaton> {
         //gather activities
@@ -76,57 +79,9 @@ impl FlowerMinerDFA for dyn EbiTraitFiniteLanguage {
     }
 }
 
-impl FlowerMinerDFA for EbiTraitSemantics {
-    ///This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
-    fn mine_flower_dfa(&self) -> Result<DeterministicFiniteAutomaton> {
-        let mut result = DeterministicFiniteAutomaton::default();
-        result.set_activity_key(self.activity_key().clone());
-        let state = result
-            .get_initial_state()
-            .ok_or_else(|| anyhow!("no initial state found"))?;
-        result.set_final_state(state, true);
-
-        let activities = result
-            .activity_key()
-            .activities()
-            .copied()
-            .collect::<Vec<_>>();
-
-        for activity in activities {
-            result.add_transition(state, activity, state)?;
-        }
-
-        Ok(result)
-    }
-}
-
-impl FlowerMinerTree for EbiTraitSemantics {
-    ///This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
-    fn mine_flower_tree(&self) -> ProcessTree {
-        let activity_key = self.activity_key().clone();
-        let activities = activity_key.activities().copied().collect::<Vec<_>>();
-
-        if activities.is_empty() {
-            return tau!();
-        }
-
-        let mut tree = vec![
-            TreeNode::Operator(TreeOperator::Loop, activities.len() + 1),
-            TreeNode::Tau,
-        ];
-        tree.append(
-            &mut activities
-                .iter()
-                .map(|a| TreeNode::Activity(*a))
-                .collect::<Vec<_>>(),
-        );
-
-        ProcessTree::new_unchecked(activity_key, tree)
-    }
-}
-
+/// This implementation relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
 impl FlowerMinerDFA for dyn HasActivityKey {
-    ///This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
+    /// This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
     fn mine_flower_dfa(&self) -> Result<DeterministicFiniteAutomaton> {
         let mut result = DeterministicFiniteAutomaton::default();
         result.set_activity_key(self.activity_key().clone());
@@ -149,8 +104,9 @@ impl FlowerMinerDFA for dyn HasActivityKey {
     }
 }
 
+/// This implementation relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
 impl FlowerMinerTree for dyn HasActivityKey {
-    ///This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
+    /// This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
     fn mine_flower_tree(&self) -> ProcessTree {
         let activity_key = self.activity_key().clone();
         let activities = activity_key.activities().copied().collect::<Vec<_>>();

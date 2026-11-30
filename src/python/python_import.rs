@@ -425,7 +425,7 @@ impl ImportableFromPM4Py for LabelledPetriNet {
         for trans in transitions.iter() {
             if let Ok(label_obj) = trans.getattr("label") {
                 let label_str: String = label_obj.extract().unwrap_or_default();
-                let act = activity_key.process_activity(&label_str);
+                let act = activity_key.label_to_activity(&label_str);
                 labels.push(Some(act));
             } else {
                 labels.push(None);

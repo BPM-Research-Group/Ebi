@@ -11,13 +11,12 @@ use ebi_objects::{
         log_polynomial::{
             log_polynomial_f64::LogPolynomialF64, log_polynomial_struct::LogPolynomial,
         },
-        ConstFraction, Fraction, Log, MaybeExact, One, OneMinus, Signed, Zero,
+        Fraction, Log, MaybeExact, One, OneMinus, Signed, Zero,
     },
     StochasticDeterministicFiniteAutomaton,
 };
 
-pub const DEFAULT_LAMBDA_HIGHER_THAN_ZERO: ConstFraction = ConstFraction::of(1, 1_000_000);
-
+/// Compute gain precision and recall, using (Leemans, Polyvyanyy, 2023).
 pub trait PotentialGainRecallPrecision {
     /// Recall(L, M, λ) = Numerator(L, M, λ) / H(L, λ)
     fn potential_gain_recall(

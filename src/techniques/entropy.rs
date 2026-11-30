@@ -9,6 +9,7 @@ use ebi_objects::{
 use ebi_optimisation::ebi_arithmetic::log_polynomial::log_polynomial_struct::LogPolynomial;
 use std::ops::Neg;
 
+/// Computes the entropy of a log or model.
 pub trait Entropy {
     /// Returns the entropy of the struct.
     fn entropy(&self) -> Result<LogPolynomial>;

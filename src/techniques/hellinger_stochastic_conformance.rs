@@ -10,7 +10,9 @@ use ebi_objects::{
 use rayon::iter::ParallelIterator;
 use std::sync::{Arc, Mutex};
 
+/// Compute the Hellinger conformance between two stochastic structs.
 pub trait HellingerStochasticConformance {
+    /// Returns the Hellinger conformance (1-distance) between two stochastic structs.
     fn hellinger_stochastic_conformance(
         &self,
         language2: Box<dyn EbiTraitQueriableStochasticLanguage>,

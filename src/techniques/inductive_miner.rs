@@ -23,9 +23,41 @@ use ebi_objects::{
 use intmap::IntMap;
 use std::fmt::Display;
 
+/// Apply the basic Inductive Miner algorithm, which does not take frequencies into account.
+///
+/// This version is mostly for studying purposes, and unlikely to give good results in practice.
+///
+/// For more advanced versions, see [InductiveMinerWithFrequencies].
 pub trait InductiveMiner {
-    /// Apply the Inductive Miner algorithm.
+    /// Apply an Inductive Miner algorithm.
     fn inductive_miner(&self) -> ProcessTree;
+}
+
+/// Apply the Inductive Miner algorithm, that can take frequency of behaviour into account.
+///
+/// For versions that work without frequencies, see [InductiveMiner].
+pub trait InductiveMinerWithFrequencies {
+    /// Apply the Inductive Miner - infrequent algorithm.
+    ///
+    /// The noise filtering parameter is 0 (no noise filtering) to 1 (maximal noise filtering).
+    fn inductive_miner_infrequent(&self, noise_filtering: &Fraction) -> ProcessTree {
+        let mut parameters = InductiveMinerParameters::default();
+        parameters.noise_filtering = noise_filtering.clone();
+        parameters.base_cases = |_, info, parameters, recursion_depth| {
+            base_case_empty_log(info, recursion_depth)
+                .or_else(|| base_case_single_activity_filtering(info, parameters, recursion_depth))
+        };
+        parameters.cut_finders = |_, info, parameters, recursion_depth| {
+            find_default_cut(info).or_else(|| {
+                let info = filter_log_info(info, parameters, recursion_depth);
+                find_default_cut(&info)
+            })
+        };
+        self.inductive_miner(&parameters)
+    }
+
+    /// Apply an Inductive Miner algorithm.
+    fn inductive_miner(&self, parameters: &InductiveMinerParameters) -> ProcessTree;
 }
 
 impl InductiveMiner for dyn EbiTraitFiniteLanguage {
@@ -45,40 +77,18 @@ impl InductiveMiner for FiniteLanguage {
                 .map(|trace| (trace.clone(), Fraction::one()))
                 .collect(),
         };
-        slang.inductive_miner()
+        <dyn InductiveMinerWithFrequencies>::inductive_miner(
+            &slang,
+            &InductiveMinerParameters::default(),
+        )
     }
-}
-
-impl InductiveMiner for FiniteStochasticLanguage {
-    fn inductive_miner(&self) -> ProcessTree {
-        let parameters = InductiveMinerParameters::default();
-        inductive_miner(self, &parameters)
-    }
-}
-
-pub trait InductiveMinerInfrequent {
-    /// Apply the Inductive Miner - infrequent algorithm. The noise filtering parameter is 0 (no noise filtering) to 1 (maximal noise filtering).
-    fn inductive_miner_infrequent(&self, noise_filtering: &Fraction) -> ProcessTree;
 }
 
 macro_rules! imf {
     ($t:ty) => {
-        impl InductiveMinerInfrequent for $t {
-            fn inductive_miner_infrequent(&self, noise_filtering: &Fraction) -> ProcessTree {
-                let mut parameters = InductiveMinerParameters::default();
-                parameters.noise_filtering = noise_filtering.clone();
-                parameters.base_cases = |_, info, parameters, recursion_depth| {
-                    base_case_empty_log(info, recursion_depth).or_else(|| {
-                        base_case_single_activity_filtering(info, parameters, recursion_depth)
-                    })
-                };
-                parameters.cut_finders = |_, info, parameters, recursion_depth| {
-                    find_default_cut(info).or_else(|| {
-                        let info = filter_log_info(info, parameters, recursion_depth);
-                        find_default_cut(&info)
-                    })
-                };
-                inductive_miner(self, &parameters)
+        impl InductiveMinerWithFrequencies for $t {
+            fn inductive_miner(&self, parameters: &InductiveMinerParameters) -> ProcessTree {
+                inductive_miner(self, parameters)
             }
         }
     };
@@ -98,8 +108,12 @@ fn inductive_miner(
     tree
 }
 
+/// Configures the Inductive Miner.
 pub struct InductiveMinerParameters {
+    /// Whether to apply tree reductions after mining.
     reduce: bool,
+
+    /// The noise filtering parameter, which may be used by the closures.
     noise_filtering: Fraction,
     base_cases: fn(
         log: &dyn EbiTraitFiniteStochasticLanguage,
@@ -1222,7 +1236,7 @@ mod tests {
         cut_finding::{concurrent_cut, loop_cut, sequence_cut, xor_cut},
         filter_log_info,
         log_info::ComputeLogInfo,
-        InductiveMinerInfrequent, InductiveMinerParameters, SplitLog,
+        InductiveMinerParameters, InductiveMinerWithFrequencies, SplitLog,
     };
     use ebi_objects::{
         activity, con,

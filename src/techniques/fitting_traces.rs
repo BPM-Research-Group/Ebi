@@ -4,7 +4,9 @@ use ebi_objects::{
     StochasticLanguageOfAlignments,
 };
 
+/// Compute the likelihood of drawing a completely fitting trace.
 pub trait FittingTraces {
+    /// Returns the likelihood of drawing a completely fitting trace.
     fn fitting_traces(self) -> Fraction;
 }
 

@@ -18,7 +18,7 @@ crate-type = ["cdylib", "lib"]
 
 
 [features]
-default = [ ]
+default = []
 
 #! ## Arithmetic features
 #! By default, Ebi is compiled into mixed arithmetic mode, which allows the user to choose the arithmetic mode at run time.
@@ -48,12 +48,12 @@ eapproximatearithmetic = []
 testactivities = ["ebi_objects/testactivities"]
 
 ## Use this feature to enable generating tests; this reads the source code of Ebi and is disabled in normal runs.
-test_generation = [ "dep:syn" ]
+test_generation = ["dep:syn"]
 
-#! ## Features to build libraries
+#! ## Features to build surfaces (libraries)
 
 ## Generate surface-related files.
-surface_generation = [ "dep:syn" ] 
+surface_generation = ["dep:syn"]
 
 ## Enable the compilation of a library for Python.
 python = [
@@ -65,20 +65,11 @@ python = [
 ]
 
 ## Enable the compilation of a library for Java.
-java = [
-    "dep:jni", 
-    "dep:syn", 
-    "dep:jni-macros" 
-]
+java = ["dep:jni", "dep:syn", "dep:jni-macros"]
 
- ## Enable the compilation of a library for Javascript.
-javascript = [ 
-    "dep:wasm-bindgen", 
-    "dep:console_error_panic_hook", 
-    "dep:js-sys" 
-]
+## Enable the compilation of a library for Javascript.
+javascript = ["dep:wasm-bindgen", "dep:console_error_panic_hook", "dep:js-sys"]
 extension-module = ["pyo3/extension-module"]
-
 
 
 [dependencies]

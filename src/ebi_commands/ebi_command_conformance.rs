@@ -9,9 +9,9 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
-        entropic_relevance::EntropicRelvance,
-        gain_precision_recall::PotentialGainRecallPrecision,
-        hellinger_stochastic_conformance::HellingerStochasticConformance,
+        EntropicRelvance,
+        PotentialGainRecallPrecision,
+        HellingerStochasticConformance,
         jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance,
         partially_ordered_earth_movers_stochastic_conformance::PartiallyOrderedEarthMoversStochasticConformance,
         stochastic_markovian_abstraction::AbstractMarkovian,

@@ -3,18 +3,11 @@ use crate::{
     semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics},
 };
 use ebi_objects::{
-    anyhow::Result,
-    ebi_objects::{
+    DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel, EventLog, EventLogPython, EventLogTraceAttributes, EventLogXes, FiniteLanguage, FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage, LabelledPetriNet, NondeterministicFiniteAutomaton, ProcessTree, StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel, StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking, anyhow::Result, ebi_objects::{
         event_log_csv::EventLogCsv, event_log_event_attributes::EventLogEventAttributes,
         event_log_ocel::EventLogOcel,
         partially_ordered_workflow_language::PartiallyOrderedWorkflowLanguage,
     },
-    DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel, EventLog,
-    EventLogPython, EventLogTraceAttributes, EventLogXes, FiniteLanguage, FiniteStochasticLanguage,
-    FiniteStochasticPartiallyOrderedLanguage, LabelledPetriNet, ProcessTree,
-    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
-    StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
-    TreeMarking,
 };
 use std::collections::{hash_map::Entry, HashMap};
 
@@ -158,6 +151,7 @@ macro_rules! usize {
 
 usize!(StochasticDeterministicFiniteAutomaton);
 usize!(StochasticNondeterministicFiniteAutomaton);
+usize!(NondeterministicFiniteAutomaton);
 usize!(DeterministicFiniteAutomaton);
 usize!(DirectlyFollowsModel);
 usize!(StochasticDirectlyFollowsModel);

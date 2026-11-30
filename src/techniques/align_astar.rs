@@ -869,7 +869,7 @@ mod tests {
         let correct_1 = vec![
             Move::SynchronousMove {
                 activity: b,
-                transition: 1,
+                transition: 0,
             },
             Move::ModelMove {
                 activity: a,

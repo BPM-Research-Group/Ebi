@@ -13,7 +13,10 @@ use std::collections::{hash_map::Entry, HashMap};
 
 pub const UNMATCHING: &str = "Alignments and model do not belong to one another";
 
+/// Compute precision using (Adriansyah, Munoz-Gama, Carmona, van Dongen, van der Aalst, 2012).
 pub trait EscapingEdgesPrecision {
+
+    /// Returns precision using (Adriansyah, Munoz-Gama, Carmona, van Dongen, van der Aalst, 2012).
     fn escaping_edges_precision(
         &self,
         alignments: StochasticLanguageOfAlignments,

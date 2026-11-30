@@ -11,11 +11,10 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{
-        flower_miner::{FlowerMinerDFA, FlowerMinerTree},
-        inductive_miner::{InductiveMiner, InductiveMinerInfrequent},
         prefix_tree_miner::{PrefixTreeMinerDFA, PrefixTreeMinerTree},
         split_miner::{SplitMiner, SplitMinerParameters},
         trace_model_miner::TraceModelMinerTree,
+        InductiveMiner, InductiveMinerWithFrequencies, {FlowerMinerDFA, FlowerMinerTree},
     },
 };
 use ebi_objects::{
@@ -200,8 +199,9 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER: EbiCommand = EbiCommand::
     name_short: "im",
     name_long: Some("inductive-miner"),
     explanation_short: "Discover a process tree using the Inductive Miner algorithm.",
-    explanation_long: Some("Discover a process tree using the Inductive Miner.
-    Please note that this implementation closely follows the thesis version; it is not equivalent to the ProM implementation."),
+    explanation_long: Some("Discover a process tree using the Inductive Miner. 
+    This version is mostly for studying purposes, and unlikely to give good results in practice; please use the infrequent version for better practical performance.
+    Please note that this implementation closely follows the thesis version; it is not equivalent to the ProM or PM4Py implementation."),
     latex_link: Some("\\cite{DBLP:series/lnbip/Leemans22}"),
     cli_command: None,
     exact_arithmetic: true,

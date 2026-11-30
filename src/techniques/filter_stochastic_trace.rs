@@ -3,6 +3,7 @@ use ebi_objects::{ebi_arithmetic::Fraction, FiniteStochasticLanguage, NumberOfTr
 use fnv::FnvBuildHasher;
 use std::collections::HashMap;
 
+/// Filter traces based on their probability.
 pub trait FilterStochasticTraces {
     /// Keep all traces that have a given probability.
     fn remove_traces_probability(&mut self, operator: Operator, threshold: Fraction);

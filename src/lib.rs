@@ -310,7 +310,9 @@ pub mod surfaces {
     }
 }
 
-/// The implementations of algorithms can be found in this module.
+/// Contains implementations of algorithms.
+///
+/// Details and, in some cases, formal specifications can be found in the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub mod techniques {
     mod alergia;
     pub(crate) mod align;
@@ -342,20 +344,20 @@ pub mod techniques {
     mod earth_movers_stochastic_conformance_f64;
     mod edge_difference;
     mod empty_traces;
-    pub mod entropic_relevance;
-    pub mod entropy;
-    pub mod escaping_edges_precision;
-    pub mod executions;
-    pub mod explain_trace;
-    pub mod filter_stochastic_trace;
-    pub mod filter_trace;
-    pub mod fitness;
-    pub mod fitting_traces;
-    pub mod flower_miner;
-    pub mod gain_precision_recall;
-    pub mod hellinger_stochastic_conformance;
-    pub mod inductive_miner;
-    pub mod infinitely_many_traces;
+    mod entropic_relevance;
+    mod entropy;
+    mod escaping_edges_precision;
+    mod executions;
+    mod explain_trace;
+    mod filter_stochastic_trace;
+    pub(crate) mod filter_trace;
+    mod fitness;
+    mod fitting_traces;
+    mod flower_miner;
+    mod gain_precision_recall;
+    mod hellinger_stochastic_conformance;
+    mod inductive_miner;
+    mod infinitely_many_traces;
     pub mod jensen_shannon_stochastic_conformance;
     pub mod livelock;
     pub mod medoid;
@@ -403,6 +405,24 @@ pub mod techniques {
     pub use edge_difference::EdgeDifference;
     pub use empty_traces::HasEmptyTraces;
     pub use empty_traces::HasEmptyTracesInStateSpace;
+    pub use entropic_relevance::EntropicRelvance;
+    pub use entropy::Entropy;
+    pub use escaping_edges_precision::EscapingEdgesPrecision;
+    pub use executions::FindExecutions;
+    pub use explain_trace::ExplainTrace;
+    pub use filter_stochastic_trace::FilterStochasticTraces;
+    pub use filter_trace::FilterTrace;
+    pub use fitness::Fitness;
+    pub use fitting_traces::FittingTraces;
+    pub use flower_miner::{FlowerMinerDFA, FlowerMinerTree};
+    pub use gain_precision_recall::PotentialGainRecallPrecision;
+    pub use hellinger_stochastic_conformance::HellingerStochasticConformance;
+    pub use inductive_miner::{
+        InductiveMiner, InductiveMinerParameters, InductiveMinerWithFrequencies,
+    };
+    pub use infinitely_many_traces::{
+        HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace,
+    };
 }
 
 /// Ebi generates its some of its own tests, for which generation code is found in this module.

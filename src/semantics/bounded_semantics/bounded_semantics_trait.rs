@@ -1,8 +1,9 @@
 use crate::{semantics::semantics_trait::Semantics, techniques::align_astar::AlignmentHeuristics};
-use ebi_objects::HasActivityKey;
+use ebi_objects::{HasActivityKey, NondeterministicFiniteAutomaton};
 use std::fmt::Debug;
 
 pub trait BoundedSemantics:
     Semantics + Debug + Send + Sync + AlignmentHeuristics<AliState = Self::SemState> + HasActivityKey
 {
+    fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton;
 }

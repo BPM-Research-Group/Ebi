@@ -5,15 +5,11 @@ use crate::{
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
-    },
-    ebi_traits::{
+    }, ebi_traits::{
         EbiTraitActivities, EbiTraitEventLogEventAttributes, EbiTraitFiniteLanguage,
         EbiTraitSemantics,
-    },
-    techniques::{
-        executions::FindExecutions, infinitely_many_traces::InfinitelyManyTraces,
-        medoid_non_stochastic::MedoidNonStochastic, timestamps_ordered::TimestampsOrdered,
-        AnyTraces, Bounded, HasEmptyTraces, HasEmptyTracesInStateSpace,
+    }, techniques::{
+        AnyTraces, Bounded, FindExecutions, HasEmptyTraces, HasEmptyTracesInStateSpace, HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace, medoid_non_stochastic::MedoidNonStochastic, timestamps_ordered::TimestampsOrdered,
     },
 };
 use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType};
@@ -93,6 +89,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_BOUNDED: EbiCommand = EbiCommand::Command {
         let model = objects.remove(0);
         let result = match model {
             EbiInput::Object(EbiObject::ProcessTree(tree), _) => tree.bounded()?,
+            EbiInput::Object(EbiObject::NondeterministicFiniteAutomaton(nfa), _) => nfa.bounded()?,
             EbiInput::Object(EbiObject::StochasticProcessTree(tree), _) => tree.bounded()?,
             EbiInput::Object(EbiObject::PartiallyOrderedWorkflowLanguage(powl), _) => {
                 powl.bounded()?
@@ -298,6 +295,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_ANY_TRACES: EbiCommand = EbiCommand::Comman
         let model = objects.remove(0);
         let result = match model {
             EbiInput::Object(EbiObject::ProcessTree(tree), _) => tree.any_traces()?,
+            EbiInput::Object(EbiObject::NondeterministicFiniteAutomaton(nfa), _) => nfa.any_traces()?,
             EbiInput::Object(EbiObject::StochasticProcessTree(tree), _) => tree.any_traces()?,
             EbiInput::Object(EbiObject::PartiallyOrderedWorkflowLanguage(powl), _) => powl.any_traces()?,
             EbiInput::Object(EbiObject::LabelledPetriNet(lpn), _) => lpn.any_traces()?,
@@ -395,19 +393,11 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_INFINITELY_MANY_TRACES: EbiCommand = EbiCom
     cli_command: None,
     exact_arithmetic: true,
     input_types: &[&[
-        &EbiInputType::Object(EbiObjectType::EventLog),
-        &EbiInputType::Object(EbiObjectType::FiniteStochasticLanguage),
-        &EbiInputType::Object(EbiObjectType::FiniteLanguage),
-        &EbiInputType::Object(EbiObjectType::DirectlyFollowsGraph),
-        &EbiInputType::Object(EbiObjectType::StochasticDirectlyFollowsModel),
+        &EbiInputType::Trait(EbiTrait::EventLog),
+        &EbiInputType::Trait(EbiTrait::FiniteLanguage),
         &EbiInputType::Object(EbiObjectType::PartiallyOrderedWorkflowLanguage),
-        &EbiInputType::Object(EbiObjectType::DirectlyFollowsModel),
-        &EbiInputType::Object(EbiObjectType::StochasticProcessTree),
         &EbiInputType::Object(EbiObjectType::ProcessTree),
-        &EbiInputType::Object(EbiObjectType::StochasticDeterministicFiniteAutomaton),
-        &EbiInputType::Object(EbiObjectType::DeterministicFiniteAutomaton),
-        &EbiInputType::Object(EbiObjectType::StochasticNondeterministicFiniteAutomaton),
-        &EbiInputType::Object(EbiObjectType::StochasticLabelledPetriNet),
+        &EbiInputType::Trait(EbiTrait::BoundedSemantics),
         &EbiInputType::Object(EbiObjectType::LabelledPetriNet),
     ]],
     input_names: &["MODEL"],
@@ -415,45 +405,21 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_INFINITELY_MANY_TRACES: EbiCommand = EbiCom
     execute: |mut objects, _| {
         let model = objects.remove(0);
         let result = match model {
-            EbiInput::Object(EbiObject::EventLog(object), _) => object.infinitely_many_traces()?,
-            EbiInput::Object(EbiObject::FiniteLanguage(object), _) => {
+            EbiInput::Trait(EbiTraitObject::EventLog(object), _) => object.infinitely_many_traces()?,
+            EbiInput::Trait(EbiTraitObject::FiniteLanguage(object), _) => {
                 object.infinitely_many_traces()?
             }
-            EbiInput::Object(EbiObject::FiniteStochasticLanguage(object), _) => {
-                object.infinitely_many_traces()?
-            }
-            EbiInput::Object(EbiObject::StochasticProcessTree(object), _) => {
+            EbiInput::Object(EbiObject::PartiallyOrderedWorkflowLanguage(object), _) => {
                 object.infinitely_many_traces()?
             }
             EbiInput::Object(EbiObject::ProcessTree(object), _) => {
                 object.infinitely_many_traces()?
             }
-            EbiInput::Object(EbiObject::DeterministicFiniteAutomaton(object), _) => {
-                object.infinitely_many_traces()?
-            }
-            EbiInput::Object(EbiObject::StochasticDeterministicFiniteAutomaton(object), _) => {
-                object.infinitely_many_traces()?
-            }
-            EbiInput::Object(EbiObject::StochasticNondeterministicFiniteAutomaton(object), _) => {
-                object.infinitely_many_traces()?
+            EbiInput::Trait(EbiTraitObject::BoundedSemantics(object), _) => {
+                object.infinitely_many_traces_in_state_space()?
             }
             EbiInput::Object(EbiObject::LabelledPetriNet(object), _) => {
-                object.infinitely_many_traces()?
-            }
-            EbiInput::Object(EbiObject::StochasticLabelledPetriNet(object), _) => {
-                object.infinitely_many_traces()?
-            }
-            EbiInput::Object(EbiObject::DirectlyFollowsGraph(object), _) => {
-                object.infinitely_many_traces()?
-            }
-            EbiInput::Object(EbiObject::DirectlyFollowsModel(object), _) => {
-                object.infinitely_many_traces()?
-            }
-            EbiInput::Object(EbiObject::StochasticDirectlyFollowsModel(object), _) => {
-                object.infinitely_many_traces()?
-            }
-            EbiInput::Object(EbiObject::PartiallyOrderedWorkflowLanguage(object), _) => {
-                object.infinitely_many_traces()?
+                object.infinitely_many_traces_in_state_space()?
             }
             _ => return Err(anyhow!("Unsupported object {:?} provided.", model.get_type())),
         };

@@ -1,13 +1,35 @@
 use crate::semantics::bounded_semantics::bounded_semantics_trait::BoundedSemantics;
 use ebi_objects::{
-    DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel,
-    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
-    StochasticNondeterministicFiniteAutomaton,
+    DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel, NondeterministicFiniteAutomaton, StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel, StochasticNondeterministicFiniteAutomaton,
 };
 
-impl BoundedSemantics for DeterministicFiniteAutomaton {}
-impl BoundedSemantics for StochasticDeterministicFiniteAutomaton {}
-impl BoundedSemantics for StochasticNondeterministicFiniteAutomaton {}
-impl BoundedSemantics for StochasticDirectlyFollowsModel {}
-impl BoundedSemantics for DirectlyFollowsGraph {}
-impl BoundedSemantics for DirectlyFollowsModel {}
+impl BoundedSemantics for DeterministicFiniteAutomaton {
+    fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton {
+        self.into()
+    }
+}
+impl BoundedSemantics for StochasticDeterministicFiniteAutomaton {
+    fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton {
+        self.into()
+    }
+}
+impl BoundedSemantics for StochasticNondeterministicFiniteAutomaton {
+    fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton {
+        self.into()
+    }
+}
+impl BoundedSemantics for StochasticDirectlyFollowsModel {
+    fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton {
+        self.into()
+    }
+}
+impl BoundedSemantics for DirectlyFollowsGraph {
+    fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton {
+        self.into()
+    }
+}
+impl BoundedSemantics for DirectlyFollowsModel {
+    fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton {
+        self.into()
+    }
+}

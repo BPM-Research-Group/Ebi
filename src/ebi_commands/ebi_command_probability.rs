@@ -9,7 +9,7 @@ use crate::{
         EbiTraitFiniteLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitStochasticSemantics,
     },
     semantics::follower_semantics::FollowerSemantics,
-    techniques::explain_trace::ExplainTrace,
+    techniques::ExplainTrace,
 };
 use ebi_objects::{
     anyhow::Context,

@@ -54,7 +54,7 @@ pub(crate) use trait_definition_finalisation;
 ///
 /// This is a wrapper enum in order to be able to implement algorithms that are agnostic of the marking/state type, amongst other things.
 /// This enum does not allow access to the underlying Semantics trait methods directly, but through a match the generics work out.
-/// See the implementation of [`crate::techniques::executions::FindExecutions`] for an example.
+/// See the implementation of [`crate::techniques::FindExecutions`] for an example.
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub enum EbiTraitSemantics {

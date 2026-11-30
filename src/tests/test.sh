@@ -14,17 +14,18 @@ set -e
 
 cargo fmt
 cargo clippy -- --A warnings
+cargo doc --no-deps
 
-# Generate Rust files
+# Generate Rust code files
 cargo run --features test_generation itself tests -o src/tests/tests_autogen.rs
 cargo run --features surface_generation -- itself surface javascript -o src/surfaces/javascript/javascript_autogen.rs
 cargo run --features surface_generation -- itself surface python -o src/python/python_module_autogen.rs
 cargo run --features surface_generation -- itself surface java rust -o src/surfaces/java/java_autogen.rs
 
 # Check compilation
-cargo build --features javascript
-cargo build --features python
-cargo build --features java
+cargo check --features javascript
+cargo check --features python
+cargo check --features java
 
 # Check default completely
 cargo test --verbose
