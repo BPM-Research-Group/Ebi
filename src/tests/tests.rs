@@ -54,7 +54,6 @@ use crate::{
     ebi_framework::{
         ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS},
         ebi_input::{EbiInput, EbiObjectImporter, EbiTraitImporter},
-        ebi_trait::EbiTrait,
     },
     multiple_reader::MultipleReader,
 };
@@ -75,6 +74,7 @@ pub fn get_all_test_files() -> Vec<(
     result
 }
 
+#[cfg(feature = "test_generation")]
 pub(crate) enum ObjectOrTraitImporter {
     Object(
         EbiObjectImporter,
@@ -85,6 +85,7 @@ pub(crate) enum ObjectOrTraitImporter {
     Trait(EbiTraitImporter),
 }
 
+#[cfg(feature = "test_generation")]
 pub(crate) fn get_all_importers_for_file(
     file: &DirEntry,
 ) -> (Vec<ObjectOrTraitImporter>, Vec<ObjectOrTraitImporter>) {
@@ -246,6 +247,23 @@ pub fn should_file_be_tested(
             || file.file_name().into_string().unwrap() == "empty_2.ptree"))
 }
 
+/// At most `count` items, evenly spaced through the given ones, so that the
+/// first and later parts of a long list are both represented.
+pub(crate) fn evenly_spaced<T>(items: Vec<T>, count: usize) -> Vec<T> {
+    if items.len() <= count {
+        return items;
+    }
+    let wanted = (0..count)
+        .map(|k| k * items.len() / count)
+        .collect::<Vec<_>>();
+    items
+        .into_iter()
+        .enumerate()
+        .filter(|(i, _)| wanted.contains(i))
+        .map(|(_, item)| item)
+        .collect()
+}
+
 #[cfg(test)]
 pub mod tests {
 
@@ -257,6 +275,7 @@ pub mod tests {
         ebi_traits::{EbiTraitEventLog, EbiTraitSemantics},
         multiple_reader::MultipleReader,
         semantics::semantics_trait::Semantics,
+        tests::tests::evenly_spaced,
     };
     use ebi_objects::{
         ActivityKey, DeterministicFiniteAutomaton, EventLog, FiniteLanguage, Importable, Infoable,
@@ -380,5 +399,24 @@ pub mod tests {
 
         let a = ak1.label_to_activity("a");
         ak2.activity_to_label(&a);
+    }
+
+    #[test]
+    fn evenly_spaced_keeps_all_when_few() {
+        assert_eq!(evenly_spaced(vec![1, 2], 3), vec![1, 2]);
+        assert_eq!(evenly_spaced(vec![1, 2, 3], 3), vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn evenly_spaced_spreads_across_the_list() {
+        assert_eq!(evenly_spaced((0..10).collect(), 3), vec![0, 3, 6]);
+        assert_eq!(evenly_spaced((0..100).collect(), 4), vec![0, 25, 50, 75]);
+    }
+
+    #[test]
+    fn evenly_spaced_gives_requested_count() {
+        for len in 4..60 {
+            assert_eq!(evenly_spaced((0..len).collect(), 3).len(), 3);
+        }
     }
 }

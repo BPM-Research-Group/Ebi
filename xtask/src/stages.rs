@@ -7,9 +7,7 @@ pub struct Step {
 }
 
 /// Slow functional tests. They stay in the default `cargo test`; only the unit stage skips them.
-pub const FUNCTIONAL_TESTS: [&str; 2] = [
-    "ebi_framework::ebi_output::tests::all_exporters",
-    "ebi_framework::ebi_output::tests::ebi_output",
+pub const FUNCTIONAL_TESTS: [&str; 0] = [
 ];
 
 /// Stages that run cargo.

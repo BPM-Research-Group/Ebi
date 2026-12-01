@@ -765,47 +765,10 @@ mod tests {
             root::{ContainsRoot, Root},
             root_log_div::RootLogDiv,
         },
-        tests::tests::import_all_test_files_for_file,
     };
     use ebi_objects::ebi_arithmetic::{Fraction, One, Zero};
-    use rayon::iter::{IntoParallelIterator, ParallelIterator};
-    use std::{fs, io::Cursor, path::PathBuf};
+    use std::{io::Cursor, path::PathBuf};
     use strum::IntoEnumIterator;
-
-    #[test]
-    fn all_exporters() {
-        let files = fs::read_dir("./testfiles").unwrap();
-        let files = files.into_iter().map(|d| d.unwrap()).collect::<Vec<_>>();
-        files.into_par_iter().for_each(|file| {
-            for (object, importer, _, f) in import_all_test_files_for_file(file) {
-                if let EbiInput::Object(object, import_file_handler) = object {
-                    for export_file_handler in EBI_FILE_HANDLERS {
-                        if !["pdf", "png"].contains(&export_file_handler.file_extension) {
-                            for exporter in export_file_handler.object_exporters {
-                                if exporter.get_type() == importer.clone().unwrap().get_type() {
-                                    println!(
-                                        "file {f}\n\timport file handler\t{import_file_handler}\n\timporter\t\t{:?}\n\texport file handler\t{export_file_handler}\n\texporter\t\t{exporter}\n\tobject\t\t\t{}",
-                                        importer,
-                                        object.get_type()
-                                    );
-
-                                    if importer.clone().unwrap().get_type() != object.get_type() {
-                                        panic!("importer doesn't match object");
-                                    }
-
-                                    let mut c = Cursor::new(Vec::new());
-                                    println!("\tobject type\t\t{}", object.get_type());
-                                    exporter
-                                        .export(EbiOutput::Object(object.clone()), &mut c)
-                                        .unwrap();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-    });
-    }
 
     #[test]
     fn all_fallible_exporters() {
@@ -837,60 +800,6 @@ mod tests {
                 }
             }
         }
-    }
-
-    #[test]
-    fn ebi_output() {
-        let mut outputs = vec![
-            (EbiOutput::String("bla".to_string()), "bla".to_string()),
-            (EbiOutput::Usize(0), "0".to_string()),
-            (EbiOutput::Fraction(Fraction::one()), "1".to_string()),
-            (EbiOutput::LogDiv(LogDiv::zero()), "0".to_string()),
-            (
-                EbiOutput::ContainsRoot(ContainsRoot::of(Root::of(Fraction::one()).unwrap())),
-                "1".to_string(),
-            ),
-            (
-                EbiOutput::RootLogDiv(RootLogDiv::sqrt(LogDiv::one())),
-                "1".to_string(),
-            ),
-        ];
-
-        //gather output objects from the test files
-        for (input, _, _, file) in crate::tests::tests::get_all_test_files() {
-            if let EbiInput::Object(object, _) = input {
-                outputs.push((EbiOutput::Object(object), file));
-            }
-        }
-
-        for (output, source) in outputs {
-            let output_type = output.get_type();
-            output_type.get_applicable_commands();
-            output_type.get_default_exporter();
-            output_type.to_string();
-            EbiCommand::select_exporter(&output_type, None, None).unwrap();
-            EbiCommand::select_exporter(&output_type, Some(&PathBuf::from(".xes.gz")), None)
-                .unwrap();
-            println!("source {}, output type {}", source, output.get_type());
-            for exporter in output_type.get_exporters() {
-                exporter.get_article();
-                exporter.get_name();
-                exporter.get_java_object_handlers();
-                exporter.get_extension();
-                exporter.is_binary();
-                exporter.to_string();
-
-                println!("\toutput   {}", output);
-                println!("\texporter {}", exporter);
-
-                let _ = export_to_bytes(output.clone(), &exporter);
-                let _ = export_to_string(output.clone(), &exporter);
-
-                // let mut f = vec![];
-                // _ = exporter.export_from_object(output.clone(), &mut f);
-            }
-        }
-        EbiOutputType::iter();
     }
 
     #[test]

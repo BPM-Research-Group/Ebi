@@ -245,10 +245,23 @@ pub const EBI_ITSELF_SURFACE_PYTHON: EbiCommand = EbiCommand::Command {
 };
 
 #[cfg(feature = "test_generation")]
-pub const EBI_ITSELF_TESTS: EbiCommand = EbiCommand::Command {
+pub const EBI_ITSELF_TESTS: EbiCommand = EbiCommand::Group {
     name_short: "tests",
     name_long: None,
-    explanation_short: "Generate blanket tests for commands.",
+    explanation_short: "Print files related to the tests of Ebi.",
+    explanation_long: None,
+    children: &[
+        &EBI_ITSELF_TESTS_CLI,
+        &EBI_ITSELF_TESTS_COMMANDS,
+        &EBI_ITSELF_TESTS_IO,
+    ],
+};
+
+#[cfg(feature = "test_generation")]
+pub const EBI_ITSELF_TESTS_CLI: EbiCommand = EbiCommand::Command {
+    name_short: "cli",
+    name_long: Some("command-line-interface"),
+    explanation_short: "Generate tests for the cli.",
     explanation_long: None,
     cli_command: None,
     latex_link: None,
@@ -258,7 +271,47 @@ pub const EBI_ITSELF_TESTS: EbiCommand = EbiCommand::Command {
     input_helps: &[],
     execute: |_, _| {
         Ok(EbiOutput::String(
-            crate::tests::tests_generator::generate_tests()?,
+            crate::tests::cli_tests::generate::generate_cli_tests()?,
+        ))
+    },
+    output_type: &EbiOutputType::String,
+};
+
+#[cfg(feature = "test_generation")]
+pub const EBI_ITSELF_TESTS_COMMANDS: EbiCommand = EbiCommand::Command {
+    name_short: "cmd",
+    name_long: Some("commands"),
+    explanation_short: "Generate tests for commands.",
+    explanation_long: None,
+    cli_command: None,
+    latex_link: None,
+    exact_arithmetic: true,
+    input_types: &[],
+    input_names: &[],
+    input_helps: &[],
+    execute: |_, _| {
+        Ok(EbiOutput::String(
+            crate::tests::command_tests::generate::generate_command_tests()?,
+        ))
+    },
+    output_type: &EbiOutputType::String,
+};
+
+#[cfg(feature = "test_generation")]
+pub const EBI_ITSELF_TESTS_IO: EbiCommand = EbiCommand::Command {
+    name_short: "io",
+    name_long: None,
+    explanation_short: "Generate tests for importers and exporters.",
+    explanation_long: None,
+    cli_command: None,
+    latex_link: None,
+    exact_arithmetic: true,
+    input_types: &[],
+    input_names: &[],
+    input_helps: &[],
+    execute: |_, _| {
+        Ok(EbiOutput::String(
+            crate::tests::io_tests::generate::generate_io_tests()?,
         ))
     },
     output_type: &EbiOutputType::String,

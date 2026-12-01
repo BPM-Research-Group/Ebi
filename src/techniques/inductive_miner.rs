@@ -124,7 +124,7 @@ pub struct InductiveMinerParameters {
         parameters: &InductiveMinerParameters,
         recursion_depth: usize,
     ) -> Option<Vec<TreeNode>>,
-    
+
     /// A cut finder attempts to find a cut.
     pub cut_finders: fn(
         log: &dyn EbiTraitFiniteStochasticLanguage,

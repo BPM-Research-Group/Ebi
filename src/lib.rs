@@ -431,21 +431,27 @@ pub mod techniques {
 pub mod tests {
     #[cfg(test)]
     pub mod cli_test_support;
+    #[cfg(any(test, feature = "test_generation"))]
+    pub mod cli_tests;
+    #[cfg(test)]
+    pub mod cli_tests_autogen;
+    #[cfg(any(test, feature = "test_generation"))]
+    pub mod command_tests;
+    #[cfg(test)]
+    pub mod command_tests_autogen;
     #[cfg(feature = "test_generation")]
     pub mod fallible_test;
     #[cfg(feature = "test_generation")]
     pub mod fallible_test_list;
     pub mod find_source;
-    #[cfg(feature = "test_generation")]
-    pub mod importers_exporters_test_support;
+    #[cfg(any(test, feature = "test_generation"))]
+    pub mod io_tests;
+    #[cfg(test)]
+    pub mod io_tests_autogen;
     #[cfg(feature = "test_generation")]
     pub mod test_input;
     #[cfg(any(test, doctest, feature = "test_generation"))]
     pub mod tests;
-    #[cfg(test)]
-    pub mod tests_autogen;
-    #[cfg(feature = "test_generation")]
-    pub mod tests_generator;
 }
 
 pub(crate) mod multiple_reader;

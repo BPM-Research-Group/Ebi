@@ -31,8 +31,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: generate tests and links
         run: |
-              > src/tests/tests_autogen.rs
-              cargo run --features test_generation -- itself tests -o src/tests/tests_autogen.rs 
+              > src/tests/cli_tests_autogen.rs
+              > src/tests/command_tests_autogen.rs
+              > src/tests/io_tests_autogen.rs
+              cargo run --features test_generation itself tests cli -o src/tests/cli_tests_autogen.rs
+              cargo run --features test_generation itself tests commands -o src/tests/command_tests_autogen.rs
+              cargo run --features test_generation itself tests io -o src/tests/io_tests_autogen.rs
 
       - name: Run tests exact mode
         run: cargo test --verbose --features exactarithmetic
@@ -43,8 +47,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: generate tests and links
         run: |
-              > src/tests/tests_autogen.rs
-              cargo run --features test_generation -- itself tests -o src/tests/tests_autogen.rs 
+              > src/tests/cli_tests_autogen.rs
+              > src/tests/command_tests_autogen.rs
+              > src/tests/io_tests_autogen.rs
+              cargo run --features test_generation itself tests cli -o src/tests/cli_tests_autogen.rs
+              cargo run --features test_generation itself tests commands -o src/tests/command_tests_autogen.rs
+              cargo run --features test_generation itself tests io -o src/tests/io_tests_autogen.rs
 
       - name: Run tests approximate mode
         run: cargo test --verbose --features approximatearithmetic
@@ -55,8 +63,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: generate tests and links
         run: |
-              > src/tests/tests_autogen.rs
-              cargo run --features test_generation -- itself tests -o src/tests/tests_autogen.rs 
+              > src/tests/cli_tests_autogen.rs
+              > src/tests/command_tests_autogen.rs
+              > src/tests/io_tests_autogen.rs
+              cargo run --features test_generation itself tests cli -o src/tests/cli_tests_autogen.rs
+              cargo run --features test_generation itself tests commands -o src/tests/command_tests_autogen.rs
+              cargo run --features test_generation itself tests io -o src/tests/io_tests_autogen.rs
 
       - name: Run tests mixed mode 1
         run: cargo test --verbose
@@ -70,8 +82,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: generate tests and links
         run: |
-              > src/tests/tests_autogen.rs
-              cargo run --features test_generation -- itself tests -o src/tests/tests_autogen.rs 
+              > src/tests/cli_tests_autogen.rs
+              > src/tests/command_tests_autogen.rs
+              > src/tests/io_tests_autogen.rs
+              cargo run --features test_generation itself tests cli -o src/tests/cli_tests_autogen.rs
+              cargo run --features test_generation itself tests commands -o src/tests/command_tests_autogen.rs
+              cargo run --features test_generation itself tests io -o src/tests/io_tests_autogen.rs
 
       - name: Run tests java
         run: cargo test --verbose --features java
@@ -82,9 +98,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: generate tests and links
         run: |
-              > src/tests/tests_autogen.rs
+              > src/tests/cli_tests_autogen.rs
+              > src/tests/command_tests_autogen.rs
+              > src/tests/io_tests_autogen.rs
               > src/surfaces/javascript/javascript_autogen.rs
-              cargo run --features test_generation itself tests -o src/tests/tests_autogen.rs 
+              cargo run --features test_generation itself tests cli -o src/tests/cli_tests_autogen.rs
+              cargo run --features test_generation itself tests commands -o src/tests/command_tests_autogen.rs
+              cargo run --features test_generation itself tests io -o src/tests/io_tests_autogen.rs
               cargo run --features "surface_generation test_generation" -- itself surface javascript -o src/surfaces/javascript/javascript_autogen.rs
 
       - name: Run tests javascript
