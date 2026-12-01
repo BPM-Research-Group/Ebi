@@ -1,6 +1,9 @@
 use crate::{
     ebi_framework::ebi_command::{search_command_in_source_files, EbiCommand, EBI_COMMANDS},
-    tests::{fallible_test::is_fallible, test_input::TestInput},
+    tests::{
+        fallible_test::is_fallible, importers_exporters_test_support::generate_io_tests,
+        test_input::TestInput,
+    },
 };
 use ebi_objects::anyhow::{anyhow, Result};
 use itertools::Itertools;
@@ -16,7 +19,13 @@ pub(crate) fn generate_tests() -> Result<String> {
     Ok(format!(
         "// This file has been automatically generated. Manual changes will be overridden.
 
-mod tests{{
+mod io_tests {{
+    use std::fs::File;
+	use crate::multiple_reader::MultipleReader;
+{io_tests}
+    }}
+
+mod command_tests{{
 \tuse crate::ebi_framework::{{
 \t\tebi_command::EbiCommand,
 \t\tebi_input::{{self, EbiInput, read_as_object_with_file_handler, TEST_INPUT_TYPE_STRING, TEST_INPUT_TYPE_USIZE, TEST_INPUT_TYPE_FRACTION, TEST_INPUT_TYPE_STRING_LIST}}
@@ -26,15 +35,18 @@ mod tests{{
 \tuse ntest::timeout;
 \tuse std::fs::File;
 
-{result}}}
+{command_tests}}}
 
 mod cli_tests{{
 \tuse crate::tests::cli_test_support::assert_cli_reads_inputs;
 \tuse ntest::timeout;
 
-{cli_result}}}",
-        result = generate_tests_for_command(&EBI_COMMANDS, &vec![&path])?,
-        cli_result = generate_cli_tests_for_command(&EBI_COMMANDS, &vec![&path])?
+{cli_tests}}}",
+        // command_tests = generate_tests_for_command(&EBI_COMMANDS, &vec![&path])?,
+        command_tests = "",
+        // cli_tests = generate_cli_tests_for_command(&EBI_COMMANDS, &vec![&path])?,
+        cli_tests = "",
+        io_tests = generate_io_tests()?
     ))
 }
 

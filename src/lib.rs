@@ -435,6 +435,9 @@ pub mod tests {
     pub mod fallible_test;
     #[cfg(feature = "test_generation")]
     pub mod fallible_test_list;
+    pub mod find_source;
+    #[cfg(feature = "test_generation")]
+    pub mod importers_exporters_test_support;
     #[cfg(feature = "test_generation")]
     pub mod test_input;
     #[cfg(any(test, doctest, feature = "test_generation"))]

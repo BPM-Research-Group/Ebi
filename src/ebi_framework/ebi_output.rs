@@ -148,9 +148,7 @@ impl EbiOutputType {
         result
     }
 
-    /**
-     * Returns all exporters that can handle this output type
-     */
+    /// Returns all exporters that can handle this output type
     pub fn get_exporters(&self) -> Vec<EbiExporter> {
         let mut result = BTreeSet::new();
         match self {
@@ -767,7 +765,7 @@ mod tests {
             root::{ContainsRoot, Root},
             root_log_div::RootLogDiv,
         },
-        tests::tests::get_all_test_files_for_file,
+        tests::tests::import_all_test_files_for_file,
     };
     use ebi_objects::ebi_arithmetic::{Fraction, One, Zero};
     use rayon::iter::{IntoParallelIterator, ParallelIterator};
@@ -779,7 +777,7 @@ mod tests {
         let files = fs::read_dir("./testfiles").unwrap();
         let files = files.into_iter().map(|d| d.unwrap()).collect::<Vec<_>>();
         files.into_par_iter().for_each(|file| {
-            for (object, importer, _, f) in get_all_test_files_for_file(file) {
+            for (object, importer, _, f) in import_all_test_files_for_file(file) {
                 if let EbiInput::Object(object, import_file_handler) = object {
                     for export_file_handler in EBI_FILE_HANDLERS {
                         if !["pdf", "png"].contains(&export_file_handler.file_extension) {

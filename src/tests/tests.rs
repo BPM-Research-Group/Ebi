@@ -54,6 +54,7 @@ use crate::{
     ebi_framework::{
         ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS},
         ebi_input::{EbiInput, EbiObjectImporter, EbiTraitImporter},
+        ebi_trait::EbiTrait,
     },
     multiple_reader::MultipleReader,
 };
@@ -69,12 +70,72 @@ pub fn get_all_test_files() -> Vec<(
     let files = fs::read_dir("./testfiles").unwrap();
     for path in files {
         let file = path.unwrap();
-        result.extend(get_all_test_files_for_file(file));
+        result.extend(import_all_test_files_for_file(file));
     }
     result
 }
 
-pub fn get_all_test_files_for_file(
+pub(crate) enum ObjectOrTraitImporter {
+    Object(
+        EbiObjectImporter,
+        EbiFileHandler,
+        /// index of importer
+        usize,
+    ),
+    Trait(EbiTraitImporter),
+}
+
+pub(crate) fn get_all_importers_for_file(
+    file: &DirEntry,
+) -> (Vec<ObjectOrTraitImporter>, Vec<ObjectOrTraitImporter>) {
+    let mut result_yes = vec![];
+    let mut result_no = vec![];
+
+    //look for file handlers that should accept this file
+    for file_handler in EBI_FILE_HANDLERS {
+        if !file.file_name().into_string().unwrap().contains("invalid")
+            && file
+                .file_name()
+                .into_string()
+                .unwrap()
+                .ends_with(&(".".to_string() + file_handler.file_extension))
+        {
+            //file handler should be able to accept this file
+            for (importer_i, importer) in file_handler.object_importers.iter().enumerate() {
+                if should_file_be_tested(&file, importer, file_handler) {
+                    result_yes.push(ObjectOrTraitImporter::Object(
+                        importer.clone(),
+                        file_handler.clone(),
+                        importer_i,
+                    ));
+                }
+            }
+
+            for importer in file_handler.trait_importers {
+                result_yes.push(ObjectOrTraitImporter::Trait(importer.clone()));
+            }
+        } else {
+            //file handler should reject this file
+            for (importer_i, importer) in file_handler.object_importers.iter().enumerate() {
+                if should_file_be_tested(&file, importer, file_handler) {
+                    result_no.push(ObjectOrTraitImporter::Object(
+                        importer.clone(),
+                        file_handler.clone(),
+                        importer_i,
+                    ));
+                }
+            }
+
+            for importer in file_handler.trait_importers {
+                result_no.push(ObjectOrTraitImporter::Trait(importer.clone()));
+            }
+        }
+    }
+
+    (result_yes, result_no)
+}
+
+pub fn import_all_test_files_for_file(
     file: DirEntry,
 ) -> Vec<(
     EbiInput,

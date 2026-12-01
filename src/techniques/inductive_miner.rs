@@ -111,23 +111,30 @@ fn inductive_miner(
 /// Configures the Inductive Miner.
 pub struct InductiveMinerParameters {
     /// Whether to apply tree reductions after mining.
-    reduce: bool,
+    pub reduce: bool,
 
     /// The noise filtering parameter, which may be used by the closures.
-    noise_filtering: Fraction,
-    base_cases: fn(
+    pub noise_filtering: Fraction,
+
+    /// A base case is applied as a first attempt.
+    /// If a base case applies, it should return a process tree.
+    pub base_cases: fn(
         log: &dyn EbiTraitFiniteStochasticLanguage,
         info: &LogInfo,
         parameters: &InductiveMinerParameters,
         recursion_depth: usize,
     ) -> Option<Vec<TreeNode>>,
-    cut_finders: fn(
+    
+    /// A cut finder attempts to find a cut.
+    pub cut_finders: fn(
         log: &dyn EbiTraitFiniteStochasticLanguage,
         info: &LogInfo,
         parameters: &InductiveMinerParameters,
         recursion_depth: usize,
     ) -> Option<Cut>,
-    fall_throughs: fn(
+
+    /// A fall-through is applied as a last resort: when called, this closure must return a process tree.
+    pub fall_throughs: fn(
         log: &dyn EbiTraitFiniteStochasticLanguage,
         info: &LogInfo,
         parameters: &InductiveMinerParameters,
@@ -518,7 +525,7 @@ mod cut_finding {
     use std::collections::{HashMap, HashSet};
 
     #[derive(Debug)]
-    pub(super) enum Cut {
+    pub enum Cut {
         ExclusiveChoice(Vec<HashSet<Activity>>),
         Sequence(Vec<HashSet<Activity>>),
         Concurrent(Vec<HashSet<Activity>>),
