@@ -238,7 +238,7 @@ fn powl_has_empty_trace(powl: &PartiallyOrderedWorkflowLanguage, node: usize) ->
                 }
             }
 
-            return false;
+            false
         }
     }
 }
