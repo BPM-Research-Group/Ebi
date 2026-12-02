@@ -360,7 +360,7 @@ pub mod techniques {
     mod hellinger_stochastic_conformance;
     mod inductive_miner;
     mod infinitely_many_traces;
-    pub mod jensen_shannon_stochastic_conformance;
+    mod jensen_shannon_stochastic_conformance;
     pub mod livelock;
     pub mod medoid;
     pub mod medoid_non_stochastic;
@@ -422,9 +422,8 @@ pub mod techniques {
     pub use inductive_miner::{
         InductiveMiner, InductiveMinerParameters, InductiveMinerWithFrequencies,
     };
-    pub use infinitely_many_traces::{
-        HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace,
-    };
+    pub use infinitely_many_traces::HasInfinitelyManyTraces;
+    pub use jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance;
 }
 
 /// Ebi generates its some of its own tests, for which generation code is found in this module.

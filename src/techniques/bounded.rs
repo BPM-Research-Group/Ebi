@@ -172,19 +172,12 @@ usize!(EventLogTraceAttributes);
 usize!(EventLogXes);
 usize!(FiniteStochasticLanguage);
 usize!(DirectlyFollowsGraph);
+usize!(FiniteStochasticPartiallyOrderedLanguage);
 LPNMarking!(LabelledPetriNet);
 LPNMarking!(StochasticLabelledPetriNet);
 TreeMarking!(ProcessTree);
 TreeMarking!(StochasticProcessTree);
 TreeMarking!(PartiallyOrderedWorkflowLanguage);
-
-impl Bounded for FiniteStochasticPartiallyOrderedLanguage {
-    type LivState = usize;
-
-    fn bounded(&self) -> Result<bool> {
-        Ok(true)
-    }
-}
 
 #[cfg(test)]
 mod tests {

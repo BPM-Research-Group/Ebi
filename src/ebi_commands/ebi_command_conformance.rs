@@ -9,7 +9,7 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
-        jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance,
+        JensenShannonStochasticConformance,
         partially_ordered_earth_movers_stochastic_conformance::PartiallyOrderedEarthMoversStochasticConformance,
         stochastic_markovian_abstraction::AbstractMarkovian,
         stochastic_markovian_abstraction_conformance::{

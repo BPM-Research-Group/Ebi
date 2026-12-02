@@ -13,7 +13,7 @@ use crate::{
     techniques::{
         medoid_non_stochastic::MedoidNonStochastic, timestamps_ordered::TimestampsOrdered,
         AnyTraces, Bounded, FindExecutions, HasEmptyTraces, HasEmptyTracesInStateSpace,
-        HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace,
+        HasInfinitelyManyTraces,
     },
 };
 use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType};
@@ -422,10 +422,10 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_INFINITELY_MANY_TRACES: EbiCommand = EbiCom
                 object.infinitely_many_traces()?
             }
             EbiInput::Trait(EbiTraitObject::BoundedSemantics(object), _) => {
-                object.infinitely_many_traces_in_state_space()?
+                object.infinitely_many_traces()?
             }
             EbiInput::Object(EbiObject::LabelledPetriNet(object), _) => {
-                object.infinitely_many_traces_in_state_space()?
+                object.infinitely_many_traces()?
             }
             _ => return Err(anyhow!("Unsupported object {:?} provided.", model.get_type())),
         };

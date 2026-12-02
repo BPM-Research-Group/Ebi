@@ -2,21 +2,11 @@ use crate::ebi_framework::displayable::Displayable;
 use ebi_objects::anyhow::Result;
 
 /// Compute whether the struct has infinitely many traces.
-///
-/// Preferable over [HasInfinitelyManyTracesInStateSpace].
 pub trait HasInfinitelyManyTraces {
-    /// Returns whether the model has infinitely many traces.
-    fn infinitely_many_traces(&self) -> Result<bool>;
-}
-
-/// Compute whether the struct has infinitely many traces through its state space.
-///
-/// If [HasInfinitelyManyTraces] is available, that is probably quicker.
-pub trait HasInfinitelyManyTracesInStateSpace {
     type LivState: Displayable;
 
     /// Returns whether the model has infinitely many traces.
-    fn infinitely_many_traces_in_state_space(&self) -> Result<bool>;
+    fn infinitely_many_traces(&self) -> Result<bool>;
 }
 
 mod tree {
@@ -24,12 +14,14 @@ mod tree {
     use ebi_objects::{
         anyhow::Result, ebi_objects::partially_ordered_workflow_language::PowlNode,
         strongly_connected_components::StronglyConnectedComponents,
-        PartiallyOrderedWorkflowLanguage, ProcessTree, StochasticProcessTree,
+        PartiallyOrderedWorkflowLanguage, ProcessTree, StochasticProcessTree, TreeMarking,
     };
 
     macro_rules! tree {
         ($t:ident) => {
             impl HasInfinitelyManyTraces for $t {
+                type LivState = TreeMarking;
+
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     for node in 0..self.len() {
                         if let Some(ebi_objects::TreeNode::Operator(
@@ -54,6 +46,8 @@ mod tree {
     tree!(StochasticProcessTree);
 
     impl HasInfinitelyManyTraces for PartiallyOrderedWorkflowLanguage {
+        type LivState = TreeMarking;
+
         fn infinitely_many_traces(&self) -> Result<bool> {
             for (node_index, node) in self.nodes().enumerate() {
                 match node {
@@ -104,10 +98,8 @@ mod tree {
 }
 
 mod lpn {
-    use crate::{
-        semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics},
-        techniques::HasInfinitelyManyTracesInStateSpace,
-    };
+    use super::HasInfinitelyManyTraces;
+    use crate::semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics};
     use ebi_objects::{anyhow::Result, LabelledPetriNet, StochasticLabelledPetriNet};
     use fnv::FnvBuildHasher;
     use std::{
@@ -117,13 +109,13 @@ mod lpn {
 
     macro_rules! lpn {
         ($t:ident) => {
-            //TODO: livelock check
-            //TODO: unbounded models
-            //TODO: silent loops
-            impl HasInfinitelyManyTracesInStateSpace for $t {
+            /// TODO: livelock check
+            /// TODO: unbounded models
+            /// TODO: silent loops
+            impl HasInfinitelyManyTraces for $t {
                 type LivState = LPNMarking;
 
-                fn infinitely_many_traces_in_state_space(&self) -> Result<bool> {
+                fn infinitely_many_traces(&self) -> Result<bool> {
                     let mut graph = CycleGraphLPN::new();
                     let mut queue;
                     if let Some(initial_state) = self.get_initial_state() {
@@ -295,6 +287,8 @@ pub(super) mod automata {
     macro_rules! aut {
         ($type:ty) => {
             impl HasInfinitelyManyTraces for $type {
+                type LivState = AutomatonState;
+
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     if self.get_initial_state().is_none() {
                         //no initial state -> no traces -> not infinitely many traces
@@ -379,12 +373,14 @@ mod lang {
     };
     use ebi_objects::{
         anyhow::Result, EventLog, EventLogEventAttributes, EventLogTraceAttributes, FiniteLanguage,
-        FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage,
+        FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage, FspolangMarking,
     };
 
     macro_rules! lang {
         ($t:ty) => {
             impl HasInfinitelyManyTraces for $t {
+                type LivState = usize;
+
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     Ok(false)
                 }
@@ -397,66 +393,45 @@ mod lang {
     lang!(EventLogEventAttributes);
     lang!(FiniteLanguage);
     lang!(FiniteStochasticLanguage);
-    lang!(FiniteStochasticPartiallyOrderedLanguage);
     lang!(dyn EbiTraitEventLog);
     lang!(dyn EbiTraitEventLogEventAttributes);
     lang!(dyn EbiTraitEventLogTraceAttributes);
     lang!(dyn EbiTraitFiniteLanguage);
     lang!(dyn EbiTraitFiniteStochasticLanguage);
+
+    impl HasInfinitelyManyTraces for FiniteStochasticPartiallyOrderedLanguage {
+        type LivState = FspolangMarking;
+
+        fn infinitely_many_traces(&self) -> Result<bool> {
+            Ok(false)
+        }
+    }
 }
 
 mod semantics {
     use crate::{
-        ebi_framework::displayable::Displayable,
         ebi_traits::EbiTraitBoundedSemantics,
-        semantics::bounded_semantics::bounded_semantics_trait::BoundedSemantics,
-        techniques::{HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace},
+        techniques::HasInfinitelyManyTraces,
     };
     use ebi_objects::anyhow::Result;
 
-    impl HasInfinitelyManyTracesInStateSpace for EbiTraitBoundedSemantics {
+    impl HasInfinitelyManyTraces for EbiTraitBoundedSemantics {
         type LivState = usize;
 
-        fn infinitely_many_traces_in_state_space(&self) -> Result<bool> {
+        fn infinitely_many_traces(&self) -> Result<bool> {
             match self {
-                EbiTraitBoundedSemantics::AutomatonState(sem) => {
-                    sem.infinitely_many_traces_in_state_space()
-                }
-                EbiTraitBoundedSemantics::FspolangMarking(sem) => {
-                    sem.infinitely_many_traces_in_state_space()
-                }
-                EbiTraitBoundedSemantics::TreeMarking(sem) => {
-                    sem.infinitely_many_traces_in_state_space()
-                }
-                EbiTraitBoundedSemantics::Usize(sem) => sem.infinitely_many_traces_in_state_space(),
+                EbiTraitBoundedSemantics::AutomatonState(sem) => sem.infinitely_many_traces(),
+                EbiTraitBoundedSemantics::FspolangMarking(sem) => sem.infinitely_many_traces(),
+                EbiTraitBoundedSemantics::TreeMarking(sem) => sem.infinitely_many_traces(),
+                EbiTraitBoundedSemantics::Usize(sem) => sem.infinitely_many_traces(),
             }
-        }
-    }
-
-    impl<T, State> HasInfinitelyManyTracesInStateSpace for T
-    where
-        T: BoundedSemantics<SemState = State> + Send + Sync + ?Sized,
-        State: Displayable,
-    {
-        type LivState = State;
-
-        fn infinitely_many_traces_in_state_space(&self) -> Result<bool> {
-            if self.get_initial_state().is_none() {
-                //no initial state -> no traces -> not infinitely many traces
-                return Ok(false);
-            };
-
-            let nfa = self.to_nondeterministic_automaton_ref();
-            nfa.infinitely_many_traces()
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::{
-        infinitely_many_traces::HasInfinitelyManyTraces, HasInfinitelyManyTracesInStateSpace,
-    };
+    use crate::techniques::infinitely_many_traces::HasInfinitelyManyTraces;
     use ebi_objects::{
         AutomatonSemantics, DeterministicFiniteAutomaton, DirectlyFollowsGraph, LabelledPetriNet,
         ProcessTree, StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,
@@ -469,7 +444,7 @@ mod tests {
         let fin = fs::read_to_string("testfiles/a-loop.lpn").unwrap();
         let lpn = fin.parse::<LabelledPetriNet>().unwrap();
 
-        assert!(lpn.infinitely_many_traces_in_state_space().unwrap());
+        assert!(lpn.infinitely_many_traces().unwrap());
     }
 
     #[test]
@@ -477,7 +452,7 @@ mod tests {
         let fin = fs::read_to_string("testfiles/empty_net.slpn").unwrap();
         let slpn = fin.parse::<StochasticLabelledPetriNet>().unwrap();
 
-        assert!(!slpn.infinitely_many_traces_in_state_space().unwrap());
+        assert!(!slpn.infinitely_many_traces().unwrap());
     }
 
     #[test]
