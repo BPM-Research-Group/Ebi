@@ -361,9 +361,9 @@ pub mod techniques {
     mod inductive_miner;
     mod infinitely_many_traces;
     mod jensen_shannon_stochastic_conformance;
-    pub mod livelock;
-    pub mod medoid;
-    pub mod medoid_non_stochastic;
+    mod livelock;
+    mod medoid;
+    mod medoid_non_stochastic;
     pub mod non_decreasing_livelock;
     pub mod occurrences_stochastic_miner;
     pub mod partially_ordered_earth_movers_stochastic_conformance;
@@ -423,6 +423,9 @@ pub mod techniques {
     };
     pub use infinitely_many_traces::HasInfinitelyManyTraces;
     pub use jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance;
+    pub use livelock::{IsPartOfLivelock, LiveLockCache};
+    pub use medoid::Medoid;
+    pub use medoid_non_stochastic::MedoidNonStochastic;
 }
 
 /// Ebi generates its some of its own tests, for which generation code is found in this module.

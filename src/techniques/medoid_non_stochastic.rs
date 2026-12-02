@@ -6,20 +6,20 @@ use ebi_objects::{
 };
 use std::sync::Arc;
 
+/// Returns the traces with the least average distance to other traces (disregards probabilities).
 pub trait MedoidNonStochastic {
-    fn medoid(&self, number_of_traces: usize) -> Result<FiniteLanguage>;
+    /// Returns the traces with the least average distance to other traces (disregards probabilities).
+    fn medoid_non_stochastic(&self, number_of_traces: usize) -> Result<FiniteLanguage>;
 
-    /**
-     * Applies an adaption of the FasterPAM algorithm from Fast and Eager k-Medoids Clustering: O(k) Runtime Improvement of the PAM, CLARA, and CLARANS Algorithms?
-     */
+    /// Applies an adaption of the FasterPAM algorithm from Fast and Eager k-Medoids Clustering: O(k) Runtime Improvement of the PAM, CLARA, and CLARANS Algorithms?
     fn k_medoids_clustering(&self, number_of_clusters: usize) -> Result<FiniteLanguage>;
 }
 
-impl<T: ?Sized> MedoidNonStochastic for T
+impl<T> MedoidNonStochastic for T
 where
-    T: EbiTraitFiniteLanguage,
+    T: EbiTraitFiniteLanguage + ?Sized,
 {
-    fn medoid(&self, number_of_traces: usize) -> Result<FiniteLanguage> {
+    fn medoid_non_stochastic(&self, number_of_traces: usize) -> Result<FiniteLanguage> {
         let activity_key = self.activity_key().clone();
         let mut result = FiniteLanguage::new_hashmap();
 
@@ -115,7 +115,7 @@ where
 /**
  * Returns the index of the weighted medoid, if there is one.
  */
-pub fn medoid_single<T>(log: &T, distances: &TriangularDistanceMatrix) -> Option<usize>
+fn medoid_single<T>(log: &T, distances: &TriangularDistanceMatrix) -> Option<usize>
 where
     T: EbiTraitFiniteLanguage + ?Sized,
 {
@@ -136,7 +136,7 @@ where
     Some(min_pos)
 }
 
-pub fn sum_distances<T>(log: &T, distances: &TriangularDistanceMatrix) -> Vec<Fraction>
+fn sum_distances<T>(log: &T, distances: &TriangularDistanceMatrix) -> Vec<Fraction>
 where
     T: EbiTraitFiniteLanguage + ?Sized,
 {
@@ -529,7 +529,7 @@ mod tests {
         let fin = fs::read_to_string("testfiles/aa-ab-ba.slang").unwrap();
         let slang = fin.parse::<FiniteStochasticLanguage>().unwrap();
         let fout = fs::read_to_string("testfiles/aa.lang").unwrap();
-        let medoid = slang.medoid(1).unwrap();
+        let medoid = slang.medoid_non_stochastic(1).unwrap();
         assert_eq!(fout, medoid.to_string())
     }
 }
