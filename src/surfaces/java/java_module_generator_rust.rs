@@ -1,9 +1,10 @@
 use crate::{
     ebi_framework::{
-        ebi_command::{search_command_in_source_files, EbiCommand, EBI_COMMANDS},
+        ebi_command::{EbiCommand, EBI_COMMANDS},
         ebi_output::EbiOutput,
     },
     surfaces::java::java_link::java_function_name,
+    tests::find_source::search_command_in_source_files,
 };
 use ebi_objects::anyhow::Result;
 use itertools::Itertools;

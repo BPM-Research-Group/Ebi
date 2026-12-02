@@ -17,12 +17,34 @@ use ebi_objects::{
 };
 
 pub enum EbiTraitBoundedSemantics {
-    AutomatonState(Box<dyn BoundedSemantics<SemState = AutomatonState, AliState = AutomatonState>>),
-    FspolangMarking(
-        Box<dyn BoundedSemantics<SemState = FspolangMarking, AliState = FspolangMarking>>,
+    AutomatonState(
+        Box<
+            dyn BoundedSemantics<
+                SemState = AutomatonState,
+                AliState = AutomatonState,
+                LivState = AutomatonState,
+            >,
+        >,
     ),
-    TreeMarking(Box<dyn BoundedSemantics<SemState = TreeMarking, AliState = TreeMarking>>),
-    Usize(Box<dyn BoundedSemantics<SemState = usize, AliState = usize>>),
+    FspolangMarking(
+        Box<
+            dyn BoundedSemantics<
+                SemState = FspolangMarking,
+                AliState = FspolangMarking,
+                LivState = FspolangMarking,
+            >,
+        >,
+    ),
+    TreeMarking(
+        Box<
+            dyn BoundedSemantics<
+                SemState = TreeMarking,
+                AliState = TreeMarking,
+                LivState = TreeMarking,
+            >,
+        >,
+    ),
+    Usize(Box<dyn BoundedSemantics<SemState = usize, AliState = usize, LivState = usize>>),
 }
 
 impl EbiTraitBoundedSemantics {

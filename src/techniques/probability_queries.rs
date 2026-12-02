@@ -471,7 +471,7 @@ impl<DState: Displayable, LState: Displayable> ProbabilityQueries
     for dyn StochasticDeterministicSemantics<DetState = DState, LivState = LState>
 {
     fn analyse_minimum_probability(&self, at_least: &Fraction) -> Result<FiniteStochasticLanguage> {
-        if !at_least.is_positive() && self.infinitely_many_traces_in_state_space()? {
+        if !at_least.is_positive() && self.infinitely_many_traces()? {
             return Err(anyhow!(
                 "All traces were requested, but as the model has infinitely many traces, this is impossible."
             ));

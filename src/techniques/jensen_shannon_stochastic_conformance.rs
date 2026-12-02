@@ -9,6 +9,7 @@ use ebi_objects::{
     ActivityKeyTranslator,
 };
 
+/// Compute the Jensen-Shannon conformance, using (Tian Li, Leemans, Polyvyanyy, 2024).
 pub trait JensenShannonStochasticConformance {
     fn jssc_log2log(
         &self,

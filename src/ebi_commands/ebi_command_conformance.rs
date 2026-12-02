@@ -9,7 +9,6 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
-        jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance,
         partially_ordered_earth_movers_stochastic_conformance::PartiallyOrderedEarthMoversStochasticConformance,
         stochastic_markovian_abstraction::AbstractMarkovian,
         stochastic_markovian_abstraction_conformance::{
@@ -17,7 +16,8 @@ use crate::{
         },
         unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance,
         ChiSquareStochasticConformance, EarthMoversStochasticConformance, EntropicRelvance,
-        HellingerStochasticConformance, PotentialGainRecallPrecision,
+        HellingerStochasticConformance, JensenShannonStochasticConformance,
+        PotentialGainRecallPrecision,
     },
     EbiInputTypeEnum,
 };
@@ -25,7 +25,7 @@ use ebi_objects::{
     anyhow::{anyhow, Context},
     ebi_arithmetic::{ConstFraction, Fraction},
     ebi_objects::stochastic_deterministic_finite_automaton::StochasticDeterministicFiniteAutomaton,
-    EbiObject, EbiObjectType,
+    EbiObject, EbiObjectType, HasActivityKey,
 };
 use strum::VariantNames;
 
@@ -723,13 +723,15 @@ pub const EBI_CONFORMANCE_GAIN_PRECISION: EbiCommand = EbiCommand::Command {
         "The smoothing parameter. If the SDFA supports less than two traces, set this to a small value.",
     ],
     execute: |mut inputs, _| {
-        let slang = inputs
+        let mut slang = inputs
             .remove(0)
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
-        let sdfa = *inputs
+        let mut sdfa = *inputs
             .remove(0)
             .to_type::<StochasticDeterministicFiniteAutomaton>()?;
         let lambda = inputs.remove(0).to_type::<Fraction>()?;
+
+        slang.translate_using_activity_key(sdfa.activity_key_mut());
 
         let precision = sdfa
             .potential_gain_precision(slang.as_ref(), &lambda)
@@ -768,13 +770,15 @@ pub const EBI_CONFORMANCE_GAIN_RECALL: EbiCommand = EbiCommand::Command {
         "The smoothing parameter. If the SDFA supports less than two traces, set this to a small value.",
     ],
     execute: |mut inputs, _| {
-        let slang = inputs
+        let mut slang = inputs
             .remove(0)
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
-        let sdfa = *inputs
+        let mut sdfa = *inputs
             .remove(0)
             .to_type::<StochasticDeterministicFiniteAutomaton>()?;
         let lambda = inputs.remove(0).to_type::<Fraction>()?;
+
+        slang.translate_using_activity_key(sdfa.activity_key_mut());
 
         let recall = sdfa
             .potential_gain_recall(slang.as_ref(), &lambda)
