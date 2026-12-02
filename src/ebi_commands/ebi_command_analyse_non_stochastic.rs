@@ -12,7 +12,7 @@ use crate::{
     },
     techniques::{
         medoid_non_stochastic::MedoidNonStochastic, timestamps_ordered::TimestampsOrdered,
-        AnyTraces, Bounded, FindExecutions, HasEmptyTraces, HasEmptyTracesInStateSpace,
+        AnyTraces, Bounded, FindExecutions, HasEmptyTrace,
         HasInfinitelyManyTraces,
     },
 };
@@ -214,24 +214,14 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_EMPTY_TRACES: EbiCommand = EbiCommand::Comm
     cli_command: None,
     exact_arithmetic: true,
     input_types: &[&[
-        &EbiInputType::Object(EbiObjectType::ProcessTree),
-        &EbiInputType::Trait(EbiTrait::EventLog),
-        &EbiInputType::Trait(EbiTrait::FiniteLanguage),
-        &EbiInputType::Object(EbiObjectType::FiniteStochasticPartiallyOrderedLanguage),
         &EbiInputType::Trait(EbiTrait::BoundedSemantics),
     ]],
     input_names: &["FILE"],
     input_helps: &["A log or model"],
     execute: |mut objects, _| {
         Ok(EbiOutput::Bool(match objects.remove(0) {
-            EbiInput::Object(EbiObject::ProcessTree(tree), _) => tree.has_empty_traces(),
-            EbiInput::Trait(EbiTraitObject::EventLog(log), _) => log.has_empty_traces(),
-            EbiInput::Trait(EbiTraitObject::FiniteLanguage(lang), _) => lang.has_empty_traces(),
-            EbiInput::Object(EbiObject::FiniteStochasticPartiallyOrderedLanguage(spolang), _) => {
-                spolang.has_empty_traces()
-            }
             EbiInput::Trait(EbiTraitObject::BoundedSemantics(sem), _) => {
-                sem.has_empty_traces_in_state_space()
+                sem.has_empty_trace()
             }
             _ => return Err(anyhow!("Unknown object provided.")),
         }))

@@ -9,7 +9,7 @@ pub trait ReduceLanguageEquivalentlyForPetriNets {
 
 mod tree {
     use crate::techniques::{
-        empty_traces::has_empty_traces_node_process_tree,
+        empty_trace::has_empty_traces_node_process_tree,
         reduce::{ReduceLanguageEquivalently, ReduceLanguageEquivalentlyForPetriNets},
     };
     use ebi_objects::{ProcessTree, TreeNode, TreeOperator};

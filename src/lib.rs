@@ -345,7 +345,7 @@ pub mod techniques {
     #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
     mod earth_movers_stochastic_conformance_f64;
     mod edge_difference;
-    mod empty_traces;
+    mod empty_trace;
     mod entropic_relevance;
     mod entropy;
     mod escaping_edges_precision;
@@ -405,7 +405,7 @@ pub mod techniques {
     pub use directly_follows_model_miner::DirectlyFollowsModelMinerFiltering;
     pub use earth_movers_stochastic_conformance::EarthMoversStochasticConformance;
     pub use edge_difference::EdgeDifference;
-    pub use empty_traces::HasEmptyTraces;
+    pub use empty_trace::HasEmptyTrace;
     pub use entropic_relevance::EntropicRelvance;
     pub use entropy::Entropy;
     pub use escaping_edges_precision::EscapingEdgesPrecision;
