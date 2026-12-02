@@ -754,21 +754,11 @@ pub fn export_to_bytes(object: EbiOutput, exporter: &EbiExporter) -> Result<Vec<
 
 #[cfg(test)]
 mod tests {
-    use super::{export_to_bytes, export_to_string, EbiExporter, EbiOutputType};
-    use crate::{
-        ebi_framework::{
-            ebi_command::EbiCommand, ebi_file_handler::EBI_FILE_HANDLERS, ebi_input::EbiInput,
-            ebi_output::EbiOutput,
-        },
-        math::{
-            log_div::LogDiv,
-            root::{ContainsRoot, Root},
-            root_log_div::RootLogDiv,
-        },
+    use super::EbiExporter;
+    use crate::ebi_framework::{
+        ebi_file_handler::EBI_FILE_HANDLERS, ebi_input::EbiInput, ebi_output::EbiOutput,
     };
-    use ebi_objects::ebi_arithmetic::{Fraction, One, Zero};
-    use std::{io::Cursor, path::PathBuf};
-    use strum::IntoEnumIterator;
+    use std::io::Cursor;
 
     #[test]
     fn all_fallible_exporters() {

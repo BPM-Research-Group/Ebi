@@ -1,8 +1,11 @@
 #[cfg(feature = "test_generation")]
 pub(crate) mod generate {
     use crate::{
-        ebi_framework::ebi_command::{search_command_in_source_files, EbiCommand, EBI_COMMANDS},
-        tests::{fallible_test::is_fallible, test_input::TestInput},
+        ebi_framework::ebi_command::{EbiCommand, EBI_COMMANDS},
+        tests::{
+            fallible_test::is_fallible, find_source::search_command_in_source_files,
+            test_input::TestInput,
+        },
     };
     use ebi_objects::anyhow::{anyhow, Result};
     use itertools::Itertools;
@@ -159,12 +162,11 @@ use std::fs::File;
 \t\tlet input{input_i} = EbiInput::Trait(object{input_i}, file_handler{input_i});",
                 path_buf.to_str().unwrap()
             ),
-            TestInput::Object(ebi_object, file_handler, path_buf) => {
+            TestInput::Object(ebi_object_type, file_handler, path_buf) => {
                 format!("let mut reader = MultipleReader::from_file(File::open(\"{}\").unwrap());
 \t\tlet object{input_i} = read_as_object_with_file_handler(&\"{ebi_object_type}\".parse().unwrap(), &mut reader, None, 0, &mut None, \"{file_handler_name}\".parse().unwrap()).unwrap();
 \t\tlet input{input_i} = EbiInput::Object(object{input_i}, \"{file_handler_name}\".parse().unwrap());",
                 path_buf.to_str().unwrap(),
-                ebi_object_type = ebi_object.get_type(),
                 file_handler_name = file_handler.name
             )},
             TestInput::String(s, _) => format!(

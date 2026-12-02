@@ -259,10 +259,10 @@ mod tests {
             let mut sdfa = StochasticDeterministicFiniteAutomaton::default();
             sdfa.set_initial_state(Some(AutomatonState::zero()));
 
-            let a = sdfa.activity_key.process_activity("a");
+            let a = sdfa.activity_key.label_to_activity("a");
             sdfa.add_transition(a!(0), a, a!(1), f!(4, 5))?;
 
-            let a = sdfa.activity_key.process_activity("a");
+            let a = sdfa.activity_key.label_to_activity("a");
             sdfa.add_transition(a!(1), a, a!(1), f!(1, 2))?;
 
             Ok(sdfa)
