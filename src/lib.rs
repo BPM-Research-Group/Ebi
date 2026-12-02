@@ -406,7 +406,6 @@ pub mod techniques {
     pub use earth_movers_stochastic_conformance::EarthMoversStochasticConformance;
     pub use edge_difference::EdgeDifference;
     pub use empty_traces::HasEmptyTraces;
-    pub use empty_traces::HasEmptyTracesInStateSpace;
     pub use entropic_relevance::EntropicRelvance;
     pub use entropy::Entropy;
     pub use escaping_edges_precision::EscapingEdgesPrecision;

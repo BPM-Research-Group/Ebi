@@ -14,19 +14,7 @@ use ebi_objects::{
 };
 use std::collections::{HashSet, VecDeque};
 
-/// Computes whether the struct can express or has the empty trace with state space exploration.
-///
-/// If [HasEmptyTraces] is available, that is probably quicker.
-pub trait HasEmptyTracesInStateSpace {
-    /// Returns whether the state space contains the empty trace.
-    ///
-    /// If [HasEmptyTraces] is available, that is probably quicker.
-    fn has_empty_traces_in_state_space(&self) -> bool;
-}
-
 /// Computes whether the struct can express or has the empty traces.
-///
-/// This is preferable over [HasEmptyTracesInStateSpace].
 pub trait HasEmptyTraces {
     /// Returns whether the struct can express or has the empty trace.
     fn has_empty_traces(&self) -> bool;
