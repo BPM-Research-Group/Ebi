@@ -19,6 +19,8 @@ use ebi_objects::{
 /// Compute gain precision and recall, using (Leemans, Polyvyanyy, 2023).
 pub trait PotentialGainRecallPrecision {
     /// Recall(L, M, λ) = Numerator(L, M, λ) / H(L, λ)
+    ///
+    /// It is the responsibility of the caller to ensure that the objects use the same [crate::ActivityKey], for instance by translating them.
     fn potential_gain_recall(
         &self,
         slang: &dyn EbiTraitFiniteStochasticLanguage,
@@ -26,6 +28,8 @@ pub trait PotentialGainRecallPrecision {
     ) -> Result<LogPolynomial>;
 
     /// Precision(L, M, λ) = Numerator(L, M, λ) / H(M, λ)
+    ///
+    /// It is the responsibility of the caller to ensure that the objects use the same [crate::ActivityKey], for instance by translating them.
     fn potential_gain_precision(
         &self,
         slang: &dyn EbiTraitFiniteStochasticLanguage,
@@ -245,7 +249,7 @@ mod tests {
     use super::*;
     use ebi_objects::anyhow::Result;
     use ebi_objects::ebi_arithmetic::{f, f0};
-    use ebi_objects::{EventLog, FiniteStochasticLanguage};
+    use ebi_objects::{EventLog, FiniteStochasticLanguage, HasActivityKey, TranslateActivityKey};
     use std::fs;
 
     mod sdfa_fig_c {
@@ -301,9 +305,11 @@ mod tests {
     fn test_gain_numerator() -> Result<()> {
         let fin = fs::read_to_string("testfiles/fig_a.xes").unwrap();
         let log = fin.parse::<EventLog>().unwrap();
-        let fsl = FiniteStochasticLanguage::from(log);
-        let sdfa = sdfa_fig_c::build_fig_c_loop()?;
+        let mut fsl = FiniteStochasticLanguage::from(log);
+        let mut sdfa = sdfa_fig_c::build_fig_c_loop()?;
         let lambda = Fraction::zero();
+
+        fsl.translate_using_activity_key(sdfa.activity_key_mut());
 
         let numerator = gain_numerator_lambda(&fsl, &sdfa, &lambda)?;
         println!("Gain Numerator ≈ {:.12}", numerator.approximate().unwrap());
@@ -315,10 +321,12 @@ mod tests {
     fn test_gain() -> Result<()> {
         let fin = fs::read_to_string("testfiles/fig_a.xes").unwrap();
         let log = fin.parse::<EventLog>().unwrap();
-        let fsl = FiniteStochasticLanguage::from(log);
-        let sdfa = sdfa_fig_c::build_fig_c_loop()?;
+        let mut fsl = FiniteStochasticLanguage::from(log);
+        let mut sdfa = sdfa_fig_c::build_fig_c_loop()?;
 
         let lambda: Fraction = f!(1i64, 1_000_000i64);
+
+        fsl.translate_using_activity_key(sdfa.activity_key_mut());
 
         let precision = sdfa.potential_gain_precision(&fsl, &lambda)?;
         let recall = sdfa.potential_gain_recall(&fsl, &lambda)?;

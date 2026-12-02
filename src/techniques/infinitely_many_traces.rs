@@ -409,10 +409,7 @@ mod lang {
 }
 
 mod semantics {
-    use crate::{
-        ebi_traits::EbiTraitBoundedSemantics,
-        techniques::HasInfinitelyManyTraces,
-    };
+    use crate::{ebi_traits::EbiTraitBoundedSemantics, techniques::HasInfinitelyManyTraces};
     use ebi_objects::anyhow::Result;
 
     impl HasInfinitelyManyTraces for EbiTraitBoundedSemantics {

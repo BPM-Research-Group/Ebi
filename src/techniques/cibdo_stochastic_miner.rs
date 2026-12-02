@@ -209,7 +209,6 @@ impl LinearSystem {
 
         !reachable[self.initial_variable]
     }
-    
 }
 
 pub trait EquationSystemConstructor {
@@ -350,7 +349,7 @@ pub struct UemscSolution {
     /// The best uEMSC value found: 1 - Σ max(L(σ) - p̃_M(σ), 0).
     pub uemsc_value: Fraction,
     /// Optimised weight for each transition, indexed by transition index.
-    weights: Vec<Fraction>
+    weights: Vec<Fraction>,
 }
 
 // ============================================================================

@@ -1,11 +1,7 @@
-use crate::{
-    ebi_framework::displayable::Displayable, techniques::HasInfinitelyManyTraces,
-};
+use crate::{ebi_framework::displayable::Displayable, techniques::HasInfinitelyManyTraces};
 use ebi_objects::{anyhow::Result, ebi_arithmetic::Fraction, Activity, HasActivityKey};
 
-pub trait StochasticDeterministicSemantics:
-    HasActivityKey + HasInfinitelyManyTraces
-{
+pub trait StochasticDeterministicSemantics: HasActivityKey + HasInfinitelyManyTraces {
     type DetState: Displayable;
 
     /**
