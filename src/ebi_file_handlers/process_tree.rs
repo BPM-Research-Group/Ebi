@@ -5,7 +5,9 @@ use crate::{
         ebi_output::EbiObjectExporter,
         ebi_trait::FromEbiTraitObject,
         object_importers::{
-            ImportAsBusinessProcessModelAndNotationObject, ImportAsLabelledPetriNetObject,
+            ImportAsBusinessProcessModelAndNotationObject,
+            ImportAsDeterministicFiniteAutomatonObject, ImportAsLabelledPetriNetObject,
+            ImportAsNondeterministicFiniteAutomatonObject,
             ImportAsPartiallyOrderedWorkflowLanguageObject,
         },
         trait_importers::{
@@ -64,6 +66,14 @@ pub const EBI_PROCESS_TREE: EbiFileHandler = EbiFileHandler {
         ),
         EbiObjectImporter::PartiallyOrderedWorkflowLanguage(
             ProcessTree::import_as_partially_ordered_workflow_language_object,
+            ProcessTree::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::DeterministicFiniteAutomaton(
+            ProcessTree::import_as_deterministic_finite_automaton_object,
+            ProcessTree::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::NondeterministicFiniteAutomaton(
+            ProcessTree::import_as_nondeterministic_finite_automaton_object,
             ProcessTree::IMPORTER_PARAMETERS,
         ),
     ],

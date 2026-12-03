@@ -5,6 +5,7 @@ use crate::ebi_framework::{
     ebi_trait::FromEbiTraitObject,
     object_importers::{
         ImportAsDirectlyFollowsModelObject, ImportAsLabelledPetriNetObject,
+        ImportAsNondeterministicFiniteAutomatonObject,
         ImportAsStochasticDeterministicFiniteAutomatonObject,
         ImportAsStochasticDirectlyFollowsModelObject, ImportAsStochasticLabelledPetriNetObject,
         ImportAsStochasticNondeterministicFiniteAutomatonObject,
@@ -65,6 +66,10 @@ pub const EBI_DIRECTLY_FOLLOWS_GRAPH: EbiFileHandler = EbiFileHandler {
     object_importers: &[
         EbiObjectImporter::DirectlyFollowsGraph(
             DirectlyFollowsGraph::import_as_object,
+            DirectlyFollowsGraph::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::NondeterministicFiniteAutomaton(
+            DirectlyFollowsGraph::import_as_nondeterministic_finite_automaton_object,
             DirectlyFollowsGraph::IMPORTER_PARAMETERS,
         ),
         EbiObjectImporter::StochasticDirectlyFollowsModel(

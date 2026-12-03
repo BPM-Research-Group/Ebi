@@ -3,7 +3,8 @@ use crate::ebi_framework::{
     ebi_input::{EbiObjectImporter, EbiObjectImporterFallible, EbiTraitImporter},
     ebi_output::EbiObjectExporter,
     object_importers::{
-        ImportAsLabelledPetriNetObject, TryToBusinessProcessModelAndNotationObject,
+        ImportAsLabelledPetriNetObject, ImportAsNondeterministicFiniteAutomatonObject,
+        TryToBusinessProcessModelAndNotationObject,
     },
     trait_importers::{
         ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
@@ -44,6 +45,10 @@ pub const EBI_DIRECTLY_FOLLOWS_MODEL: EbiFileHandler = EbiFileHandler {
     object_importers: &[
         EbiObjectImporter::DirectlyFollowsModel(
             DirectlyFollowsModel::import_as_object,
+            DirectlyFollowsModel::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::NondeterministicFiniteAutomaton(
+            DirectlyFollowsModel::import_as_nondeterministic_finite_automaton_object,
             DirectlyFollowsModel::IMPORTER_PARAMETERS,
         ),
         EbiObjectImporter::LabelledPetriNet(

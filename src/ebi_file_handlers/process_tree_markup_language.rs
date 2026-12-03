@@ -3,7 +3,8 @@ use crate::ebi_framework::{
     ebi_input::{EbiObjectImporter, EbiTraitImporter},
     ebi_output::EbiObjectExporter,
     object_importers::{
-        ImportAsBusinessProcessModelAndNotationObject, ImportAsLabelledPetriNetObject,
+        ImportAsBusinessProcessModelAndNotationObject, ImportAsDeterministicFiniteAutomatonObject,
+        ImportAsLabelledPetriNetObject, ImportAsNondeterministicFiniteAutomatonObject,
     },
     trait_importers::{
         ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
@@ -49,6 +50,14 @@ pub const EBI_PROCESS_TREE_MARKUP_LANGUAGE: EbiFileHandler = EbiFileHandler {
         ),
         EbiObjectImporter::BusinessProcessModelAndNotation(
             ProcessTreeMarkupLanguage::import_as_business_process_model_and_notation_object,
+            ProcessTreeMarkupLanguage::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::DeterministicFiniteAutomaton(
+            ProcessTreeMarkupLanguage::import_as_deterministic_finite_automaton_object,
+            ProcessTreeMarkupLanguage::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::NondeterministicFiniteAutomaton(
+            ProcessTreeMarkupLanguage::import_as_nondeterministic_finite_automaton_object,
             ProcessTreeMarkupLanguage::IMPORTER_PARAMETERS,
         ),
     ],

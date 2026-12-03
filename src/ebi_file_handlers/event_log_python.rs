@@ -5,7 +5,7 @@ use crate::ebi_framework::{
     object_importers::{
         ImportAsDeterministicFiniteAutomatonObject, ImportAsEventLogEventAttributesObject,
         ImportAsEventLogObject, ImportAsEventLogXesObject, ImportAsFiniteLanguageObject,
-        ImportAsFiniteStochasticLanguageObject,
+        ImportAsFiniteStochasticLanguageObject, ImportAsNondeterministicFiniteAutomatonObject,
         ImportAsStochasticDeterministicFiniteAutomatonObject,
         ImportAsStochasticNondeterministicFiniteAutomatonObject,
     },
@@ -98,6 +98,10 @@ pub const EBI_EVENT_LOG_PYTHON: EbiFileHandler = EbiFileHandler {
         ),
         EbiObjectImporter::DeterministicFiniteAutomaton(
             EventLogPython::import_as_deterministic_finite_automaton_object,
+            EventLogPython::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::NondeterministicFiniteAutomaton(
+            EventLogPython::import_as_nondeterministic_finite_automaton_object,
             EventLogPython::IMPORTER_PARAMETERS,
         ),
         EbiObjectImporter::StochasticDeterministicFiniteAutomaton(

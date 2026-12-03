@@ -46,10 +46,6 @@ pub const EBI_NONDETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = EbiFileHandler
             NondeterministicFiniteAutomaton::import_as_object,
             NondeterministicFiniteAutomaton::IMPORTER_PARAMETERS,
         ),
-        EbiObjectImporter::DeterministicFiniteAutomaton(
-            NondeterministicFiniteAutomaton::import_as_object,
-            NondeterministicFiniteAutomaton::IMPORTER_PARAMETERS,
-        ),
         EbiObjectImporter::LabelledPetriNet(
             NondeterministicFiniteAutomaton::import_as_labelled_petri_net_object,
             NondeterministicFiniteAutomaton::IMPORTER_PARAMETERS,

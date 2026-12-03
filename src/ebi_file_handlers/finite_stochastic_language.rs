@@ -4,6 +4,7 @@ use crate::ebi_framework::{
     ebi_output::EbiObjectExporter,
     ebi_trait::FromEbiTraitObject,
     object_importers::{
+        ImportAsDeterministicFiniteAutomatonObject, ImportAsNondeterministicFiniteAutomatonObject,
         ImportAsStochasticDeterministicFiniteAutomatonObject,
         ImportAsStochasticNondeterministicFiniteAutomatonObject,
     },
@@ -84,6 +85,14 @@ pub const EBI_FINITE_STOCHASTIC_LANGUAGE: EbiFileHandler = EbiFileHandler {
         ),
         EbiObjectImporter::StochasticNondeterministicFiniteAutomaton(
             FiniteStochasticLanguage::import_as_stochastic_nondeterministic_finite_automaton_object,
+            FiniteStochasticLanguage::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::DeterministicFiniteAutomaton(
+            FiniteStochasticLanguage::import_as_deterministic_finite_automaton_object,
+            FiniteStochasticLanguage::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::NondeterministicFiniteAutomaton(
+            FiniteStochasticLanguage::import_as_nondeterministic_finite_automaton_object,
             FiniteStochasticLanguage::IMPORTER_PARAMETERS,
         ),
     ],

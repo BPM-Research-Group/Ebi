@@ -4,7 +4,8 @@ use crate::ebi_framework::{
     ebi_output::EbiObjectExporter,
     ebi_trait::FromEbiTraitObject,
     object_importers::{
-        ImportAsBusinessProcessModelAndNotationObject, ImportAsLabelledPetriNetObject,
+        ImportAsBusinessProcessModelAndNotationObject, ImportAsDeterministicFiniteAutomatonObject,
+        ImportAsLabelledPetriNetObject, ImportAsNondeterministicFiniteAutomatonObject,
         ImportAsPartiallyOrderedWorkflowLanguageObject, ImportAsProcessTreeObject,
         ImportAsStochasticNondeterministicFiniteAutomatonObject,
     },
@@ -83,6 +84,14 @@ pub const EBI_STOCHASTIC_PROCESS_TREE: EbiFileHandler = EbiFileHandler {
         ),
         EbiObjectImporter::PartiallyOrderedWorkflowLanguage(
             StochasticProcessTree::import_as_partially_ordered_workflow_language_object,
+            StochasticProcessTree::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::DeterministicFiniteAutomaton(
+            StochasticProcessTree::import_as_deterministic_finite_automaton_object,
+            StochasticProcessTree::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::NondeterministicFiniteAutomaton(
+            StochasticProcessTree::import_as_nondeterministic_finite_automaton_object,
             StochasticProcessTree::IMPORTER_PARAMETERS,
         ),
     ],
