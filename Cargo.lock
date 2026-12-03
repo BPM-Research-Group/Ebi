@@ -60,9 +60,9 @@ checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
 
 [[package]]
 name = "android_system_properties"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae221649c9976a6f6c56ae1facf410f3ddb33cc661c4b7b61020a912d4237fbc"
+checksum = "204ddd8b860c1ff4b89d3cef1d23180caa4d0c34d34c9c2b009bc441ffb94d0f"
 dependencies = [
  "libc",
 ]
@@ -850,8 +850,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_activity_key"
-version = "0.0.9"
-source = "git+https://github.com/BPM-Research-Group/Ebi_activity_key.git#39a1b99f5c121d929f0903b186c8ef23995ab0d8"
+version = "0.0.10"
+source = "git+https://github.com/BPM-Research-Group/Ebi_activity_key.git#404f32b7ed59dc18991c85fa996464fbf9b1b65b"
 dependencies = [
  "document-features",
  "fnv",
@@ -861,8 +861,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_arithmetic"
-version = "0.3.17"
-source = "git+https://github.com/BPM-Research-Group/Ebi_arithmetic.git#dc420df64dcb67832dbf4de28984279fd9b58091"
+version = "0.3.18"
+source = "git+https://github.com/BPM-Research-Group/Ebi_arithmetic.git#9e6c043fd21e46fd4e3611100ae1694fc98bb09c"
 dependencies = [
  "anyhow",
  "fnv",
@@ -878,7 +878,7 @@ dependencies = [
 [[package]]
 name = "ebi_bpmn"
 version = "0.0.58"
-source = "git+https://github.com/BPM-Research-Group/Ebi_BPMN.git#24eca02f09c1aa9041b19bbc9616d065d74af6ba"
+source = "git+https://github.com/BPM-Research-Group/Ebi_BPMN.git#e4b67e7f58a53e3e0f2b8745e7e37554605b597b"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -908,7 +908,7 @@ dependencies = [
 [[package]]
 name = "ebi_objects"
 version = "0.3.205"
-source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#f2a5f426ff0639d399f1eb8f5b63462a77732121"
+source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#201e495ee0ca6d29935880810f6be541a19bd4c2"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -939,8 +939,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_optimisation"
-version = "0.3.10"
-source = "git+https://github.com/BPM-Research-Group/Ebi_optimisation.git#e00c2c2658fd6f9479d8d55709c0052bdd1305e1"
+version = "0.3.11"
+source = "git+https://github.com/BPM-Research-Group/Ebi_optimisation.git#7cb169ada5f0ec5010383f0174da57f2b23ee0ab"
 dependencies = [
  "ebi_arithmetic",
  "indexmap 2.14.2",
