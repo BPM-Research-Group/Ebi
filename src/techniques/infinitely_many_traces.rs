@@ -69,7 +69,7 @@ mod tree {
                         }
 
                         //look for strongly connected components in the edges
-                        return Ok((edges, number_of_children)
+                        if (edges, number_of_children)
                             .strongly_connected_components()
                             .0
                             .iter()
@@ -80,7 +80,10 @@ mod tree {
                                         let child = self.get_child(node_index, *child_rank);
                                         !self.only_empty_trace(child)
                                     })
-                            }));
+                            })
+                        {
+                            return Ok(true);
+                        }
                     }
                 }
             }

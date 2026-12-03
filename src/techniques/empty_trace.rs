@@ -171,13 +171,20 @@ impl HasEmptyTrace for StochasticDeterministicFiniteAutomaton {
 
 impl HasEmptyTrace for PartiallyOrderedWorkflowLanguage {
     fn has_empty_trace(&self) -> bool {
+        if self.tree.is_empty() {
+            return false;
+        }
         powl_has_empty_trace(self, 0)
     }
 }
 
 fn powl_has_empty_trace(powl: &PartiallyOrderedWorkflowLanguage, node: usize) -> bool {
     match &powl.tree[node] {
-        PowlNode::Activity { skippable, .. } => *skippable,
+        PowlNode::Activity {
+            activity,
+            skippable,
+            ..
+        } => *skippable || activity.is_none(),
         PowlNode::PartialOrder { skippable, .. } => {
             *skippable
                 || powl
@@ -198,15 +205,15 @@ fn powl_has_empty_trace(powl: &PartiallyOrderedWorkflowLanguage, node: usize) ->
 
             let mut reached_non_silent_children = vec![false; *number_of_children];
             let mut reached_and_traversed_silently = vec![false; *number_of_children];
+            let mut queue = VecDeque::new();
             for start_child in start_children {
-                if powl_has_empty_trace(powl, *start_child) {
+                if powl_has_empty_trace(powl, powl.get_child(node, *start_child)) {
                     reached_and_traversed_silently[*start_child] = true;
+                    queue.push_back(start_child);
                 } else {
                     reached_non_silent_children[*start_child] = true;
                 }
             }
-            let mut queue = VecDeque::new();
-            queue.extend(start_children);
 
             // invariant: every child on the queue can be reached and traversed silently.
 
@@ -221,20 +228,20 @@ fn powl_has_empty_trace(powl: &PartiallyOrderedWorkflowLanguage, node: usize) ->
                 while let Some((source, target)) = edges.get(i)
                     && source == child
                 {
+                    i += 1;
+
                     if reached_non_silent_children[*target]
                         || reached_and_traversed_silently[*target]
                     {
                         continue;
                     }
 
-                    if powl_has_empty_trace(powl, powl.get_child(node, *child)) {
+                    if powl_has_empty_trace(powl, powl.get_child(node, *target)) {
                         queue.push_back(target);
                         reached_and_traversed_silently[*target] = true;
                     } else {
                         reached_non_silent_children[*target] = true;
                     }
-
-                    i += 1;
                 }
             }
 
