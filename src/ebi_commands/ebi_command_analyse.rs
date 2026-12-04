@@ -11,8 +11,8 @@ use crate::{
         EbiTraitStochasticDeterministicSemantics,
     },
     techniques::{
-        AnalyseCompleteness, AnalyseEdgeDifference, AnalyseEntropy, AnalyseMedoid,
-        AnalyseProbabilityQuery, AnalyseDiversity, CohortAnalysis,
+        AnalyseCompleteness, AnalyseDiversity, AnalyseEdgeDifference, AnalyseEntropy,
+        AnalyseMedoid, AnalyseProbabilityQuery, CohortAnalysis,
     },
 };
 use ebi_objects::{

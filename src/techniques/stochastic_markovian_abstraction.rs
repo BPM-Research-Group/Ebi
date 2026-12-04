@@ -843,9 +843,7 @@ mod tests {
     use super::*;
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::conformance_markovian::{
-            DistanceMeasure, ConformanceMarkovian,
-        },
+        techniques::conformance_markovian::{ConformanceMarkovian, DistanceMeasure},
     };
     use ebi_objects::{
         ebi_objects::{

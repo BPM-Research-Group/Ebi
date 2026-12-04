@@ -5,12 +5,12 @@ use ebi_objects::{
 };
 
 /// Compute the likelihood of drawing a completely fitting trace.
-pub trait FittingTraces {
+pub trait ConformanceNonStochasticFittingTraces {
     /// Returns the likelihood of drawing a completely fitting trace.
     fn fitting_traces(self) -> Fraction;
 }
 
-impl FittingTraces for StochasticLanguageOfAlignments {
+impl ConformanceNonStochasticFittingTraces for StochasticLanguageOfAlignments {
     fn fitting_traces(self) -> Fraction {
         let mut count_fitting = Fraction::zero();
         let mut count_total = Fraction::zero();

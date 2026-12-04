@@ -16,6 +16,7 @@ use ebi_objects::{
     anyhow::{anyhow, Context},
     ebi_arithmetic::{ConstFraction, Fraction, Random},
     BusinessProcessModelAndNotation, EbiObject, EbiObjectType, LabelledPetriNet, ProcessTree,
+    StochasticLanguageOfAlignments,
 };
 
 pub const EBI_DISCOVER: EbiCommand = EbiCommand::Group {
@@ -90,26 +91,26 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
     cli_command: None,
     exact_arithmetic: true,
     input_types: &[
-        &[&EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage)],
+        &[&EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments)],
         &[&EbiInputType::Object(
             EbiObjectType::BusinessProcessModelAndNotation,
         )],
     ],
-    input_names: &["SLANG", "BPMN"],
+    input_names: &["SALI", "BPMN"],
     input_helps: &[
         "A finite stochastic language (log) to get the occurrences from.",
         "A business process model and notation with the control flow.",
     ],
     execute: |mut inputs, _| {
-        let language = inputs
+        let alignments = inputs
             .remove(0)
-            .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
+            .to_type::<StochasticLanguageOfAlignments>()?;
         let bpmn = inputs
             .remove(0)
             .to_type::<BusinessProcessModelAndNotation>()?;
         Ok(EbiOutput::Object(
             EbiObject::StochasticBusinessProcessModelAndNotation(
-                bpmn.discover_alignment(language)
+                bpmn.discover_alignment(&alignments)
                     .with_context(|| anyhow!("Discovering using alignments."))?,
             ),
         ))
@@ -130,21 +131,21 @@ pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
     cli_command: None,
     exact_arithmetic: true,
     input_types: &[
-        &[&EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage)],
+        &[&EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments)],
         &[&EbiInputType::Object(EbiObjectType::LabelledPetriNet)],
     ],
-    input_names: &["SLANG", "LPN"],
+    input_names: &["SALI", "LPN"],
     input_helps: &[
         "A finite stochastic language (log) to get the occurrences from.",
         "A labelled Petri net with the control flow.",
     ],
     execute: |mut inputs, _| {
-        let language = inputs
+        let sali = inputs
             .remove(0)
-            .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
+            .to_type::<StochasticLanguageOfAlignments>()?;
         let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
-            lpn.discover_alignment(language)?,
+            lpn.discover_alignment(&sali)?,
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),

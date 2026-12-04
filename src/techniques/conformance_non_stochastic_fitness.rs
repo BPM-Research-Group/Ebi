@@ -5,12 +5,12 @@ use ebi_objects::{
 };
 
 /// Compute the fraction of correct moves over the fraction of all moves in an alignment.
-pub trait Fitness {
+pub trait ConformanceNonStochasticFitness {
     /// Returns the fraction of correct moves over the fraction of all moves in an alignment, taking weights into account.
     fn trace_fitness(self) -> Fraction;
 }
 
-impl Fitness for StochasticLanguageOfAlignments {
+impl ConformanceNonStochasticFitness for StochasticLanguageOfAlignments {
     fn trace_fitness(self) -> Fraction {
         let mut sum = Fraction::zero();
         for (alignment, mut probability) in self {
@@ -36,7 +36,7 @@ impl Fitness for StochasticLanguageOfAlignments {
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::fitness::Fitness;
+    use crate::techniques::conformance_non_stochastic_fitness::ConformanceNonStochasticFitness;
     use ebi_objects::{ebi_arithmetic::Fraction, StochasticLanguageOfAlignments};
     use std::fs;
 

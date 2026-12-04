@@ -2,7 +2,10 @@ use crate::{
     ebi_framework::{displayable::Displayable, ebi_command::EbiCommand},
     ebi_traits::{EbiTraitEventLogEventAttributes, EbiTraitSemantics},
     semantics::semantics_trait::Semantics,
-    techniques::{align::Align, resource_utilisation::set_resource_utilisations},
+    techniques::{
+        conformance_non_stochastic_align::ConformanceNonStochasticAlign,
+        resource_utilisation::set_resource_utilisations,
+    },
 };
 use chrono::{DateTime, FixedOffset};
 use ebi_objects::{
@@ -481,7 +484,8 @@ impl ExecutionsSorter {
 #[cfg(test)]
 mod tests {
     use crate::{
-        ebi_framework::trait_importers::ToSemanticsTrait, techniques::analyse_non_stochastic_executions::AnalyseNonStochasticFindExecutions,
+        ebi_framework::trait_importers::ToSemanticsTrait,
+        techniques::analyse_non_stochastic_executions::AnalyseNonStochasticFindExecutions,
     };
     use ebi_objects::{
         ebi_arithmetic::is_exact_globally,

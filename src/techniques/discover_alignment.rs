@@ -1,12 +1,10 @@
-use super::align::Align;
-use crate::ebi_traits::EbiTraitFiniteStochasticLanguage;
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::{Fraction, Zero},
     ebi_bpmn::Token,
     ebi_objects::language_of_alignments::Move,
     BusinessProcessModelAndNotation, LabelledPetriNet, StochasticBusinessProcessModelAndNotation,
-    StochasticLabelledPetriNet,
+    StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
 };
 
 /// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
@@ -14,10 +12,7 @@ pub trait DiscoverAlignment {
     type T;
 
     /// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
-    fn discover_alignment(
-        self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> Result<Self::T>;
+    fn discover_alignment(self, alignments: &StochasticLanguageOfAlignments) -> Result<Self::T>;
 }
 
 impl DiscoverAlignment for BusinessProcessModelAndNotation {
@@ -25,7 +20,7 @@ impl DiscoverAlignment for BusinessProcessModelAndNotation {
 
     fn discover_alignment(
         mut self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        alignments: &StochasticLanguageOfAlignments,
     ) -> Result<Self::T> {
         if self.get_initial_marking()?.is_none() {
             //empty language stays empty
@@ -46,7 +41,6 @@ impl DiscoverAlignment for BusinessProcessModelAndNotation {
             }
         }
 
-        let alignments = self.align_stochastic_language(language)?;
         for index in 0..alignments.len() {
             let probability = alignments
                 .get_probability(index)
@@ -90,8 +84,8 @@ impl DiscoverAlignment for LabelledPetriNet {
     type T = StochasticLabelledPetriNet;
 
     fn discover_alignment(
-        mut self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        self,
+        alignments: &StochasticLanguageOfAlignments,
     ) -> Result<StochasticLabelledPetriNet> {
         if self.initial_marking.is_none() {
             return Ok(StochasticLabelledPetriNet::new_empty_language());
@@ -100,7 +94,6 @@ impl DiscoverAlignment for LabelledPetriNet {
         let mut probabilities: Vec<Fraction> =
             vec![Fraction::zero(); self.get_number_of_transitions()];
 
-        let alignments = self.align_stochastic_language(language)?;
         for index in 0..alignments.len() {
             let probability = alignments
                 .get_probability(index)
@@ -135,18 +128,23 @@ mod tests {
         LabelledPetriNet, TranslateActivityKey,
     };
 
-    use crate::techniques::discover_alignment::DiscoverAlignment;
+    use crate::{
+        ebi_traits::EbiTraitFiniteStochasticLanguage,
+        techniques::{discover_alignment::DiscoverAlignment, ConformanceNonStochasticAlign},
+    };
 
     #[test]
     fn lpn_uniform() {
         let fin = fs::read_to_string("testfiles/aa-ab-ba.lpn").unwrap();
-        let lpn = Box::new(fin.parse::<LabelledPetriNet>().unwrap());
+        let mut lpn = Box::new(fin.parse::<LabelledPetriNet>().unwrap());
 
         let fin2 = fs::read_to_string("testfiles/ba.slang").unwrap();
-        let slang: Box<FiniteStochasticLanguage> =
+        let slang: Box<dyn EbiTraitFiniteStochasticLanguage> =
             Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
 
-        let slpn = lpn.discover_alignment(slang).unwrap();
+        let sali = lpn.align_stochastic_language(slang).unwrap();
+
+        let slpn = lpn.discover_alignment(&sali).unwrap();
         let fout = fs::read_to_string("testfiles/aa-ab-ba_ali.slpn").unwrap();
 
         assert_eq!(fout, slpn.to_string())
@@ -155,11 +153,11 @@ mod tests {
     #[test]
     fn bpmn_alignment_estimator() {
         let fin2 = fs::read_to_string("testfiles/aa.slang").unwrap();
-        let mut lang = Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
+        let mut slang = Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
 
         let fin1 = fs::read_to_string("testfiles/flower.bpmn").unwrap();
         let mut bpmn = fin1.parse::<BusinessProcessModelAndNotation>().unwrap();
-        bpmn.translate_using_activity_key(lang.activity_key_mut());
+        bpmn.translate_using_activity_key(slang.activity_key_mut());
 
         {
             let mut marking = bpmn.get_initial_marking().unwrap().unwrap();
@@ -185,7 +183,9 @@ mod tests {
             bpmn.execute_transition(&mut marking, 2).unwrap();
         }
 
-        let _sbpmn = bpmn.discover_alignment(lang).unwrap();
+        let sali = bpmn.align_stochastic_language(slang).unwrap();
+
+        let _sbpmn = bpmn.discover_alignment(&sali).unwrap();
         // dbg!(sbpmn);
     }
 }

@@ -3,7 +3,7 @@ use crate::{
         ebi_input::EbiInput, ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
-    techniques::align_process_tree::ProcessTreeAligner,
+    techniques::conformance_non_stochastic_align_process_tree::ProcessTreeAligner,
 };
 use ebi_derive::EbiInputEnum;
 use ebi_objects::{
@@ -13,7 +13,7 @@ use ebi_objects::{
 };
 
 /// Computes an optimal alignment between a trace or language and a struct, using one of several algorithms.
-pub trait Align {
+pub trait ConformanceNonStochasticAlign {
     fn align_language(
         &mut self,
         log: Box<dyn EbiTraitFiniteLanguage>,

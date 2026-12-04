@@ -30,7 +30,8 @@ impl AnalyseDiversity for dyn EbiTraitFiniteStochasticLanguage {
 #[cfg(test)]
 mod tests {
     use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::analyse_diversity::AnalyseDiversity,
+        ebi_traits::EbiTraitFiniteStochasticLanguage,
+        techniques::analyse_diversity::AnalyseDiversity,
     };
     use ebi_objects::{ebi_arithmetic::Fraction, FiniteStochasticLanguage};
     use std::fs;

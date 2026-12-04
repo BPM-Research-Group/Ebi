@@ -21,21 +21,23 @@ use std::{
 /// Perform probability queries on stochastic languages.
 pub trait AnalyseProbabilityQuery {
     /// Find all traces that have a given minimum probability.
-    fn all_traces_with_minimum_probability(&self, at_least: &Fraction) -> Result<FiniteStochasticLanguage>;
-
-    /// Find the traces with the highest probabilities.
-    fn most_likely_traces(
+    fn all_traces_with_minimum_probability(
         &self,
-        number_of_traces: &usize,
+        at_least: &Fraction,
     ) -> Result<FiniteStochasticLanguage>;
 
+    /// Find the traces with the highest probabilities.
+    fn most_likely_traces(&self, number_of_traces: &usize) -> Result<FiniteStochasticLanguage>;
+
     /// Find the most likely traces that together have a sum probability.
-    fn likeliest_traces_that_cover(&self, coverage: &Fraction)
-        -> Result<FiniteStochasticLanguage>;
+    fn likeliest_traces_that_cover(&self, coverage: &Fraction) -> Result<FiniteStochasticLanguage>;
 }
 
 impl AnalyseProbabilityQuery for EbiTraitStochasticDeterministicSemantics {
-    fn all_traces_with_minimum_probability(&self, at_least: &Fraction) -> Result<FiniteStochasticLanguage> {
+    fn all_traces_with_minimum_probability(
+        &self,
+        at_least: &Fraction,
+    ) -> Result<FiniteStochasticLanguage> {
         match self {
             EbiTraitStochasticDeterministicSemantics::AutomatonState(sem) => {
                 sem.all_traces_with_minimum_probability(at_least)
@@ -58,10 +60,7 @@ impl AnalyseProbabilityQuery for EbiTraitStochasticDeterministicSemantics {
         }
     }
 
-    fn most_likely_traces(
-        &self,
-        number_of_traces: &usize,
-    ) -> Result<FiniteStochasticLanguage> {
+    fn most_likely_traces(&self, number_of_traces: &usize) -> Result<FiniteStochasticLanguage> {
         match self {
             EbiTraitStochasticDeterministicSemantics::AutomatonState(sem) => {
                 sem.most_likely_traces(number_of_traces)
@@ -85,10 +84,7 @@ impl AnalyseProbabilityQuery for EbiTraitStochasticDeterministicSemantics {
         }
     }
 
-    fn likeliest_traces_that_cover(
-        &self,
-        coverage: &Fraction,
-    ) -> Result<FiniteStochasticLanguage> {
+    fn likeliest_traces_that_cover(&self, coverage: &Fraction) -> Result<FiniteStochasticLanguage> {
         match self {
             EbiTraitStochasticDeterministicSemantics::AutomatonState(sem) => {
                 sem.likeliest_traces_that_cover(coverage)
@@ -113,10 +109,7 @@ impl AnalyseProbabilityQuery for EbiTraitStochasticDeterministicSemantics {
 }
 
 impl AnalyseProbabilityQuery for dyn EbiTraitFiniteStochasticLanguage {
-    fn most_likely_traces(
-        &self,
-        number_of_traces: &usize,
-    ) -> Result<FiniteStochasticLanguage> {
+    fn most_likely_traces(&self, number_of_traces: &usize) -> Result<FiniteStochasticLanguage> {
         if self.number_of_traces() == 0 {
             Ok(FiniteStochasticLanguage::new_with_activity_key(
                 self.activity_key().clone(),
@@ -167,7 +160,10 @@ impl AnalyseProbabilityQuery for dyn EbiTraitFiniteStochasticLanguage {
         }
     }
 
-    fn all_traces_with_minimum_probability(&self, at_least: &Fraction) -> Result<FiniteStochasticLanguage> {
+    fn all_traces_with_minimum_probability(
+        &self,
+        at_least: &Fraction,
+    ) -> Result<FiniteStochasticLanguage> {
         let mut result = vec![];
         for (trace, probability) in self.iter_traces_probabilities() {
             if probability >= at_least {
@@ -183,10 +179,7 @@ impl AnalyseProbabilityQuery for dyn EbiTraitFiniteStochasticLanguage {
         Ok((self.activity_key().clone(), result2).into())
     }
 
-    fn likeliest_traces_that_cover(
-        &self,
-        coverage: &Fraction,
-    ) -> Result<FiniteStochasticLanguage> {
+    fn likeliest_traces_that_cover(&self, coverage: &Fraction) -> Result<FiniteStochasticLanguage> {
         if coverage.is_zero() {
             return Ok((
                 self.activity_key().clone(),
@@ -463,7 +456,10 @@ impl PartialOrd<Fraction> for MaybeConstant {
 impl<DState: Displayable> AnalyseProbabilityQuery
     for dyn StochasticDeterministicSemantics<DetState = DState>
 {
-    fn all_traces_with_minimum_probability(&self, at_least: &Fraction) -> Result<FiniteStochasticLanguage> {
+    fn all_traces_with_minimum_probability(
+        &self,
+        at_least: &Fraction,
+    ) -> Result<FiniteStochasticLanguage> {
         if !at_least.is_positive() && self.infinitely_many_traces()? {
             return Err(anyhow!(
                 "All traces were requested, but as the model has infinitely many traces, this is impossible."
@@ -494,10 +490,7 @@ impl<DState: Displayable> AnalyseProbabilityQuery
         Ok((self.activity_key().clone(), map).into())
     }
 
-    fn most_likely_traces(
-        &self,
-        number_of_traces: &usize,
-    ) -> Result<FiniteStochasticLanguage> {
+    fn most_likely_traces(&self, number_of_traces: &usize) -> Result<FiniteStochasticLanguage> {
         let progress_bar = EbiCommand::get_progress_bar_ticks(*number_of_traces);
 
         let mut last_number_of_traces = 0;
@@ -521,10 +514,7 @@ impl<DState: Displayable> AnalyseProbabilityQuery
         Ok((self.activity_key().clone(), map).into())
     }
 
-    fn likeliest_traces_that_cover(
-        &self,
-        coverage: &Fraction,
-    ) -> Result<FiniteStochasticLanguage> {
+    fn likeliest_traces_that_cover(&self, coverage: &Fraction) -> Result<FiniteStochasticLanguage> {
         if !coverage.is_positive() {
             return Ok(HashMap::new().into());
         }
@@ -670,9 +660,7 @@ mod tests {
         let slpn: Box<dyn StochasticDeterministicSemantics<DetState = PMarking<LPNMarking>>> =
             Box::new(fin.parse::<StochasticLabelledPetriNet>().unwrap());
 
-        let slang2 = slpn
-            .likeliest_traces_that_cover(&Fraction::zero())
-            .unwrap();
+        let slang2 = slpn.likeliest_traces_that_cover(&Fraction::zero()).unwrap();
 
         assert_eq!(slang2.number_of_traces(), 0);
     }
@@ -691,9 +679,7 @@ mod tests {
 
         let slpn: Box<dyn StochasticDeterministicSemantics<DetState = PMarking<LPNMarking>>> =
             Box::new(fin.parse::<StochasticLabelledPetriNet>().unwrap());
-        let slang2 = slpn
-            .likeliest_traces_that_cover(&Fraction::zero())
-            .unwrap();
+        let slang2 = slpn.likeliest_traces_that_cover(&Fraction::zero()).unwrap();
         assert_eq!(slang2.number_of_traces(), 0);
 
         let fin2 = fs::read_to_string("testfiles/empty_trace.slang").unwrap();
@@ -731,9 +717,7 @@ mod tests {
         );
 
         let slpn: Box<dyn StochasticDeterministicSemantics<DetState = PMarking<LPNMarking>>> = slpn;
-        let slang2 = slpn
-            .likeliest_traces_that_cover(&Fraction::zero())
-            .unwrap();
+        let slang2 = slpn.likeliest_traces_that_cover(&Fraction::zero()).unwrap();
         assert_eq!(slang2.number_of_traces(), 0);
 
         let fin2 = fs::read_to_string("testfiles/empty.slang").unwrap();
@@ -759,17 +743,14 @@ mod tests {
         );
 
         let slpn: Box<dyn StochasticDeterministicSemantics<DetState = PMarking<LPNMarking>>> = slpn;
-        let slang2 = slpn
-            .likeliest_traces_that_cover(&Fraction::zero())
-            .unwrap();
+        let slang2 = slpn.likeliest_traces_that_cover(&Fraction::zero()).unwrap();
         assert_eq!(slang2.number_of_traces(), 0);
 
         let fin2 = fs::read_to_string("testfiles/empty.slang").unwrap();
         let slang3 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
         assert_eq!(
-            slpn.likeliest_traces_that_cover(&Fraction::zero())
-                .unwrap(),
+            slpn.likeliest_traces_that_cover(&Fraction::zero()).unwrap(),
             slang3
         );
     }
@@ -780,9 +761,7 @@ mod tests {
         let slpn: Box<dyn StochasticDeterministicSemantics<DetState = PMarking<LPNMarking>>> =
             Box::new(fin.parse::<StochasticLabelledPetriNet>().unwrap());
 
-        let slang2 = slpn
-            .likeliest_traces_that_cover(&Fraction::zero())
-            .unwrap();
+        let slang2 = slpn.likeliest_traces_that_cover(&Fraction::zero()).unwrap();
 
         assert_eq!(slang2.number_of_traces(), 0);
     }
@@ -811,9 +790,7 @@ mod tests {
         let fin = fs::read_to_string("testfiles/livelock_empty_lang_labelled.slpn").unwrap();
         let slpn: Box<dyn StochasticDeterministicSemantics<DetState = PMarking<LPNMarking>>> =
             Box::new(fin.parse::<StochasticLabelledPetriNet>().unwrap());
-        let slang2 = slpn
-            .likeliest_traces_that_cover(&Fraction::zero())
-            .unwrap();
+        let slang2 = slpn.likeliest_traces_that_cover(&Fraction::zero()).unwrap();
         assert_eq!(slang2.number_of_traces(), 0);
     }
 

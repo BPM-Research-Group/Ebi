@@ -3,9 +3,9 @@ use crate::{
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
         conformance_chi_square::ChiSquareStochasticConformance,
+        conformance_unit_earth_movers::ConformanceUnitEarthMovers,
         hellinger_stochastic_conformance::ConformanceHellinger,
         stochastic_markovian_abstraction::StochasticMarkovianAbstract,
-        conformance_unit_earth_movers::ConformanceUnitEarthMovers,
     },
 };
 use ebi_objects::{
@@ -83,9 +83,7 @@ mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
         techniques::{
-            conformance_markovian::{
-                DistanceMeasure, ConformanceMarkovian,
-            },
+            conformance_markovian::{ConformanceMarkovian, DistanceMeasure},
             StochasticMarkovianAbstraction,
         },
     };

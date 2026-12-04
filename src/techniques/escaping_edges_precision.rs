@@ -14,7 +14,7 @@ use std::collections::{hash_map::Entry, HashMap};
 pub const UNMATCHING: &str = "Alignments and model do not belong to one another";
 
 /// Compute precision using (Adriansyah, Munoz-Gama, Carmona, van Dongen, van der Aalst, 2012).
-pub trait EscapingEdgesPrecision {
+pub trait ConformanceNonStochasticEscapingEdgesPrecision {
     /// Returns precision using (Adriansyah, Munoz-Gama, Carmona, van Dongen, van der Aalst, 2012).
     fn escaping_edges_precision(
         &self,
@@ -22,7 +22,7 @@ pub trait EscapingEdgesPrecision {
     ) -> Result<Fraction>;
 }
 
-impl EscapingEdgesPrecision for EbiTraitSemantics {
+impl ConformanceNonStochasticEscapingEdgesPrecision for EbiTraitSemantics {
     fn escaping_edges_precision(
         &self,
         alignments: StochasticLanguageOfAlignments,
@@ -46,7 +46,7 @@ impl EscapingEdgesPrecision for EbiTraitSemantics {
     }
 }
 
-impl<T, State> EscapingEdgesPrecision for T
+impl<T, State> ConformanceNonStochasticEscapingEdgesPrecision for T
 where
     T: Semantics<SemState = State> + Send + Sync + ?Sized,
     State: Displayable,
@@ -157,7 +157,7 @@ impl PrefixTreeNode {
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::escaping_edges_precision::EscapingEdgesPrecision;
+    use crate::techniques::escaping_edges_precision::ConformanceNonStochasticEscapingEdgesPrecision;
     use ebi_objects::{
         ebi_arithmetic::Fraction, StochasticDeterministicFiniteAutomaton,
         StochasticLanguageOfAlignments,

@@ -15,7 +15,6 @@ use std::{
 
 /// Compute the unit earth movers' stochastic conformance, which is 1 - the total variation distance, using (Leemans, Syring, van der Aalst, 2019).
 pub trait ConformanceUnitEarthMovers {
-    
     /// Compute the unit earth movers' stochastic conformance, which is 1 - the total variation distance, using (Leemans, Syring, van der Aalst, 2019).
     fn unit_earth_movers_stochastic_conformance(
         &self,

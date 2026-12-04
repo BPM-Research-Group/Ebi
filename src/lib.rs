@@ -316,9 +316,6 @@ pub mod surfaces {
 ///
 /// Details and, in some cases, formal specifications can be found in the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub mod techniques {
-    pub(crate) mod align;
-    pub(crate) mod align_astar;
-    mod align_process_tree;
     mod analyse_cohorts;
     mod analyse_completeness;
     mod analyse_diversity;
@@ -350,6 +347,11 @@ pub mod techniques {
     mod conformance_earth_movers_f64;
     mod conformance_entropic_relevance;
     mod conformance_markovian;
+    pub(crate) mod conformance_non_stochastic_align;
+    mod conformance_non_stochastic_align_astar;
+    mod conformance_non_stochastic_align_process_tree;
+    mod conformance_non_stochastic_fitness;
+    mod conformance_non_stochastic_fitting_traces;
     mod conformance_unit_earth_movers;
     mod directly_follows_graph_abstractor;
     mod discover_alergia;
@@ -368,8 +370,6 @@ pub mod techniques {
     mod explain_trace;
     mod filter_stochastic_trace;
     pub(crate) mod filter_trace;
-    mod fitness;
-    mod fitting_traces;
     mod gain_precision_recall;
     mod hellinger_stochastic_conformance;
     mod jensen_shannon_stochastic_conformance;
@@ -389,8 +389,6 @@ pub mod techniques {
     mod test_permutation_log_model;
     mod trace_probability;
 
-    pub use align::Align;
-    pub use align_process_tree::ProcessTreeAligner;
     pub use analyse_cohorts::CohortAnalysis;
     pub use analyse_completeness::AnalyseCompleteness;
     pub use analyse_diversity::AnalyseDiversity;
@@ -410,6 +408,11 @@ pub mod techniques {
     pub use conformance_earth_movers::ConformanceEarthMoversStochasticConformance;
     pub use conformance_entropic_relevance::ConformanceEntropicRelvance;
     pub use conformance_markovian::{ConformanceMarkovian, DistanceMeasure};
+    pub use conformance_non_stochastic_align::ConformanceNonStochasticAlign;
+    pub(crate) use conformance_non_stochastic_align_astar::AlignmentHeuristics;
+    pub use conformance_non_stochastic_align_process_tree::ProcessTreeAligner;
+    pub use conformance_non_stochastic_fitness::ConformanceNonStochasticFitness;
+    pub use conformance_non_stochastic_fitting_traces::ConformanceNonStochasticFittingTraces;
     pub use conformance_unit_earth_movers::ConformanceUnitEarthMovers;
     pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
     pub use discover_alergia::DiscoverAlergia;
@@ -431,12 +434,10 @@ pub mod techniques {
     pub use discover_occurrence::DiscoverOccurrence;
     pub use discover_random::DiscoverRandom;
     pub use discover_uniform::DiscoverUniform;
-    pub use escaping_edges_precision::EscapingEdgesPrecision;
+    pub use escaping_edges_precision::ConformanceNonStochasticEscapingEdgesPrecision;
     pub use explain_trace::ExplainTrace;
     pub use filter_stochastic_trace::FilterStochasticTraces;
     pub use filter_trace::FilterTrace;
-    pub use fitness::Fitness;
-    pub use fitting_traces::FittingTraces;
     pub use gain_precision_recall::ConformanceGain;
     pub use hellinger_stochastic_conformance::ConformanceHellinger;
     pub use jensen_shannon_stochastic_conformance::ConformanceJensenShannon;

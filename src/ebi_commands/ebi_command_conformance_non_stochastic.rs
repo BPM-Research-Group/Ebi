@@ -7,7 +7,9 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage, EbiTraitSemantics},
     techniques::{
-        align::AlignmentAlgorithm, Align, EscapingEdgesPrecision, Fitness, FittingTraces,
+        conformance_non_stochastic_align::AlignmentAlgorithm, ConformanceNonStochasticAlign,
+        ConformanceNonStochasticEscapingEdgesPrecision, ConformanceNonStochasticFitness,
+        ConformanceNonStochasticFittingTraces,
     },
     EbiInputTypeEnumDefault,
 };

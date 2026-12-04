@@ -1,7 +1,7 @@
 use crate::{
     ebi_framework::ebi_command::EbiCommand,
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
-    techniques::align::Align,
+    techniques::conformance_non_stochastic_align::ConformanceNonStochasticAlign,
 };
 use ebi_objects::{
     anyhow::{anyhow, ensure, Context, Result},
@@ -108,7 +108,7 @@ impl<'a> ProcessTreeAligner<'a> {
     }
 }
 
-impl Align for ProcessTreeAligner<'_> {
+impl ConformanceNonStochasticAlign for ProcessTreeAligner<'_> {
     fn align_language(
         &mut self,
         log: Box<dyn EbiTraitFiniteLanguage>,

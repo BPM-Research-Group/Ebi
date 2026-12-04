@@ -189,7 +189,9 @@ fn c_s_iterative(
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::analyse_entropy::{c_s_iterative, number_of_average_visits_per_state, AnalyseEntropy};
+    use crate::techniques::analyse_entropy::{
+        c_s_iterative, number_of_average_visits_per_state, AnalyseEntropy,
+    };
     use ebi_objects::{
         anyhow::Result,
         ebi_arithmetic::{f, fraction::approximate::Approximate, Fraction},

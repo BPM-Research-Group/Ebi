@@ -5,7 +5,7 @@ use crate::{
         finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics,
         labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
     },
-    techniques::align::Align,
+    techniques::conformance_non_stochastic_align::ConformanceNonStochasticAlign,
 };
 use ebi_objects::{
     anyhow::{anyhow, Context, Error, Result},
@@ -29,7 +29,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-impl Align for EbiTraitSemantics {
+impl ConformanceNonStochasticAlign for EbiTraitSemantics {
     fn align_language(
         &mut self,
         log: Box<dyn EbiTraitFiniteLanguage>,
@@ -70,7 +70,7 @@ impl Align for EbiTraitSemantics {
     }
 }
 
-impl<T, State> Align for T
+impl<T, State> ConformanceNonStochasticAlign for T
 where
     T: Semantics<SemState = State> + Send + Sync + ?Sized,
     State: Displayable,
@@ -661,7 +661,10 @@ mod tests {
 
     use crate::{
         ebi_framework::trait_importers::ToSemanticsTrait,
-        techniques::{align_astar::Align, fitness::Fitness},
+        techniques::{
+            conformance_non_stochastic_align_astar::ConformanceNonStochasticAlign,
+            conformance_non_stochastic_fitness::ConformanceNonStochasticFitness,
+        },
     };
 
     #[test]

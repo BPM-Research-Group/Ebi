@@ -12,7 +12,6 @@ use rayon::prelude::*;
 
 /// Compute association ('correlation') between traces and trace attributes.
 pub trait Associations {
-
     /// Compute the association of a single attribute.
     fn association(&self, number_of_samples: usize, attribute: Attribute) -> Result<ContainsRoot>;
 

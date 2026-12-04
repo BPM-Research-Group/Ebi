@@ -1,7 +1,8 @@
 use crate::{
     semantics::semantics_trait::Semantics,
     techniques::{
-        align_astar::AlignmentHeuristics, AnalyseNonStochasticHasEmptyTrace, AnalyseNonStochasticHasInfinitelyManyTraces, IsPartOfLivelock,
+        AlignmentHeuristics, AnalyseNonStochasticHasEmptyTrace,
+        AnalyseNonStochasticHasInfinitelyManyTraces, IsPartOfLivelock,
     },
 };
 use ebi_objects::{HasActivityKey, NondeterministicFiniteAutomaton};
