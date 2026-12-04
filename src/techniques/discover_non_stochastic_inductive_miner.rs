@@ -207,7 +207,9 @@ fn build_operator_node(operator: TreeOperator, subtrees: Vec<Vec<TreeNode>>) -> 
 }
 
 mod find_base_cases {
-    use crate::techniques::discover_non_stochastic_inductive_miner::{debug, log_info::LogInfo, InductiveMinerParameters};
+    use crate::techniques::discover_non_stochastic_inductive_miner::{
+        debug, log_info::LogInfo, InductiveMinerParameters,
+    };
     use ebi_objects::{
         ebi_arithmetic::{f, Fraction, Signed, Zero},
         TreeNode,
@@ -267,7 +269,8 @@ mod find_base_cases {
 
 mod log_splitting {
     use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::discover_non_stochastic_inductive_miner::cut_finding::Cut,
+        ebi_traits::EbiTraitFiniteStochasticLanguage,
+        techniques::discover_non_stochastic_inductive_miner::cut_finding::Cut,
     };
     use ebi_objects::{Activity, FiniteStochasticLanguage};
     use std::collections::{HashMap, HashSet};
@@ -519,7 +522,9 @@ mod log_splitting {
 mod cut_finding {
     use crate::{
         math::components::Components,
-        techniques::discover_non_stochastic_inductive_miner::{build_operator_node, log_info::LogInfo},
+        techniques::discover_non_stochastic_inductive_miner::{
+            build_operator_node, log_info::LogInfo,
+        },
     };
     use ebi_objects::{ebi_arithmetic::Signed, Activity, TreeNode, TreeOperator};
     use std::collections::{HashMap, HashSet};
@@ -1243,7 +1248,7 @@ mod tests {
         cut_finding::{concurrent_cut, loop_cut, sequence_cut, xor_cut},
         filter_log_info,
         log_info::ComputeLogInfo,
-        InductiveMinerParameters, DiscoverNonStochasticInductiveMinerWithFrequencies, SplitLog,
+        DiscoverNonStochasticInductiveMinerWithFrequencies, InductiveMinerParameters, SplitLog,
     };
     use ebi_objects::{
         activity, con,

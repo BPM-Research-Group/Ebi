@@ -11,8 +11,8 @@ use crate::{
         EbiTraitStochasticDeterministicSemantics,
     },
     techniques::{
-        CohortAnalysis, Completeness, EdgeDifference, Entropy, Medoid, ProbabilityQueries,
-        ProcessVariety,
+        AnalyseCompleteness, AnalyseEdgeDifference, AnalyseEntropy, AnalyseMedoid,
+        AnalyseProbabilityQuery, AnalyseDiversity, CohortAnalysis,
     },
 };
 use ebi_objects::{
@@ -66,7 +66,7 @@ pub const EBI_ANALYSE_ALL: EbiCommand = EbiCommand::Command {
             }
             EbiInput::Trait(EbiTraitObject::StochasticDeterministicSemantics(semantics), _) => {
                 semantics
-                    .analyse_minimum_probability(&Fraction::zero())
+                    .all_traces_with_minimum_probability(&Fraction::zero())
                     .with_context(|| "Could not analyse language.")?
             }
             _ => {
@@ -162,10 +162,10 @@ The computation may not terminate if the model has non-decreasing livelocks, or 
 
         let result = match model {
             EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                slang.analyse_probability_coverage(&coverage).context("Analysing language.")?
+                slang.likeliest_traces_that_cover(&coverage).context("Analysing language.")?
             },
             EbiInput::Trait(EbiTraitObject::StochasticDeterministicSemantics(semantics), _) => {
-                semantics.analyse_probability_coverage(&coverage).context("Analysing language.")?
+                semantics.likeliest_traces_that_cover(&coverage).context("Analysing language.")?
             },
             _ => return Err(anyhow!("Unsupported object {:?} provided.", model.get_type()))
         };
@@ -285,7 +285,7 @@ The computation may not terminate if the model is unbounded and this unboundedne
     execute: |mut objects, _| {
         let semantics = objects.remove(0).to_type::<EbiTraitStochasticDeterministicSemantics>()?;
         let at_least = objects.remove(0).to_type::<Fraction>()?;
-        let result = semantics.analyse_minimum_probability(&at_least)?;
+        let result = semantics.all_traces_with_minimum_probability(&at_least)?;
         Ok(EbiOutput::Object(EbiObject::FiniteStochasticLanguage(result)))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage)
@@ -313,10 +313,10 @@ Computation is more efficient for an object with a finite stochastic language.")
         let number_of_traces = objects.remove(0).to_type::<usize>()?;
         let result = match object {
             EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                slang.analyse_most_likely_traces(&number_of_traces).context("Analysing language.")?
+                slang.most_likely_traces(&number_of_traces).context("Analysing language.")?
             },
             EbiInput::Trait(EbiTraitObject::StochasticDeterministicSemantics(semantics), _) => {
-                semantics.analyse_most_likely_traces(&number_of_traces).context("Analysing language.")?
+                semantics.most_likely_traces(&number_of_traces).context("Analysing language.")?
             },
             _ => return Err(anyhow!("Unsupported object {:?} provided.", object.get_type()))
         };
@@ -370,10 +370,10 @@ Computation is more efficient for a model with a finite stochastic language."),
         let number_of_traces = 1;
         let result = match objects.remove(0) {
             EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                slang.analyse_most_likely_traces(&number_of_traces).context("Analysing language.")?
+                slang.most_likely_traces(&number_of_traces).context("Analysing language.")?
             },
             EbiInput::Trait(EbiTraitObject::StochasticDeterministicSemantics(semantics), _) => {
-                semantics.analyse_most_likely_traces(&number_of_traces).context("Analysing language.")?
+                semantics.most_likely_traces(&number_of_traces).context("Analysing language.")?
             },
             object => return Err(anyhow!("Unsupported object {:?} provided.", object.get_type()))
         };
@@ -383,9 +383,9 @@ Computation is more efficient for a model with a finite stochastic language."),
 };
 
 pub const EBI_ANALYSE_VARIETY: EbiCommand = EbiCommand::Command {
-    name_short: "var",
-    name_long: Some("variety"),
-    explanation_short: "Compute the variety of a stochastic language. That is, the average distance between two arbitrary traces in the language.",
+    name_short: "div",
+    name_long: Some("diversity"),
+    explanation_short: "Compute the diversity of a stochastic language. That is, the average distance between two arbitrary traces in the language.",
     explanation_long: None,
     cli_command: None,
     latex_link: None,

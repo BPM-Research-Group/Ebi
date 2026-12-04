@@ -414,8 +414,9 @@ pub trait UnitEarthMoversStochasticConformance {
 				 
 				 For our example:
 \begin{lstlisting}[language=Rust, style=boxed]
-impl UnitEarthMoversStochasticConformance 
-for dyn EbiTraitFiniteStochasticLanguage {
+impl<T> UnitEarthMoversStochasticConformance 
+        for T 
+        where T:  EbiTraitFiniteStochasticLanguage + ?Sized {
     fn unit_earth_movers_stochastic_conformance(
     	&self, 
     	mut language2: Box<dyn EbiTraitQueriableStochasticLanguage>

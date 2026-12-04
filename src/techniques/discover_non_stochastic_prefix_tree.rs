@@ -35,7 +35,10 @@ impl DiscoverNonStochasticPrefixTree<DeterministicFiniteAutomaton> for dyn EbiTr
     }
 }
 
-impl DiscoverNonStochasticPrefixTree<ProcessTree> for dyn EbiTraitFiniteLanguage {
+impl<T> DiscoverNonStochasticPrefixTree<ProcessTree> for T
+where
+    T: EbiTraitFiniteLanguage + ?Sized,
+{
     fn to_prefix_tree(&self) -> ProcessTree {
         if self.number_of_traces().is_zero() {
             //empty language; return empty tree

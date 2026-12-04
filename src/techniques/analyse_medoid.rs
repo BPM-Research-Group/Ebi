@@ -8,12 +8,12 @@ use ebi_objects::{
 };
 
 /// Compute the traces that have the least average distance to other traces, while taking trace weights into account.
-pub trait Medoid {
+pub trait AnalyseMedoid {
     /// Returns the traces that have the least average distance to other traces, while taking trace weight into account.
     fn medoid(&self, number_of_traces: usize) -> Result<FiniteLanguage>;
 }
 
-impl<T> Medoid for T
+impl<T> AnalyseMedoid for T
 where
     T: EbiTraitFiniteStochasticLanguage + ?Sized,
 {
@@ -120,7 +120,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::Medoid;
+    use crate::techniques::AnalyseMedoid;
     use ebi_objects::FiniteStochasticLanguage;
     use std::fs;
 

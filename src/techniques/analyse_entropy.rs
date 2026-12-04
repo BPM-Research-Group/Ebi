@@ -10,14 +10,14 @@ use ebi_optimisation::ebi_arithmetic::log_polynomial::log_polynomial_struct::Log
 use std::ops::Neg;
 
 /// Computes the entropy of a log or model.
-pub trait Entropy {
+pub trait AnalyseEntropy {
     /// Returns the entropy of the struct.
     fn entropy(&self) -> Result<LogPolynomial>;
 }
 
-impl<T: ?Sized> Entropy for T
+impl<T> AnalyseEntropy for T
 where
-    T: EbiTraitFiniteStochasticLanguage,
+    T: EbiTraitFiniteStochasticLanguage + ?Sized,
 {
     fn entropy(&self) -> Result<LogPolynomial> {
         let mut entropy = LogPolynomial::zero();
@@ -32,7 +32,7 @@ where
     }
 }
 
-impl Entropy for StochasticDeterministicFiniteAutomaton {
+impl AnalyseEntropy for StochasticDeterministicFiniteAutomaton {
     fn entropy(&self) -> Result<LogPolynomial> {
         let state_visits = number_of_average_visits_per_state(self)?;
 
@@ -189,7 +189,7 @@ fn c_s_iterative(
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::entropy::{c_s_iterative, number_of_average_visits_per_state, Entropy};
+    use crate::techniques::analyse_entropy::{c_s_iterative, number_of_average_visits_per_state, AnalyseEntropy};
     use ebi_objects::{
         anyhow::Result,
         ebi_arithmetic::{f, fraction::approximate::Approximate, Fraction},

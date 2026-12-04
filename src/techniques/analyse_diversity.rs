@@ -2,11 +2,13 @@ use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, math::levenshtein};
 use ebi_objects::ebi_arithmetic::Fraction;
 use rayon::iter::{IndexedParallelIterator, ParallelIterator};
 
-pub trait ProcessVariety {
+/// Compute the Rao-Stirling diversity.
+pub trait AnalyseDiversity {
+    /// Returns the Rao-Stirling diversity.
     fn rao_stirling_diversity(&self) -> Fraction;
 }
 
-impl ProcessVariety for dyn EbiTraitFiniteStochasticLanguage {
+impl AnalyseDiversity for dyn EbiTraitFiniteStochasticLanguage {
     fn rao_stirling_diversity(&self) -> Fraction {
         self.par_iter_traces_probabilities()
             .enumerate()
@@ -28,7 +30,7 @@ impl ProcessVariety for dyn EbiTraitFiniteStochasticLanguage {
 #[cfg(test)]
 mod tests {
     use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::process_variety::ProcessVariety,
+        ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::analyse_diversity::AnalyseDiversity,
     };
     use ebi_objects::{ebi_arithmetic::Fraction, FiniteStochasticLanguage};
     use std::fs;

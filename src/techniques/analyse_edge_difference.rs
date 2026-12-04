@@ -5,7 +5,7 @@ use ebi_objects::{
 use itertools::Itertools;
 
 /// Compute the number of edges that differ between two directly follows graphs.
-pub trait EdgeDifference {
+pub trait AnalyseEdgeDifference {
     /// Returns the number of edges that differ between two directly follows graphs.
     fn edge_difference(&mut self, other: &mut Self) -> Fraction;
 
@@ -13,7 +13,7 @@ pub trait EdgeDifference {
     fn edge_difference_no_freq(&mut self, other: &mut Self) -> Fraction;
 }
 
-impl EdgeDifference for DirectlyFollowsGraph {
+impl AnalyseEdgeDifference for DirectlyFollowsGraph {
     fn edge_difference(&mut self, other: &mut Self) -> Fraction {
         other.translate_using_activity_key(&mut self.activity_key);
 

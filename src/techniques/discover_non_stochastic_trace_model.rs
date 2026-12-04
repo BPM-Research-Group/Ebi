@@ -8,7 +8,10 @@ pub trait DiscoverNonStochasticTraceModel<T> {
     fn mine_trace_model(&self) -> T;
 }
 
-impl DiscoverNonStochasticTraceModel<ProcessTree> for dyn EbiTraitFiniteLanguage {
+impl<T> DiscoverNonStochasticTraceModel<ProcessTree> for T
+where
+    T: EbiTraitFiniteLanguage + ?Sized,
+{
     fn mine_trace_model(&self) -> ProcessTree {
         if self.number_of_traces().is_zero() {
             //empty language; empty tree

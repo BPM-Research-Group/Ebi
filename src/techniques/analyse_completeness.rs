@@ -3,13 +3,13 @@ use fnv::FnvBuildHasher;
 use std::collections::HashMap;
 
 /// Compute the estimated completess of an event log, using (Kabierski, Richter, Weidlich, 2023).
-pub trait Completeness {
+pub trait AnalyseCompleteness {
     /// Computes the completeness of the sample data. A value of '1' indicates full completeness,
     /// whereas as value of '0' indicates total incompleteness, using (Kabierski, Richter, Weidlich, 2023).
     fn estimate_completeness(&self) -> Fraction;
 }
 
-impl<T> Completeness for HashMap<T, u64, FnvBuildHasher> {
+impl<T> AnalyseCompleteness for HashMap<T, u64, FnvBuildHasher> {
     fn estimate_completeness(&self) -> Fraction {
         //from https://github.com/MartinKabierski/process-completeness-estimation/blob/main/src/estimation/metrics.py
 
