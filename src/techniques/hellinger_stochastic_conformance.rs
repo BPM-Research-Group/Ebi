@@ -11,7 +11,7 @@ use rayon::iter::ParallelIterator;
 use std::sync::{Arc, Mutex};
 
 /// Compute the Hellinger conformance between two stochastic structs.
-pub trait HellingerStochasticConformance {
+pub trait ConformanceHellinger {
     /// Returns the Hellinger conformance (1-distance) between two stochastic structs.
     fn hellinger_stochastic_conformance(
         &self,
@@ -19,7 +19,7 @@ pub trait HellingerStochasticConformance {
     ) -> Result<Fraction>;
 }
 
-impl HellingerStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
+impl ConformanceHellinger for dyn EbiTraitFiniteStochasticLanguage {
     fn hellinger_stochastic_conformance(
         &self,
         mut language2: Box<dyn EbiTraitQueriableStochasticLanguage>,
@@ -68,7 +68,7 @@ impl HellingerStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
 mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::hellinger_stochastic_conformance::HellingerStochasticConformance,
+        techniques::hellinger_stochastic_conformance::ConformanceHellinger,
     };
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One},

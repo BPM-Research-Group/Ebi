@@ -17,7 +17,7 @@ use ebi_objects::{
 };
 
 /// Compute gain precision and recall, using (Leemans, Polyvyanyy, 2023).
-pub trait PotentialGainRecallPrecision {
+pub trait ConformanceGain {
     /// Recall(L, M, λ) = Numerator(L, M, λ) / H(L, λ)
     ///
     /// It is the responsibility of the caller to ensure that the objects use the same [crate::ActivityKey], for instance by translating them.
@@ -37,7 +37,7 @@ pub trait PotentialGainRecallPrecision {
     ) -> Result<LogPolynomial>;
 }
 
-impl PotentialGainRecallPrecision for StochasticDeterministicFiniteAutomaton {
+impl ConformanceGain for StochasticDeterministicFiniteAutomaton {
     fn potential_gain_recall(
         &self,
         slang: &dyn EbiTraitFiniteStochasticLanguage,

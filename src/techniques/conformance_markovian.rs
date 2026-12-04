@@ -2,10 +2,10 @@ use crate::{
     ebi_framework::{ebi_input::EbiInput, ebi_trait::FromEbiTraitObject},
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
-        chi_square_stochastic_conformance::ChiSquareStochasticConformance,
-        hellinger_stochastic_conformance::HellingerStochasticConformance,
+        conformance_chi_square::ChiSquareStochasticConformance,
+        hellinger_stochastic_conformance::ConformanceHellinger,
         stochastic_markovian_abstraction::StochasticMarkovianAbstract,
-        unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance,
+        conformance_unit_earth_movers::ConformanceUnitEarthMovers,
     },
 };
 use ebi_objects::{
@@ -39,7 +39,7 @@ impl DistanceMeasure {
     }
 }
 
-pub trait StochasticMarkovianConformance {
+pub trait ConformanceMarkovian {
     /**
      * Compare `self` with a stochastic labelled Petri net using the selected distance measure over their k-th order Markovian abstractions, and return a conformance score between 0 and 1 (both inclusive) where 1 means a perfect match.
      */
@@ -50,7 +50,7 @@ pub trait StochasticMarkovianConformance {
     ) -> Result<Fraction>;
 }
 
-impl StochasticMarkovianConformance for StochasticMarkovianAbstract {
+impl ConformanceMarkovian for StochasticMarkovianAbstract {
     fn markovian_conformance(
         mut self,
         mut other: StochasticMarkovianAbstract,
@@ -83,8 +83,8 @@ mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
         techniques::{
-            stochastic_markovian_abstraction_conformance::{
-                DistanceMeasure, StochasticMarkovianConformance,
+            conformance_markovian::{
+                DistanceMeasure, ConformanceMarkovian,
             },
             StochasticMarkovianAbstraction,
         },

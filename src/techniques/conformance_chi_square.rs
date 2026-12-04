@@ -64,7 +64,7 @@ impl ChiSquareStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
 mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::chi_square_stochastic_conformance::ChiSquareStochasticConformance,
+        techniques::conformance_chi_square::ChiSquareStochasticConformance,
     };
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One},

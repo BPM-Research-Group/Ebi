@@ -353,7 +353,7 @@ impl dyn WeightedDistances {
 mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::earth_movers_stochastic_conformance::EarthMoversStochasticConformance,
+        techniques::conformance_earth_movers::ConformanceEarthMoversStochasticConformance,
     };
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One, Zero},

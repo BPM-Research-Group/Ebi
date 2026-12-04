@@ -10,7 +10,7 @@ use ebi_objects::{
 };
 
 /// Compute the Jensen-Shannon conformance, using (Tian Li, Leemans, Polyvyanyy, 2024).
-pub trait JensenShannonStochasticConformance {
+pub trait ConformanceJensenShannon {
     /// Returns the Jensen-Shannon conformance, when the inputs are two logs.
     ///
     /// See also [Self::jssc_log2model()].
@@ -28,7 +28,7 @@ pub trait JensenShannonStochasticConformance {
     ) -> Result<RootLogDiv>;
 }
 
-impl<T> JensenShannonStochasticConformance for T
+impl<T> ConformanceJensenShannon for T
 where
     T: EbiTraitFiniteStochasticLanguage + ?Sized,
 {
@@ -103,7 +103,7 @@ mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
         math::{log_div::LogDiv, root_log_div::RootLogDiv},
-        techniques::jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance,
+        techniques::jensen_shannon_stochastic_conformance::ConformanceJensenShannon,
     };
     use ebi_objects::{
         ebi_arithmetic::{ebi_number::Zero, f, Fraction},

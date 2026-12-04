@@ -5,7 +5,7 @@ use crate::{
 use ebi_objects::{anyhow::Result, ebi_arithmetic::Fraction};
 
 /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two finite stochastic languages, using (Leemans, van der Aalst, Brockhoff, Polyvyanyy, 2021).
-pub trait EarthMoversStochasticConformance {
+pub trait ConformanceEarthMoversStochasticConformance {
     /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two finite stochastic languages, using (Leemans, van der Aalst, Brockhoff, Polyvyanyy, 2021).
     ///
     /// Both inputs are mutable, as one is translated into the other.
@@ -15,7 +15,7 @@ pub trait EarthMoversStochasticConformance {
     ) -> Result<Fraction>;
 }
 
-impl EarthMoversStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
+impl ConformanceEarthMoversStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
     /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two finite stochastic languages.
     /// Return its value as a Fraction within the range [0, 1].
     ///

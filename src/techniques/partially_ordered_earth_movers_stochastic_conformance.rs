@@ -8,7 +8,7 @@ use ebi_objects::{
 };
 
 /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two stochastic partially ordered languages, using (Leemans, Brockhoff, van der Aalst, Polyvyanyy, 2025).
-pub trait PartiallyOrderedEarthMoversStochasticConformance {
+pub trait ConformancePartiallyOrderedEarthMovers {
     /// Returns the Earth Movers Stochastic Conformance (EMSC) between two stochastic partially ordered languages, using (Leemans, Brockhoff, van der Aalst, Polyvyanyy, 2025).
     fn partially_ordered_earth_movers_stochastic_conformance(
         &mut self,
@@ -16,7 +16,7 @@ pub trait PartiallyOrderedEarthMoversStochasticConformance {
     ) -> Result<Fraction>;
 }
 
-impl PartiallyOrderedEarthMoversStochasticConformance for FiniteStochasticPartiallyOrderedLanguage {
+impl ConformancePartiallyOrderedEarthMovers for FiniteStochasticPartiallyOrderedLanguage {
     /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two finite stochastic partially ordered languages.
     /// Return its value as a Fraction within the range [0, 1].
     fn partially_ordered_earth_movers_stochastic_conformance(
@@ -30,7 +30,7 @@ impl PartiallyOrderedEarthMoversStochasticConformance for FiniteStochasticPartia
     }
 }
 
-impl PartiallyOrderedEarthMoversStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
+impl ConformancePartiallyOrderedEarthMovers for dyn EbiTraitFiniteStochasticLanguage {
     /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two finite (stochastic partially) ordered languages.
     /// Return its value as a Fraction within the range [0, 1].
     fn partially_ordered_earth_movers_stochastic_conformance(

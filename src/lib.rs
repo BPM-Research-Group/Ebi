@@ -334,7 +334,23 @@ pub mod techniques {
     mod analyse_non_stochastic_timestamps_ordered;
     mod analyse_probability_query;
     mod association;
-    mod chi_square_stochastic_conformance;
+    mod conformance_chi_square;
+    mod conformance_earth_movers;
+    #[cfg(any(
+        all(
+            not(feature = "eexactarithmetic"),
+            not(feature = "eapproximatearithmetic")
+        ),
+        all(feature = "eexactarithmetic", feature = "eapproximatearithmetic")
+    ))]
+    mod conformance_earth_movers_enum;
+    #[cfg(all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")))]
+    mod conformance_earth_movers_exact;
+    #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
+    mod conformance_earth_movers_f64;
+    mod conformance_entropic_relevance;
+    mod conformance_markovian;
+    mod conformance_unit_earth_movers;
     mod directly_follows_graph_abstractor;
     mod discover_alergia;
     mod discover_alignment;
@@ -348,20 +364,6 @@ pub mod techniques {
     mod discover_occurrence;
     mod discover_random;
     mod discover_uniform;
-    mod earth_movers_stochastic_conformance;
-    #[cfg(any(
-        all(
-            not(feature = "eexactarithmetic"),
-            not(feature = "eapproximatearithmetic")
-        ),
-        all(feature = "eexactarithmetic", feature = "eapproximatearithmetic")
-    ))]
-    mod earth_movers_stochastic_conformance_enum;
-    #[cfg(all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")))]
-    mod earth_movers_stochastic_conformance_exact;
-    #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
-    mod earth_movers_stochastic_conformance_f64;
-    mod entropic_relevance;
     mod escaping_edges_precision;
     mod explain_trace;
     mod filter_stochastic_trace;
@@ -382,12 +384,10 @@ pub mod techniques {
     mod sample;
     mod sample_folds;
     pub(crate) mod stochastic_markovian_abstraction;
-    mod stochastic_markovian_abstraction_conformance;
     mod test_bootstrap;
     mod test_permutation;
     mod test_permutation_log_model;
     mod trace_probability;
-    mod unit_earth_movers_stochastic_conformance;
 
     pub use align::Align;
     pub use align_process_tree::ProcessTreeAligner;
@@ -406,7 +406,11 @@ pub mod techniques {
     pub use analyse_non_stochastic_timestamps_ordered::AnalyseNonStochasticAreTimestampsOrdered;
     pub use analyse_probability_query::AnalyseProbabilityQuery;
     pub use association::Associations;
-    pub use chi_square_stochastic_conformance::ChiSquareStochasticConformance;
+    pub use conformance_chi_square::ChiSquareStochasticConformance;
+    pub use conformance_earth_movers::ConformanceEarthMoversStochasticConformance;
+    pub use conformance_entropic_relevance::ConformanceEntropicRelvance;
+    pub use conformance_markovian::{ConformanceMarkovian, DistanceMeasure};
+    pub use conformance_unit_earth_movers::ConformanceUnitEarthMovers;
     pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
     pub use discover_alergia::DiscoverAlergia;
     pub use discover_alignment::DiscoverAlignment;
@@ -427,20 +431,18 @@ pub mod techniques {
     pub use discover_occurrence::DiscoverOccurrence;
     pub use discover_random::DiscoverRandom;
     pub use discover_uniform::DiscoverUniform;
-    pub use earth_movers_stochastic_conformance::EarthMoversStochasticConformance;
-    pub use entropic_relevance::EntropicRelvance;
     pub use escaping_edges_precision::EscapingEdgesPrecision;
     pub use explain_trace::ExplainTrace;
     pub use filter_stochastic_trace::FilterStochasticTraces;
     pub use filter_trace::FilterTrace;
     pub use fitness::Fitness;
     pub use fitting_traces::FittingTraces;
-    pub use gain_precision_recall::PotentialGainRecallPrecision;
-    pub use hellinger_stochastic_conformance::HellingerStochasticConformance;
-    pub use jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance;
+    pub use gain_precision_recall::ConformanceGain;
+    pub use hellinger_stochastic_conformance::ConformanceHellinger;
+    pub use jensen_shannon_stochastic_conformance::ConformanceJensenShannon;
     pub use livelock::{IsPartOfLivelock, LiveLockCache};
     pub use non_decreasing_livelock::NonDecreasingLivelock;
-    pub use partially_ordered_earth_movers_stochastic_conformance::PartiallyOrderedEarthMoversStochasticConformance;
+    pub use partially_ordered_earth_movers_stochastic_conformance::ConformancePartiallyOrderedEarthMovers;
     pub use partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
     pub use reachability::IsReachable;
     pub use reduce::{ReduceLanguageEquivalently, ReduceLanguageEquivalentlyForPetriNets};
@@ -451,13 +453,9 @@ pub mod techniques {
     pub use stochastic_markovian_abstraction::{
         StochasticMarkovianAbstract, StochasticMarkovianAbstraction,
     };
-    pub use stochastic_markovian_abstraction_conformance::{
-        DistanceMeasure, StochasticMarkovianConformance,
-    };
     pub use test_bootstrap::{TestBootstrap, TestBootstrapCategoricalAttribute};
     pub use test_permutation::TestPermutation;
     pub use test_permutation_log_model::TestPermutationLogModel;
-    pub use unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance;
 }
 
 /// Ebi generates its some of its own tests, for which generation code is found in this module.

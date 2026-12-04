@@ -13,14 +13,17 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-pub trait UnitEarthMoversStochasticConformance {
+/// Compute the unit earth movers' stochastic conformance, which is 1 - the total variation distance, using (Leemans, Syring, van der Aalst, 2019).
+pub trait ConformanceUnitEarthMovers {
+    
+    /// Compute the unit earth movers' stochastic conformance, which is 1 - the total variation distance, using (Leemans, Syring, van der Aalst, 2019).
     fn unit_earth_movers_stochastic_conformance(
         &self,
         language2: Box<dyn EbiTraitQueriableStochasticLanguage>,
     ) -> Result<Fraction>;
 }
 
-impl UnitEarthMoversStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
+impl ConformanceUnitEarthMovers for dyn EbiTraitFiniteStochasticLanguage {
     fn unit_earth_movers_stochastic_conformance(
         &self,
         mut language2: Box<dyn EbiTraitQueriableStochasticLanguage>,
@@ -69,7 +72,7 @@ impl UnitEarthMoversStochasticConformance for dyn EbiTraitFiniteStochasticLangua
 mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance,
+        techniques::conformance_unit_earth_movers::ConformanceUnitEarthMovers,
     };
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One},

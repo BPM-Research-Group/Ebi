@@ -12,7 +12,7 @@ use ebi_objects::{
 use std::collections::HashSet;
 
 /// Compute entropic relevance, using (Alkhammash, Polyvyanyy, Moffat, Garcia-Banuelos, 2022).
-pub trait EntropicRelvance {
+pub trait ConformanceEntropicRelvance {
     /// Returns entropic relevance, using (Alkhammash, Polyvyanyy, Moffat, Garcia-Banuelos, 2022).
     ///
     /// Uniform background model
@@ -22,7 +22,7 @@ pub trait EntropicRelvance {
     ) -> Result<LogPolynomial>;
 }
 
-impl EntropicRelvance for dyn EbiTraitFiniteStochasticLanguage {
+impl ConformanceEntropicRelvance for dyn EbiTraitFiniteStochasticLanguage {
     fn entropic_relevance(
         &self,
         mut model: Box<dyn EbiTraitQueriableStochasticLanguage>,
@@ -133,7 +133,7 @@ fn h(x: &Fraction) -> Result<LogPolynomial> {
 mod tests {
     use crate::{
         ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
-        techniques::entropic_relevance::EntropicRelvance,
+        techniques::conformance_entropic_relevance::ConformanceEntropicRelvance,
     };
     use ebi_objects::{ebi_arithmetic::ebi_number::One, EventLog, FiniteStochasticLanguage};
     use std::fs;

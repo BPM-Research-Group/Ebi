@@ -2,7 +2,7 @@ use crate::{
     ebi_framework::ebi_command::EbiCommand,
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage, EbiTraitStochasticSemantics},
     techniques::{
-        earth_movers_stochastic_conformance::EarthMoversStochasticConformance, sample::Sample,
+        conformance_earth_movers::ConformanceEarthMoversStochasticConformance, sample::Sample,
     },
 };
 use ebi_objects::{
