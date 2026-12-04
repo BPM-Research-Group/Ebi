@@ -7,10 +7,7 @@ use crate::{
         ebi_trait_object::EbiTraitObject,
     },
     ebi_traits::EbiTraitFiniteStochasticLanguage,
-    techniques::{
-        sample::{PartiallyOrderedSampler, Sampler},
-        sample_folds::FoldsSampler,
-    },
+    techniques::{Sample, SamplePartiallyOrdered, SplitFolds},
 };
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
@@ -190,7 +187,7 @@ pub const EBI_SAMPLE_FOLDS: EbiCommand = EbiCommand::Command {
         let seed: u64 = seed.try_into()?;
         let return_fold: u32 = return_fold.try_into()?;
 
-        log.sample_folds(number_of_folds, seed, return_fold);
+        log.split_into_folds(number_of_folds, seed, return_fold);
         Ok(EbiOutput::Object(EbiObject::EventLog(*log)))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::EventLog),

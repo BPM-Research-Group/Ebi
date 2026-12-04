@@ -15,7 +15,12 @@ use intmap::IntMap;
 use itertools::Itertools;
 use std::collections::{HashSet, VecDeque};
 
+/// Discover a BPMN model using (Augusto, Conforti, Dumas, La Rosa, Polyvyanyy, 2019).
 pub trait SplitMiner {
+    /// Discover a BPMN model using (Augusto, Conforti, Dumas, La Rosa, Polyvyanyy, 2019).
+    ///
+    /// This implementation should discovery language-equivalent models as the original paper's version,
+    /// however, for now, does not reduce splits or SESE fragments (Algorithms 8 and 9).
     fn split_miner(
         &self,
         parameters: &SplitMinerParameters,
@@ -35,6 +40,7 @@ impl SplitMiner for dyn EbiTraitFiniteStochasticLanguage {
     }
 }
 
+/// Configures the Split Miner.
 #[derive(Clone)]
 pub struct SplitMinerParameters {
     /// Threshold for whether a pair of back-and-forth edges gets treated as concurrent or as infrequent behaviour (Parallelisms Threshold).

@@ -1,42 +1,29 @@
 use crate::ebi_traits::EbiTraitFiniteStochasticLanguage;
 use ebi_objects::{
-    anyhow::anyhow,
     ebi_arithmetic::{Fraction, One, Zero},
     ebi_bpmn::traits::objectable::BPMNObject,
     ActivityKeyTranslator, BusinessProcessModelAndNotation, HasActivityKey, LabelledPetriNet,
     ProcessTree, StochasticBusinessProcessModelAndNotation, StochasticLabelledPetriNet,
     StochasticProcessTree, TreeNode,
 };
-use ebi_optimisation::anyhow::Result;
 use fnv::FnvBuildHasher;
 use std::collections::HashMap;
 
-pub trait OccurrencesStochasticMinerBPMN {
-    fn mine_occurrences_stochastic_bpmn(
-        self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> Result<StochasticBusinessProcessModelAndNotation>;
+/// Annotate a model with stochastic information based on how often activity labels appeared in the stochastic language (Burke, Leemans, Wynn, 2020).
+pub trait DiscoverOccurrence {
+    type T;
+
+    /// Annotate a model with stochastic information based on how often activity labels appeared in the stochastic language (Burke, Leemans, Wynn, 2020).
+    fn discover_occurrence(self, language: Box<dyn EbiTraitFiniteStochasticLanguage>) -> Self::T;
 }
 
-pub trait OccurrencesStochasticMinerLPN {
-    fn mine_occurrences_stochastic_lpn(
-        self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> StochasticLabelledPetriNet;
-}
+impl DiscoverOccurrence for BusinessProcessModelAndNotation {
+    type T = StochasticBusinessProcessModelAndNotation;
 
-pub trait OccurrencesStochasticMinerTree {
-    fn mine_occurrences_stochastic_tree(
-        self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> StochasticProcessTree;
-}
-
-impl OccurrencesStochasticMinerBPMN for BusinessProcessModelAndNotation {
-    fn mine_occurrences_stochastic_bpmn(
+    fn discover_occurrence(
         mut self,
         language: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> Result<StochasticBusinessProcessModelAndNotation> {
+    ) -> StochasticBusinessProcessModelAndNotation {
         let translator =
             ActivityKeyTranslator::new(language.activity_key(), self.activity_key_mut());
 
@@ -69,7 +56,7 @@ impl OccurrencesStochasticMinerBPMN for BusinessProcessModelAndNotation {
         for (sequence_flow_global_index, activity) in flows {
             let sequence_flow = self
                 .global_index_2_sequence_flow_mut(sequence_flow_global_index)
-                .ok_or_else(|| anyhow!("sequence flow not found"))?;
+                .unwrap();
             if let Some(activity) = activity {
                 if let Some(weight) = model_activity2frequency.get(&activity) {
                     sequence_flow.weight = Some(weight.clone());
@@ -80,12 +67,14 @@ impl OccurrencesStochasticMinerBPMN for BusinessProcessModelAndNotation {
                 sequence_flow.weight = Some(Fraction::one());
             }
         }
-        self.try_into()
+        self.try_into().unwrap()
     }
 }
 
-impl OccurrencesStochasticMinerLPN for LabelledPetriNet {
-    fn mine_occurrences_stochastic_lpn(
+impl DiscoverOccurrence for LabelledPetriNet {
+    type T = StochasticLabelledPetriNet;
+
+    fn discover_occurrence(
         mut self,
         language: Box<dyn EbiTraitFiniteStochasticLanguage>,
     ) -> StochasticLabelledPetriNet {
@@ -125,8 +114,10 @@ impl OccurrencesStochasticMinerLPN for LabelledPetriNet {
     }
 }
 
-impl OccurrencesStochasticMinerTree for ProcessTree {
-    fn mine_occurrences_stochastic_tree(
+impl DiscoverOccurrence for ProcessTree {
+    type T = StochasticProcessTree;
+
+    fn discover_occurrence(
         mut self,
         language: Box<dyn EbiTraitFiniteStochasticLanguage>,
     ) -> StochasticProcessTree {
@@ -172,7 +163,7 @@ impl OccurrencesStochasticMinerTree for ProcessTree {
 
 #[cfg(test)]
 mod tests {
-    use super::OccurrencesStochasticMinerLPN;
+    use super::DiscoverOccurrence;
     use ebi_objects::{
         ebi_arithmetic::exact::is_exact_globally, FiniteStochasticLanguage, LabelledPetriNet,
     };
@@ -184,7 +175,7 @@ mod tests {
         let lpn = fin1.parse::<LabelledPetriNet>().unwrap();
         let fin2 = fs::read_to_string("testfiles/aa-ab-ba.slang").unwrap();
         let slang = fin2.parse::<FiniteStochasticLanguage>().unwrap();
-        let slpn = lpn.mine_occurrences_stochastic_lpn(Box::new(slang));
+        let slpn = lpn.discover_occurrence(Box::new(slang));
         if is_exact_globally() {
             //with approximate arithmetic, this test is too fragile
             let fout = fs::read_to_string("testfiles/aa-ab-ba_occ.slpn").unwrap();

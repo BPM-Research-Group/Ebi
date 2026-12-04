@@ -1,7 +1,10 @@
+/// Reduce a model language-equivalently, with a focus on struct size, using Murata or tree reduction rules.
 pub trait ReduceLanguageEquivalently {
+    /// Reduce language-equivalently for small model size, using Murata or tree reduction rules.
     fn reduce_language_equivalently(&mut self);
 }
 
+/// Reduce a model language-equivalently, with a focus on a neat Petri net translation.
 pub trait ReduceLanguageEquivalentlyForPetriNets {
     /// Reduce a model language-equivalently, with a focus on a neat Petri net translation.
     fn reduce_language_equivalently_for_petri_nets(&mut self);
@@ -397,7 +400,7 @@ mod tree {
 }
 
 mod labelled_petri_net {
-    use crate::techniques::reduce::{single_unit_arc, ReduceLanguageEquivalently};
+    use crate::techniques::reduce::ReduceLanguageEquivalently;
     use ebi_objects::{ebi_objects::labelled_petri_net::TransitionIndex, LabelledPetriNet};
 
     impl ReduceLanguageEquivalently for LabelledPetriNet {
@@ -744,22 +747,22 @@ mod labelled_petri_net {
             None
         }
     }
-}
 
-pub fn single_unit_arc(it: Option<impl Iterator<Item = (usize, u64)>>) -> Option<usize> {
-    let mut it = it?;
-    if let Some((transition, cardinality)) = it.next() {
-        if cardinality != 1 {
-            None
-        } else {
-            if it.next().is_some() {
-                return None;
+    fn single_unit_arc(it: Option<impl Iterator<Item = (usize, u64)>>) -> Option<usize> {
+        let mut it = it?;
+        if let Some((transition, cardinality)) = it.next() {
+            if cardinality != 1 {
+                None
+            } else {
+                if it.next().is_some() {
+                    return None;
+                }
+
+                Some(transition)
             }
-
-            Some(transition)
+        } else {
+            None
         }
-    } else {
-        None
     }
 }
 

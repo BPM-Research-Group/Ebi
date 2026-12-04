@@ -8,18 +8,18 @@ use ebi_objects::{
 use std::collections::HashSet;
 
 /// Discover a directly follows model, with at least the given fitness, using (Leemans, Poppe, Wynn, 2019).
-pub trait DirectlyFollowsModelMinerFiltering {
+pub trait DiscoverDirectlyFollowsFiltering {
     /// Returns a DFM with at least the given fitness.
     ///
     /// This method may change the log in-place and remove traces.
-    fn mine_directly_follows_model_filtering(
+    fn discover_directly_follows(
         &mut self,
         minimum_fitness: &Fraction,
     ) -> Result<DirectlyFollowsGraph>;
 }
 
-impl DirectlyFollowsModelMinerFiltering for dyn EbiTraitEventLog {
-    fn mine_directly_follows_model_filtering(
+impl DiscoverDirectlyFollowsFiltering for dyn EbiTraitEventLog {
+    fn discover_directly_follows(
         &mut self,
         minimum_fitness: &Fraction,
     ) -> Result<DirectlyFollowsGraph> {
@@ -56,8 +56,8 @@ impl DirectlyFollowsModelMinerFiltering for dyn EbiTraitEventLog {
     }
 }
 
-impl DirectlyFollowsModelMinerFiltering for dyn EbiTraitFiniteStochasticLanguage {
-    fn mine_directly_follows_model_filtering(
+impl DiscoverDirectlyFollowsFiltering for dyn EbiTraitFiniteStochasticLanguage {
+    fn discover_directly_follows(
         &mut self,
         minimum_fitness: &Fraction,
     ) -> Result<DirectlyFollowsGraph> {
@@ -188,7 +188,7 @@ fn get_edges_to_filter(
 mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage, semantics::semantics_trait::Semantics,
-        techniques::directly_follows_model_miner::DirectlyFollowsModelMinerFiltering,
+        techniques::discover_directly_follows::DiscoverDirectlyFollowsFiltering,
     };
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One},
@@ -201,9 +201,7 @@ mod tests {
         let fin = fs::read_to_string("testfiles/aa-ab-ba.slang").unwrap();
         let mut slang: Box<dyn EbiTraitFiniteStochasticLanguage> =
             Box::new(fin.parse::<FiniteStochasticLanguage>().unwrap());
-        let dfm = slang
-            .mine_directly_follows_model_filtering(&Fraction::one())
-            .unwrap();
+        let dfm = slang.discover_directly_follows(&Fraction::one()).unwrap();
 
         let state = dfm.get_initial_state().unwrap();
 

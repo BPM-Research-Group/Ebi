@@ -5,11 +5,13 @@ use ebi_objects::{
 };
 use std::collections::{HashMap, VecDeque};
 
-pub trait TauRemoval {
+/// Reduce by removing tau/silent transitions.
+pub trait ReduceTau {
+    /// Reduce by removing tau/silent transitions.
     fn remove_tau_transitions(&mut self) -> Result<()>;
 }
 
-impl TauRemoval for StochasticNondeterministicFiniteAutomaton {
+impl ReduceTau for StochasticNondeterministicFiniteAutomaton {
     fn remove_tau_transitions(&mut self) -> Result<()> {
         let n = self.sources.len();
         if n == 0 {

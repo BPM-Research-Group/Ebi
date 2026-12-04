@@ -8,6 +8,7 @@ use ebi_objects::{
 use pastey::paste;
 use std::collections::VecDeque;
 
+/// Compute whether a given state is reachable.
 pub trait IsReachable {
     type ReaState: Displayable;
 
@@ -15,6 +16,7 @@ pub trait IsReachable {
     fn get_reachability_cache(&self) -> Box<dyn ReachabilityCache<ReaState = Self::ReaState> + '_>;
 }
 
+/// Provides a cache to reachability computations.
 pub trait ReachabilityCache {
     type ReaState;
 

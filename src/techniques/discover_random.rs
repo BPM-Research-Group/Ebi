@@ -4,28 +4,19 @@ use ebi_objects::{
     BusinessProcessModelAndNotation, LabelledPetriNet, ProcessTree,
     StochasticBusinessProcessModelAndNotation, StochasticLabelledPetriNet, StochasticProcessTree,
 };
-use ebi_optimisation::anyhow::{anyhow, Result};
 
-pub trait RandomMinerSBPMN {
-    fn mine_random_stochastic_business_process_model_and_notation(
-        self,
-        seed: Seed,
-    ) -> Result<StochasticBusinessProcessModelAndNotation>;
+/// Annotate a model with random stochastic information.
+pub trait DiscoverRandom {
+    type T;
+
+    /// Annotate a model with random stochastic information.
+    fn discover_random(self, seed: Seed) -> Self::T;
 }
 
-pub trait RandomMinerSLPN {
-    fn mine_random_stochastic_labelled_petri_net(self, seed: Seed) -> StochasticLabelledPetriNet;
-}
+impl DiscoverRandom for BusinessProcessModelAndNotation {
+    type T = StochasticBusinessProcessModelAndNotation;
 
-pub trait RandomMinerSTREE {
-    fn mine_random_stochastic_process_tree(self, seed: Seed) -> StochasticProcessTree;
-}
-
-impl RandomMinerSBPMN for BusinessProcessModelAndNotation {
-    fn mine_random_stochastic_business_process_model_and_notation(
-        mut self,
-        mut seed: Seed,
-    ) -> Result<StochasticBusinessProcessModelAndNotation> {
+    fn discover_random(mut self, mut seed: Seed) -> StochasticBusinessProcessModelAndNotation {
         let global_indices = self
             .sequence_flows()
             .iter()
@@ -34,19 +25,18 @@ impl RandomMinerSBPMN for BusinessProcessModelAndNotation {
 
         for global_index in global_indices {
             self.global_index_2_sequence_flow_mut(global_index)
-                .ok_or_else(|| anyhow!("sequence flow not found"))?
+                .unwrap()
                 .weight = Some(Fraction::random_non_zero_probability(10, seed));
             seed = seed.next();
         }
-        self.try_into()
+        self.try_into().unwrap()
     }
 }
 
-impl RandomMinerSLPN for LabelledPetriNet {
-    fn mine_random_stochastic_labelled_petri_net(
-        self,
-        mut seed: Seed,
-    ) -> StochasticLabelledPetriNet {
+impl DiscoverRandom for LabelledPetriNet {
+    type T = StochasticLabelledPetriNet;
+
+    fn discover_random(self, mut seed: Seed) -> StochasticLabelledPetriNet {
         let len = self.transition2input_places.len();
         let mut weights = Vec::with_capacity(len);
         for _ in 0..len {
@@ -57,8 +47,10 @@ impl RandomMinerSLPN for LabelledPetriNet {
     }
 }
 
-impl RandomMinerSTREE for ProcessTree {
-    fn mine_random_stochastic_process_tree(self, mut seed: Seed) -> StochasticProcessTree {
+impl DiscoverRandom for ProcessTree {
+    type T = StochasticProcessTree;
+
+    fn discover_random(self, mut seed: Seed) -> StochasticProcessTree {
         let termination = Fraction::random_non_zero_probability(10, Fraction::random_seed());
 
         let len = self.number_of_leaves();

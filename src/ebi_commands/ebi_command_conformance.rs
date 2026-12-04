@@ -9,15 +9,11 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
-        partially_ordered_earth_movers_stochastic_conformance::PartiallyOrderedEarthMoversStochasticConformance,
-        stochastic_markovian_abstraction::AbstractMarkovian,
-        stochastic_markovian_abstraction_conformance::{
-            DistanceMeasure, StochasticMarkovianConformance,
-        },
-        unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance,
-        ChiSquareStochasticConformance, EarthMoversStochasticConformance, EntropicRelvance,
-        HellingerStochasticConformance, JensenShannonStochasticConformance,
-        PotentialGainRecallPrecision,
+        ChiSquareStochasticConformance, DistanceMeasure, EarthMoversStochasticConformance,
+        EntropicRelvance, HellingerStochasticConformance, JensenShannonStochasticConformance,
+        PartiallyOrderedEarthMoversStochasticConformance, PotentialGainRecallPrecision,
+        StochasticMarkovianAbstraction, StochasticMarkovianConformance,
+        UnitEarthMoversStochasticConformance,
     },
     EbiInputTypeEnum,
 };
@@ -313,7 +309,7 @@ pub const EBI_CONFORMANCE_EARTH_MOVERS: EbiCommand = EbiCommand::Command {
                 \end{align*}       
             \end{definition}
             
-        In case one or both of the inputs are partially ordered, EMSC is computed with a corresponding distance function.",
+        In case one or both of the inputs are partially ordered, EMSC is computed with a corresponding distance function~\cite{DBLP:journals/kais/LeemansBAP25}.",
     ),
     cli_command: None,
     exact_arithmetic: true,

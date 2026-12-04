@@ -10,12 +10,12 @@ use layout::{core::base::Orientation, topo::layout::VisualGraph};
 use std::collections::{HashMap, HashSet};
 
 /// Learns a stochastic deterministic finite automaton from an event log
-/// using the Alergia state-merging algorithm (Carrasco & Oncina, 1994).
-pub trait Alergia {
+/// using the Alergia state-merging algorithm (Carrasco, Oncina, 1994).
+pub trait DiscoverAlergia {
     fn alergia(&self, alpha: Fraction) -> Result<StochasticDeterministicFiniteAutomaton>;
 }
 
-impl Alergia for dyn EbiTraitEventLog {
+impl DiscoverAlergia for dyn EbiTraitEventLog {
     fn alergia(&self, alpha: Fraction) -> Result<StochasticDeterministicFiniteAutomaton> {
         let mut fpta = FrequencyPrefixTree::from_log(self);
 
@@ -415,7 +415,10 @@ impl Graphable for FrequencyPrefixTree {
 
 #[cfg(test)]
 mod tests {
-    use crate::{ebi_framework::trait_importers::ToEventLogTrait, techniques::alergia::Alergia};
+    use crate::{
+        ebi_framework::trait_importers::ToEventLogTrait,
+        techniques::discover_alergia::DiscoverAlergia,
+    };
     use ebi_objects::{
         ebi_arithmetic::{f, Fraction},
         EventLogXes,

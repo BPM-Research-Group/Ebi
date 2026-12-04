@@ -1,6 +1,6 @@
 use crate::{
     semantics::stochastic_deterministic_semantics::stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics,
-    techniques::non_decreasing_livelock::NonDecreasingLivelock,
+    techniques::NonDecreasingLivelock,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

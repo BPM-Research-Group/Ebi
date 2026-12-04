@@ -13,8 +13,7 @@ use crate::{
         EbiTraitStochasticSemantics,
     },
     techniques::{
-        permutation_test::PermutationTest, permutation_test_log_model::PermutationTestLogModel,
-        BootstrapTest, BootstrapTestCategoricalAttribute,
+        TestBootstrap, TestBootstrapCategoricalAttribute, TestPermutation, TestPermutationLogModel,
     },
 };
 use ebi_objects::{

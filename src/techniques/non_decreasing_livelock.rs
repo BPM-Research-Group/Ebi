@@ -9,12 +9,11 @@ use ebi_objects::{
     StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
 };
 
+/// Detects livelocks in which there is no choice: at each step, only one transition is enabled.
 pub trait NonDecreasingLivelock {
     type LivState: Displayable;
 
-    /**
-     * Detects livelocks in which there is no choice: at each step, only one transition is enabled.
-     */
+    /// Returns whether the state is a livelock in which there is no choice: at each step, only one transition is enabled.
     fn is_part_of_non_decreasing_livelock(&self, state: &mut Self::LivState) -> Result<bool>;
 }
 

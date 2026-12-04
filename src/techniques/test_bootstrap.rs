@@ -21,7 +21,7 @@ use std::sync::{
 };
 
 /// Performs a bootstrap test on whether two languages could have been derived from the same underlying process, using (Leemans, McGree, Polyvyanyy, ter Hofstede, 2023).
-pub trait BootstrapTest {
+pub trait TestBootstrap {
     /// Performs the bootstrap test on whether `self` and `other` could have been derived from the same underlying process, using (Leemans, McGree, Polyvyanyy, ter Hofstede, 2023).
     ///
     /// It is the responsibility of the caller to ensure that the [crate::ActivityKey]s match.
@@ -34,7 +34,7 @@ pub trait BootstrapTest {
 }
 
 /// Perform a test on the hypothesis that the sub-logs defined by the categorical attribute are derived from identical processes, using (Leemans, McGree, Polyvyanyy, ter Hofstede, 2023).
-pub trait BootstrapTestCategoricalAttribute {
+pub trait TestBootstrapCategoricalAttribute {
     /// Perform a test on the hypothesis that the sub-logs defined by the categorical attribute are derived from identical processes and return the p-value of the test.
     /// Returns whether the hypothesis was sustained, using (Leemans, McGree, Polyvyanyy, ter Hofstede, 2023).
     fn test_log_categorical_attribute(
@@ -45,7 +45,7 @@ pub trait BootstrapTestCategoricalAttribute {
     ) -> Result<(Fraction, bool)>;
 }
 
-impl BootstrapTestCategoricalAttribute for dyn EbiTraitEventLogTraceAttributes {
+impl TestBootstrapCategoricalAttribute for dyn EbiTraitEventLogTraceAttributes {
     fn test_log_categorical_attribute(
         &self,
         number_of_samples: usize,
@@ -162,7 +162,7 @@ impl BootstrapTestCategoricalAttribute for dyn EbiTraitEventLogTraceAttributes {
     }
 }
 
-impl BootstrapTest for dyn EbiTraitFiniteStochasticLanguage {
+impl TestBootstrap for dyn EbiTraitFiniteStochasticLanguage {
     fn bootstrap_test(
         &mut self,
         other: &mut dyn EbiTraitFiniteStochasticLanguage,
@@ -248,7 +248,7 @@ impl BootstrapTest for dyn EbiTraitFiniteStochasticLanguage {
 mod tests {
     use crate::{
         ebi_traits::{EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage},
-        techniques::bootstrap_test::{BootstrapTest, BootstrapTestCategoricalAttribute},
+        techniques::test_bootstrap::{TestBootstrap, TestBootstrapCategoricalAttribute},
     };
     use ebi_objects::{
         ebi_arithmetic::Fraction, EventLog, EventLogTraceAttributes, FiniteStochasticLanguage,

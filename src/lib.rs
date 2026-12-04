@@ -316,21 +316,23 @@ pub mod surfaces {
 ///
 /// Details and, in some cases, formal specifications can be found in the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub mod techniques {
-    mod alergia;
     pub(crate) mod align;
     pub(crate) mod align_astar;
     mod align_process_tree;
-    mod alignment_stochastic_miner;
     mod any_traces;
     mod association;
-    mod bootstrap_test;
     mod bounded;
     mod chi_square_stochastic_conformance;
-    mod cibdo_stochastic_miner;
     mod cohort_analysis;
     mod completeness;
     mod directly_follows_graph_abstractor;
-    mod directly_follows_model_miner;
+    mod discover_alergia;
+    mod discover_alignment;
+    mod discover_cibdo;
+    mod discover_directly_follows;
+    mod discover_occurrence;
+    mod discover_random;
+    mod discover_uniform;
     mod earth_movers_stochastic_conformance;
     #[cfg(any(
         all(
@@ -361,48 +363,48 @@ pub mod techniques {
     mod inductive_miner;
     mod infinitely_many_traces;
     mod jensen_shannon_stochastic_conformance;
-    pub mod livelock;
-    pub mod medoid;
-    pub mod medoid_non_stochastic;
-    pub mod non_decreasing_livelock;
-    pub mod occurrences_stochastic_miner;
-    pub mod partially_ordered_earth_movers_stochastic_conformance;
-    pub mod partially_ordered_trace_distance;
-    pub mod permutation_test;
-    pub mod permutation_test_log_model;
-    pub mod prefix_tree_miner;
-    pub mod probability_queries;
-    pub mod process_variety;
-    pub mod random_stochastic_miner;
-    pub mod reachability;
-    pub mod reduce;
-    pub mod resource_utilisation;
-    pub mod sample;
-    pub mod sample_folds;
-    pub mod split_miner;
-    pub mod stochastic_markovian_abstraction;
-    pub mod stochastic_markovian_abstraction_conformance;
-    pub mod tau_removal;
-    pub mod timestamps_ordered;
-    pub mod trace_model_miner;
-    pub mod trace_probability;
-    pub mod uniform_stochastic_miner;
-    pub mod unit_earth_movers_stochastic_conformance;
+    mod livelock;
+    mod medoid;
+    mod medoid_non_stochastic;
+    mod mine_prefix_tree;
+    mod mine_trace_model;
+    mod non_decreasing_livelock;
+    mod partially_ordered_earth_movers_stochastic_conformance;
+    mod partially_ordered_trace_distance;
+    mod probability_queries;
+    mod process_variety;
+    mod reachability;
+    mod reduce;
+    mod reduce_tau;
+    mod resource_utilisation;
+    mod sample;
+    mod sample_folds;
+    mod split_miner;
+    pub(crate) mod stochastic_markovian_abstraction;
+    mod stochastic_markovian_abstraction_conformance;
+    mod test_bootstrap;
+    mod test_permutation;
+    mod test_permutation_log_model;
+    mod timestamps_ordered;
+    mod trace_probability;
+    mod unit_earth_movers_stochastic_conformance;
 
-    pub use alergia::Alergia;
     pub use align::Align;
     pub use align_process_tree::ProcessTreeAligner;
-    pub use alignment_stochastic_miner::AlignmentMiner;
     pub use any_traces::AnyTraces;
     pub use association::Associations;
-    pub use bootstrap_test::{BootstrapTest, BootstrapTestCategoricalAttribute};
     pub use bounded::Bounded;
     pub use chi_square_stochastic_conformance::ChiSquareStochasticConformance;
-    pub use cibdo_stochastic_miner::CIBDOStochasticMinerLPN;
     pub use cohort_analysis::CohortAnalysis;
     pub use completeness::Completeness;
     pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
-    pub use directly_follows_model_miner::DirectlyFollowsModelMinerFiltering;
+    pub use discover_alergia::DiscoverAlergia;
+    pub use discover_alignment::DiscoverAlignment;
+    pub use discover_cibdo::DiscoverCIBDO;
+    pub use discover_directly_follows::DiscoverDirectlyFollowsFiltering;
+    pub use discover_occurrence::DiscoverOccurrence;
+    pub use discover_random::DiscoverRandom;
+    pub use discover_uniform::DiscoverUniform;
     pub use earth_movers_stochastic_conformance::EarthMoversStochasticConformance;
     pub use edge_difference::EdgeDifference;
     pub use empty_trace::HasEmptyTrace;
@@ -423,6 +425,34 @@ pub mod techniques {
     };
     pub use infinitely_many_traces::HasInfinitelyManyTraces;
     pub use jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance;
+    pub use livelock::{IsPartOfLivelock, LiveLockCache};
+    pub use medoid::Medoid;
+    pub use medoid_non_stochastic::MedoidNonStochastic;
+    pub use mine_prefix_tree::MinePrefixTree;
+    pub use mine_trace_model::MineTraceModel;
+    pub use non_decreasing_livelock::NonDecreasingLivelock;
+    pub use partially_ordered_earth_movers_stochastic_conformance::PartiallyOrderedEarthMoversStochasticConformance;
+    pub use partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
+    pub use probability_queries::ProbabilityQueries;
+    pub use process_variety::ProcessVariety;
+    pub use reachability::IsReachable;
+    pub use reduce::{ReduceLanguageEquivalently, ReduceLanguageEquivalentlyForPetriNets};
+    pub use reduce_tau::ReduceTau;
+    pub use resource_utilisation::{ResourceMarking, ResourceModel};
+    pub use sample::{Sample, SamplePartiallyOrdered};
+    pub use sample_folds::SplitFolds;
+    pub use split_miner::{SplitMiner, SplitMinerParameters};
+    pub use stochastic_markovian_abstraction::{
+        StochasticMarkovianAbstract, StochasticMarkovianAbstraction,
+    };
+    pub use stochastic_markovian_abstraction_conformance::{
+        DistanceMeasure, StochasticMarkovianConformance,
+    };
+    pub use test_bootstrap::{TestBootstrap, TestBootstrapCategoricalAttribute};
+    pub use test_permutation::TestPermutation;
+    pub use test_permutation_log_model::TestPermutationLogModel;
+    pub use timestamps_ordered::TimestampsOrdered;
+    pub use unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance;
 }
 
 /// Ebi generates its some of its own tests, for which generation code is found in this module.

@@ -2,12 +2,14 @@ use ebi_objects::{ebi_arithmetic::Zero, ProcessTree, TreeNode, TreeOperator};
 
 use crate::ebi_traits::EbiTraitFiniteLanguage;
 
-pub trait TraceModelMinerTree {
-    fn mine_trace_model_tree(&self) -> ProcessTree;
+/// Mine a trace model of a language.
+pub trait MineTraceModel {
+    /// Returns a trace model of a language.
+    fn mine_trace_model(&self) -> ProcessTree;
 }
 
-impl TraceModelMinerTree for dyn EbiTraitFiniteLanguage {
-    fn mine_trace_model_tree(&self) -> ProcessTree {
+impl MineTraceModel for dyn EbiTraitFiniteLanguage {
+    fn mine_trace_model(&self) -> ProcessTree {
         if self.number_of_traces().is_zero() {
             //empty language; empty tree
             ProcessTree::default()

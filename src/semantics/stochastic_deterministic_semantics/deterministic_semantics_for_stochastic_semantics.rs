@@ -6,7 +6,7 @@ use crate::{
         semantics_trait::Semantics,
         stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
     },
-    techniques::non_decreasing_livelock::NonDecreasingLivelock,
+    techniques::NonDecreasingLivelock,
 };
 use ebi_objects::{
     anyhow::Result,

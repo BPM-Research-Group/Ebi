@@ -4,7 +4,7 @@ use crate::{
     techniques::{
         chi_square_stochastic_conformance::ChiSquareStochasticConformance,
         hellinger_stochastic_conformance::HellingerStochasticConformance,
-        stochastic_markovian_abstraction::MarkovianAbstraction,
+        stochastic_markovian_abstraction::StochasticMarkovianAbstract,
         unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance,
     },
 };
@@ -45,15 +45,15 @@ pub trait StochasticMarkovianConformance {
      */
     fn markovian_conformance(
         self,
-        other: MarkovianAbstraction,
+        other: StochasticMarkovianAbstract,
         measure: DistanceMeasure,
     ) -> Result<Fraction>;
 }
 
-impl StochasticMarkovianConformance for MarkovianAbstraction {
+impl StochasticMarkovianConformance for StochasticMarkovianAbstract {
     fn markovian_conformance(
         mut self,
-        mut other: MarkovianAbstraction,
+        mut other: StochasticMarkovianAbstract,
         measure: DistanceMeasure,
     ) -> Result<Fraction> {
         // Check that the orders match
@@ -83,10 +83,10 @@ mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
         techniques::{
-            stochastic_markovian_abstraction::AbstractMarkovian,
             stochastic_markovian_abstraction_conformance::{
                 DistanceMeasure, StochasticMarkovianConformance,
             },
+            StochasticMarkovianAbstraction,
         },
     };
     use ebi_objects::{

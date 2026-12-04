@@ -4,7 +4,7 @@ use crate::{
         labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
         stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
     },
-    techniques::tau_removal::TauRemoval,
+    techniques::ReduceTau,
 };
 use ebi_objects::{
     anyhow::{anyhow, Ok, Result},
@@ -21,9 +21,15 @@ use rayon::prelude::*;
 use rustc_hash::FxHashMap;
 use std::{cmp::max, collections::VecDeque, fmt::Display};
 
+/// Create a stochastic Markovian abstraction, that is, a stochastic language of sub-traces.
+pub trait StochasticMarkovianAbstraction {
+    /// Create a Markovian abstraction, that is, a stochastic language of sub-traces.
+    fn abstract_markovian(&mut self, order: usize) -> Result<StochasticMarkovianAbstract>;
+}
+
 #[derive(Debug, Clone)]
-/// Represents a k-th order Markovian abstraction of a stochastic language
-pub struct MarkovianAbstraction {
+/// A k-th order Markovian abstraction of a stochastic language.
+pub struct StochasticMarkovianAbstract {
     pub activity_key: ActivityKey,
 
     /// The order of the abstraction (k)
@@ -36,7 +42,7 @@ pub struct MarkovianAbstraction {
     pub end_activity: Activity,
 }
 
-impl MarkovianAbstraction {
+impl StochasticMarkovianAbstract {
     pub fn create_start_end(activity_key: &mut ActivityKey) -> (Activity, Activity) {
         let max_len = activity_key
             .labels()
@@ -48,7 +54,7 @@ impl MarkovianAbstraction {
         (start_activity, end_activity)
     }
 
-    pub fn harmonise_start_end(&mut self, other: &mut MarkovianAbstraction) {
+    pub fn harmonise_start_end(&mut self, other: &mut StochasticMarkovianAbstract) {
         //start
         {
             let max_len_start = max(
@@ -93,7 +99,7 @@ impl MarkovianAbstraction {
     }
 }
 
-impl Display for MarkovianAbstraction {
+impl Display for StochasticMarkovianAbstract {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         for (trace, probability) in &self.abstraction {
             writeln!(
@@ -112,8 +118,8 @@ impl Display for MarkovianAbstraction {
 
 /// Convert a Markovian abstraction to a Finite Stochastic Language.
 /// Note that the start and end of the traces will show up as normal activities.
-impl From<MarkovianAbstraction> for FiniteStochasticLanguage {
-    fn from(ma: MarkovianAbstraction) -> Self {
+impl From<StochasticMarkovianAbstract> for FiniteStochasticLanguage {
+    fn from(ma: StochasticMarkovianAbstract) -> Self {
         //repack the traces
         let traces = ma.abstraction.into_iter().collect();
 
@@ -122,13 +128,8 @@ impl From<MarkovianAbstraction> for FiniteStochasticLanguage {
     }
 }
 
-pub trait AbstractMarkovian {
-    /// Create a Markovian abstraction, that is, a stochastic language of sub-traces.
-    fn abstract_markovian(&mut self, order: usize) -> Result<MarkovianAbstraction>;
-}
-
-impl AbstractMarkovian for StochasticLabelledPetriNet {
-    fn abstract_markovian(&mut self, order: usize) -> Result<MarkovianAbstraction> {
+impl StochasticMarkovianAbstraction for StochasticLabelledPetriNet {
+    fn abstract_markovian(&mut self, order: usize) -> Result<StochasticMarkovianAbstract> {
         if order < 1 {
             return Err(anyhow!(
                 "order must be at least 1 for Markovian abstraction"
@@ -144,10 +145,10 @@ impl AbstractMarkovian for StochasticLabelledPetriNet {
     }
 }
 
-impl AbstractMarkovian for StochasticNondeterministicFiniteAutomaton {
+impl StochasticMarkovianAbstraction for StochasticNondeterministicFiniteAutomaton {
     /// Please note that this method will remove the taus from the SNFA.
     /// As such, it will be potentially changed considerably.
-    fn abstract_markovian(&mut self, order: usize) -> Result<MarkovianAbstraction> {
+    fn abstract_markovian(&mut self, order: usize) -> Result<StochasticMarkovianAbstract> {
         // 1.1 Remove tau transitions
         self.remove_tau_transitions()?;
 
@@ -155,7 +156,7 @@ impl AbstractMarkovian for StochasticNondeterministicFiniteAutomaton {
 
         // 2 Add artificial start and end
         let (start_activity, end_activity) =
-            MarkovianAbstraction::create_start_end(&mut self.activity_key);
+            StochasticMarkovianAbstract::create_start_end(&mut self.activity_key);
         add_artificial_start_end_to_snfa(self, start_activity, end_activity)?;
 
         // println!("snfa start end\n{}", snfa);
@@ -165,7 +166,7 @@ impl AbstractMarkovian for StochasticNondeterministicFiniteAutomaton {
             initial
         } else {
             //empty language
-            return Ok(MarkovianAbstraction {
+            return Ok(StochasticMarkovianAbstract {
                 activity_key: self.activity_key.clone(),
                 order,
                 abstraction: FxHashMap::default(),
@@ -248,7 +249,7 @@ impl AbstractMarkovian for StochasticNondeterministicFiniteAutomaton {
             abstraction.insert(gamma, &val / &total);
         }
 
-        Ok(MarkovianAbstraction {
+        Ok(StochasticMarkovianAbstract {
             activity_key: self.activity_key.clone(),
             order,
             abstraction,
@@ -258,13 +259,13 @@ impl AbstractMarkovian for StochasticNondeterministicFiniteAutomaton {
     }
 }
 
-impl AbstractMarkovian for dyn EbiTraitFiniteStochasticLanguage {
+impl StochasticMarkovianAbstraction for dyn EbiTraitFiniteStochasticLanguage {
     /// This implements the calculation of the k-th order Stochastic Markovian abstraction
     /// for a finite stochastic language. First it computes the k-th order multiset
     /// markovian abstraction by adding the special start '+' and end '-' markers and then
     /// computes the k-trimmed subtraces. Afterwards, the k-th order stochastic markovian
     /// abstraction gets computed by normalising the multiset markovian abstraction.
-    fn abstract_markovian(&mut self, order: usize) -> Result<MarkovianAbstraction> {
+    fn abstract_markovian(&mut self, order: usize) -> Result<StochasticMarkovianAbstract> {
         // Validate k
         if order < 1 {
             return Err(anyhow!(
@@ -277,7 +278,7 @@ impl AbstractMarkovian for dyn EbiTraitFiniteStochasticLanguage {
 
         let mut activity_key = self.activity_key().clone();
         let (start_activity, end_activity) =
-            MarkovianAbstraction::create_start_end(&mut activity_key);
+            StochasticMarkovianAbstract::create_start_end(&mut activity_key);
 
         // For each trace in the log with its probability
         for (trace, probability) in self.iter_traces_probabilities() {
@@ -320,7 +321,7 @@ impl AbstractMarkovian for dyn EbiTraitFiniteStochasticLanguage {
             abstraction.insert(subtrace, count_ref / total_ref);
         }
 
-        Ok(MarkovianAbstraction {
+        Ok(StochasticMarkovianAbstract {
             activity_key,
             order,
             abstraction,

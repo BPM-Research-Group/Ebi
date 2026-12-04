@@ -10,19 +10,20 @@ use ebi_objects::{
 };
 
 /// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
-pub trait AlignmentMiner {
+pub trait DiscoverAlignment {
     type T;
 
-    fn mine_stochastic_alignment(
+    /// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
+    fn discover_alignment(
         self,
         language: Box<dyn EbiTraitFiniteStochasticLanguage>,
     ) -> Result<Self::T>;
 }
 
-impl AlignmentMiner for BusinessProcessModelAndNotation {
+impl DiscoverAlignment for BusinessProcessModelAndNotation {
     type T = StochasticBusinessProcessModelAndNotation;
 
-    fn mine_stochastic_alignment(
+    fn discover_alignment(
         mut self,
         language: Box<dyn EbiTraitFiniteStochasticLanguage>,
     ) -> Result<Self::T> {
@@ -85,10 +86,10 @@ impl AlignmentMiner for BusinessProcessModelAndNotation {
     }
 }
 
-impl AlignmentMiner for LabelledPetriNet {
+impl DiscoverAlignment for LabelledPetriNet {
     type T = StochasticLabelledPetriNet;
 
-    fn mine_stochastic_alignment(
+    fn discover_alignment(
         mut self,
         language: Box<dyn EbiTraitFiniteStochasticLanguage>,
     ) -> Result<StochasticLabelledPetriNet> {
@@ -134,7 +135,7 @@ mod tests {
         LabelledPetriNet, TranslateActivityKey,
     };
 
-    use crate::techniques::alignment_stochastic_miner::AlignmentMiner;
+    use crate::techniques::discover_alignment::DiscoverAlignment;
 
     #[test]
     fn lpn_uniform() {
@@ -145,7 +146,7 @@ mod tests {
         let slang: Box<FiniteStochasticLanguage> =
             Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
 
-        let slpn = lpn.mine_stochastic_alignment(slang).unwrap();
+        let slpn = lpn.discover_alignment(slang).unwrap();
         let fout = fs::read_to_string("testfiles/aa-ab-ba_ali.slpn").unwrap();
 
         assert_eq!(fout, slpn.to_string())
@@ -184,7 +185,7 @@ mod tests {
             bpmn.execute_transition(&mut marking, 2).unwrap();
         }
 
-        let _sbpmn = bpmn.mine_stochastic_alignment(lang).unwrap();
+        let _sbpmn = bpmn.discover_alignment(lang).unwrap();
         // dbg!(sbpmn);
     }
 }

@@ -36,16 +36,19 @@ const REFINEMENT_MINIMUM_STEP: ConstFraction = ConstFraction::of(1, WEIGHT_RESOL
 const REFINEMENT_MAXIMUM_SWEEPS: usize = 200;
 const OBJECTIVE_TOLERANCE: ConstFraction = ConstFraction::of(1, 1_000_000_000);
 
-/// Optimise transition weights on an event log using (Leemans, Li, Montali, Polyvyanyy, 2024).
-pub trait CIBDOStochasticMinerLPN {
-    fn mine_cibdo_stochastic_lpn(
-        self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> Result<StochasticLabelledPetriNet>;
+/// Annotate stochastic information such that it optimises a conformance measure using (Leemans, Li, Montali, Polyvyanyy, 2024).
+pub trait DiscoverCIBDO {
+    type T;
+
+    /// Annotate stochastic information such that it optimises a conformance measure using (Leemans, Li, Montali, Polyvyanyy, 2024).
+    fn discover_cibdo(self, language: Box<dyn EbiTraitFiniteStochasticLanguage>)
+        -> Result<Self::T>;
 }
 
-impl CIBDOStochasticMinerLPN for LabelledPetriNet {
-    fn mine_cibdo_stochastic_lpn(
+impl DiscoverCIBDO for LabelledPetriNet {
+    type T = StochasticLabelledPetriNet;
+
+    fn discover_cibdo(
         mut self,
         log: Box<dyn EbiTraitFiniteStochasticLanguage>,
     ) -> Result<StochasticLabelledPetriNet> {
@@ -1147,7 +1150,7 @@ mod tests {
 
     use ebi_objects::{FiniteStochasticLanguage, LabelledPetriNet};
 
-    use crate::techniques::cibdo_stochastic_miner::CIBDOStochasticMinerLPN;
+    use crate::techniques::discover_cibdo::DiscoverCIBDO;
 
     #[test]
     fn lpn_uniform() {
@@ -1158,8 +1161,7 @@ mod tests {
         let slang: Box<FiniteStochasticLanguage> =
             Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
 
-        let slpn: ebi_objects::StochasticLabelledPetriNet =
-            lpn.mine_cibdo_stochastic_lpn(slang).unwrap();
+        let slpn: ebi_objects::StochasticLabelledPetriNet = lpn.discover_cibdo(slang).unwrap();
         let fout = fs::read_to_string("testfiles/caise24_concurrency.slpn").unwrap();
 
         assert_eq!(fout, slpn.to_string())

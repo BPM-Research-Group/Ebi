@@ -11,10 +11,8 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{
-        prefix_tree_miner::{PrefixTreeMinerDFA, PrefixTreeMinerTree},
-        split_miner::{SplitMiner, SplitMinerParameters},
-        trace_model_miner::TraceModelMinerTree,
-        InductiveMiner, InductiveMinerWithFrequencies, {FlowerMinerDFA, FlowerMinerTree},
+        InductiveMiner, InductiveMinerWithFrequencies, MinePrefixTree, MineTraceModel, SplitMiner,
+        SplitMinerParameters, {FlowerMinerDFA, FlowerMinerTree},
     },
 };
 use ebi_objects::{
@@ -149,7 +147,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_TREE_DFA: EbiCommand = EbiCommand::Command
     execute: |mut inputs, _| {
         let lpn = inputs.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
         Ok(EbiOutput::Object(EbiObject::DeterministicFiniteAutomaton(
-            lpn.mine_prefix_tree_dfa(),
+            lpn.to_prefix_tree_dfa(),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::DeterministicFiniteAutomaton),
@@ -169,7 +167,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_TREE_TREE: EbiCommand = EbiCommand::Comman
     execute: |mut inputs, _| {
         let lpn = inputs.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
         Ok(EbiOutput::Object(EbiObject::ProcessTree(
-            lpn.mine_prefix_tree_tree(),
+            lpn.to_prefix_tree(),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::ProcessTree),
@@ -189,7 +187,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_TRACE_MODEL: EbiCommand = EbiCommand::Comm
     execute: |mut inputs, _| {
         let lpn = inputs.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
         Ok(EbiOutput::Object(EbiObject::ProcessTree(
-            lpn.mine_trace_model_tree(),
+            lpn.mine_trace_model(),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::ProcessTree),

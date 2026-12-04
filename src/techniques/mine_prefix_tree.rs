@@ -6,16 +6,17 @@ use ebi_objects::{
 use fnv::FnvBuildHasher;
 use std::collections::HashMap;
 
-pub trait PrefixTreeMinerDFA {
-    fn mine_prefix_tree_dfa(&self) -> DeterministicFiniteAutomaton;
+/// Mine a prefix tree of a language.
+pub trait MinePrefixTree {
+    /// Returns a prefix tree of an event log as a DFA.
+    fn to_prefix_tree_dfa(&self) -> DeterministicFiniteAutomaton;
+
+    /// Returns a prefix tree of an event log.
+    fn to_prefix_tree(&self) -> ProcessTree;
 }
 
-pub trait PrefixTreeMinerTree {
-    fn mine_prefix_tree_tree(&self) -> ProcessTree;
-}
-
-impl PrefixTreeMinerDFA for dyn EbiTraitFiniteLanguage {
-    fn mine_prefix_tree_dfa(&self) -> DeterministicFiniteAutomaton {
+impl MinePrefixTree for dyn EbiTraitFiniteLanguage {
+    fn to_prefix_tree_dfa(&self) -> DeterministicFiniteAutomaton {
         let mut result = DeterministicFiniteAutomaton::default();
         result.set_activity_key(self.activity_key().clone());
 
@@ -35,10 +36,8 @@ impl PrefixTreeMinerDFA for dyn EbiTraitFiniteLanguage {
 
         result
     }
-}
 
-impl PrefixTreeMinerTree for dyn EbiTraitFiniteLanguage {
-    fn mine_prefix_tree_tree(&self) -> ProcessTree {
+    fn to_prefix_tree(&self) -> ProcessTree {
         if self.number_of_traces().is_zero() {
             //empty language; return empty tree
             return ProcessTree::default();

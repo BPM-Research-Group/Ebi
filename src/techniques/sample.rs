@@ -21,11 +21,15 @@ use rand::RngExt;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 use std::collections::hash_map::Entry;
 
-pub trait Sampler {
+/// Sample a stochastic language.
+pub trait Sample {
+    /// Sample a language.
     fn sample(&self, number_of_traces: usize) -> Result<FiniteStochasticLanguage>;
 }
 
-pub trait PartiallyOrderedSampler {
+/// Sample a partially ordered stochastic language.
+pub trait SamplePartiallyOrdered {
+    /// Sample a partially ordered language.
     fn sample_partially_ordered(
         &self,
         number_of_traces: usize,
@@ -37,7 +41,7 @@ pub trait Resampler {
     fn resample(&self, cache: &FractionRandomCache, number_of_traces: usize) -> Vec<Fraction>;
 }
 
-impl Sampler for EbiTraitStochasticSemantics {
+impl Sample for EbiTraitStochasticSemantics {
     fn sample(&self, number_of_traces: usize) -> Result<FiniteStochasticLanguage> {
         match self {
             EbiTraitStochasticSemantics::Marking(s) => s.sample(number_of_traces),
@@ -48,7 +52,7 @@ impl Sampler for EbiTraitStochasticSemantics {
     }
 }
 
-impl Sampler for dyn EbiTraitFiniteStochasticLanguage {
+impl Sample for dyn EbiTraitFiniteStochasticLanguage {
     fn sample(&self, number_of_traces: usize) -> Result<FiniteStochasticLanguage> {
         let mut result = FiniteStochasticLanguage::new_hashmap();
 
@@ -73,7 +77,7 @@ impl Sampler for dyn EbiTraitFiniteStochasticLanguage {
     }
 }
 
-impl PartiallyOrderedSampler for StochasticBusinessProcessModelAndNotation {
+impl SamplePartiallyOrdered for StochasticBusinessProcessModelAndNotation {
     fn sample_partially_ordered(
         &self,
         number_of_traces: usize,
@@ -97,7 +101,7 @@ impl PartiallyOrderedSampler for StochasticBusinessProcessModelAndNotation {
     }
 }
 
-impl<T, State> Sampler for T
+impl<T, State> Sample for T
 where
     T: StochasticSemantics<StoSemState = State> + ?Sized,
     State: Displayable,
@@ -228,7 +232,7 @@ impl Resampler for dyn EbiTraitFiniteStochasticLanguage {
     }
 }
 
-impl Sampler for EbiTraitStochasticPartiallyOrderedSemantics {
+impl Sample for EbiTraitStochasticPartiallyOrderedSemantics {
     fn sample(&self, number_of_traces: usize) -> Result<FiniteStochasticLanguage> {
         match self {
             EbiTraitStochasticPartiallyOrderedSemantics::BPMNMarking(bpmn) => {
@@ -238,7 +242,7 @@ impl Sampler for EbiTraitStochasticPartiallyOrderedSemantics {
     }
 }
 
-impl Sampler
+impl Sample
     for dyn StochasticPartiallyOrderedSemantics<
         StoPOSemState = BPMNMarking,
         SemState = BPMNMarking,
@@ -323,7 +327,7 @@ mod tests {
     use ebi_objects::{FiniteStochasticLanguage, StochasticDirectlyFollowsModel};
     use std::fs;
 
-    use super::Sampler;
+    use super::Sample;
 
     #[test]
     fn sample_finite_stochastic_language() {
@@ -375,7 +379,7 @@ mod tests {
 
     #[cfg(test)]
     pub mod tests {
-        use crate::techniques::sample::Sampler;
+        use crate::techniques::sample::Sample;
         use ebi_objects::StochasticNondeterministicFiniteAutomaton;
         use std::fs;
 

@@ -4,7 +4,7 @@ use crate::{
         ebi_input::EbiInputType,
         ebi_output::{EbiOutput, EbiOutputType},
     },
-    techniques::reduce::ReduceLanguageEquivalently,
+    techniques::ReduceLanguageEquivalently,
 };
 use ebi_objects::{EbiObject, EbiObjectType, LabelledPetriNet, ProcessTree};
 

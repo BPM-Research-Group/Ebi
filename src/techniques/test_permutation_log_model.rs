@@ -2,7 +2,7 @@ use crate::{
     ebi_framework::ebi_command::EbiCommand,
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage, EbiTraitStochasticSemantics},
     techniques::{
-        earth_movers_stochastic_conformance::EarthMoversStochasticConformance, sample::Sampler,
+        earth_movers_stochastic_conformance::EarthMoversStochasticConformance, sample::Sample,
     },
 };
 use ebi_objects::{
@@ -14,7 +14,8 @@ use ebi_objects::{
 use rand::seq::index;
 use std::collections::HashSet;
 
-pub trait PermutationTestLogModel {
+/// Perform a permutation test on the hypothesis that this log and the stochastic model are derived from identical processes, using (Britzelmaier, Pitsch, Leemans, 2026).
+pub trait TestPermutationLogModel {
     /// Perform a permutation test on the hypothesis that this log and the
     /// stochastic model are derived from identical processes, and return the
     /// p-value and whether the hypothesis was sustained.
@@ -30,7 +31,7 @@ pub trait PermutationTestLogModel {
     ) -> Result<(Fraction, bool)>;
 }
 
-impl PermutationTestLogModel for dyn EbiTraitEventLog {
+impl TestPermutationLogModel for dyn EbiTraitEventLog {
     fn permutation_test_log_model(
         &mut self,
         model: &mut EbiTraitStochasticSemantics,

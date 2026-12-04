@@ -17,7 +17,11 @@ use std::sync::{
     Arc,
 };
 
-pub trait PermutationTest {
+/// Test the hypothesis that the two languages are derived from a different underlying process, using (Britzelmaier, Pitsch, Leemans, 2026).
+pub trait TestPermutation {
+    /// Tests the hypothesis that the two languages are derived from a different underlying process, using (Britzelmaier, Pitsch, Leemans, 2026).
+    ///
+    /// Returns the p-value and whether the hypothesis was sustained.
     fn permutation_test(
         &mut self,
         other: &mut dyn EbiTraitFiniteStochasticLanguage,
@@ -26,7 +30,7 @@ pub trait PermutationTest {
     ) -> Result<(Fraction, bool)>;
 }
 
-impl PermutationTest for dyn EbiTraitFiniteStochasticLanguage {
+impl TestPermutation for dyn EbiTraitFiniteStochasticLanguage {
     fn permutation_test(
         &mut self,
         other: &mut dyn EbiTraitFiniteStochasticLanguage,

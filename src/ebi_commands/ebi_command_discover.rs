@@ -8,16 +8,8 @@ use crate::{
     },
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage},
     techniques::{
-        occurrences_stochastic_miner::{
-            OccurrencesStochasticMinerBPMN, OccurrencesStochasticMinerLPN,
-            OccurrencesStochasticMinerTree,
-        },
-        random_stochastic_miner::{RandomMinerSBPMN, RandomMinerSTREE},
-        uniform_stochastic_miner::{
-            UniformStochasticBusinessProcessModelAndNotation, UniformStochasticMinerLPN,
-            UniformStochasticMinerTree,
-        },
-        Alergia, AlignmentMiner, CIBDOStochasticMinerLPN, DirectlyFollowsModelMinerFiltering,
+        DiscoverAlergia, DiscoverAlignment, DiscoverCIBDO, DiscoverDirectlyFollowsFiltering,
+        DiscoverOccurrence, DiscoverRandom, DiscoverUniform,
     },
 };
 use ebi_objects::{
@@ -84,12 +76,12 @@ pub const EBI_DISCOVER_ALIGNMENTS: EbiCommand = EbiCommand::Group {
     explanation_long: Some(
         "Give each transition a weight that matches the aligned occurrences of its label. The model must be livelock-free.",
     ),
-    children: &[&EBI_DISCOVER_ALIGNMENTS_BPMN, &EBI_DISCOVER_ALIGNMENTS_SLPN],
+    children: &[&EBI_DISCOVER_ALIGNMENTS_BPMN, &EBI_DISCOVER_ALIGNMENTS_LPN],
 };
 
 pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
-    name_short: "sbpmn",
-    name_long: Some("stochastic-business-process-model-and-notation"),
+    name_short: "bpmn",
+    name_long: Some("business-process-model-and-notation"),
     explanation_short: "Give each transition a weight that matches the aligned occurrences of its label.",
     explanation_long: Some(
         "Give each transition a weight that matches the aligned occurrences of its label. The model must be livelock-free.",
@@ -117,7 +109,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
             .to_type::<BusinessProcessModelAndNotation>()?;
         Ok(EbiOutput::Object(
             EbiObject::StochasticBusinessProcessModelAndNotation(
-                bpmn.mine_stochastic_alignment(language)
+                bpmn.discover_alignment(language)
                     .with_context(|| anyhow!("Discovering using alignments."))?,
             ),
         ))
@@ -127,9 +119,9 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
     ),
 };
 
-pub const EBI_DISCOVER_ALIGNMENTS_SLPN: EbiCommand = EbiCommand::Command {
-    name_short: "slpn",
-    name_long: Some("stochastic-labelled-Petri-nets"),
+pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
+    name_short: "lpn",
+    name_long: Some("labelled-Petri-nets"),
     explanation_short: "Give each transition a weight that matches the aligned occurrences of its label.",
     explanation_long: Some(
         "Give each transition a weight that matches the aligned occurrences of its label. The model must be livelock-free.",
@@ -152,7 +144,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_SLPN: EbiCommand = EbiCommand::Command {
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
-            lpn.mine_stochastic_alignment(language)?,
+            lpn.discover_alignment(language)?,
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
@@ -181,7 +173,7 @@ pub const EBI_DISCOVER_CIBDO: EbiCommand = EbiCommand::Command {
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
-            lpn.mine_cibdo_stochastic_lpn(language)?,
+            lpn.discover_cibdo(language)?,
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
@@ -220,12 +212,12 @@ pub const EBI_DISCOVER_DIRECTLY_FOLLOWS: EbiCommand = EbiCommand::Command {
         match lang {
             EbiInput::Trait(EbiTraitObject::EventLog(mut log), _) => {
                 Ok(EbiOutput::Object(EbiObject::DirectlyFollowsGraph(
-                    log.mine_directly_follows_model_filtering(&minimum_fitness)?,
+                    log.discover_directly_follows(&minimum_fitness)?,
                 )))
             }
             EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(mut slang), _) => {
                 Ok(EbiOutput::Object(EbiObject::DirectlyFollowsGraph(
-                    slang.mine_directly_follows_model_filtering(&minimum_fitness)?,
+                    slang.discover_directly_follows(&minimum_fitness)?,
                 )))
             }
             _ => Err(anyhow!(
@@ -242,15 +234,15 @@ pub const EBI_DISCOVER_OCCURRENCE: EbiCommand = EbiCommand::Group {
     explanation_short: "Give each transition a weight that matches the occurrences of its label; silent transitions get a weight of 1.",
     explanation_long: None,
     children: &[
-        &EBI_DISCOVER_OCCURRENCE_SBPMN,
-        &EBI_DISCOVER_OCCURRENCE_SLPN,
-        &EBI_DISCOVER_OCCURRENCE_SPTREE,
+        &EBI_DISCOVER_OCCURRENCE_BPMN,
+        &EBI_DISCOVER_OCCURRENCE_LPN,
+        &EBI_DISCOVER_OCCURRENCE_TREE,
     ],
 };
 
-pub const EBI_DISCOVER_OCCURRENCE_SBPMN: EbiCommand = EbiCommand::Command {
-    name_short: "sbpmn",
-    name_long: Some("stochastic-business-process-model-and-notation"),
+pub const EBI_DISCOVER_OCCURRENCE_BPMN: EbiCommand = EbiCommand::Command {
+    name_short: "bpmn",
+    name_long: Some("business-process-model-and-notation"),
     explanation_short: "Give each sequence flow to a task a weight that matches the occurrences of its label; other sequence flows get a weight of 1.",
     explanation_long: None,
     latex_link: Some("~\\cite{DBLP:conf/icpm/BurkeLW20}"),
@@ -276,7 +268,7 @@ pub const EBI_DISCOVER_OCCURRENCE_SBPMN: EbiCommand = EbiCommand::Command {
             .to_type::<BusinessProcessModelAndNotation>()?;
         Ok(EbiOutput::Object(
             EbiObject::StochasticBusinessProcessModelAndNotation(
-                bpmn.mine_occurrences_stochastic_bpmn(language)?,
+                bpmn.discover_occurrence(language),
             ),
         ))
     },
@@ -285,9 +277,9 @@ pub const EBI_DISCOVER_OCCURRENCE_SBPMN: EbiCommand = EbiCommand::Command {
     ),
 };
 
-pub const EBI_DISCOVER_OCCURRENCE_SLPN: EbiCommand = EbiCommand::Command {
-    name_short: "slpn",
-    name_long: Some("stochastic-labelled-Petri-net"),
+pub const EBI_DISCOVER_OCCURRENCE_LPN: EbiCommand = EbiCommand::Command {
+    name_short: "lpn",
+    name_long: Some("labelled-Petri-net"),
     explanation_short: "Give each transition a weight that matches the occurrences of its label; silent transitions get a weight of 1.",
     explanation_long: None,
     latex_link: Some("~\\cite{DBLP:conf/icpm/BurkeLW20}"),
@@ -308,15 +300,15 @@ pub const EBI_DISCOVER_OCCURRENCE_SLPN: EbiCommand = EbiCommand::Command {
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
-            lpn.mine_occurrences_stochastic_lpn(language),
+            lpn.discover_occurrence(language),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
 };
 
-pub const EBI_DISCOVER_OCCURRENCE_SPTREE: EbiCommand = EbiCommand::Command {
-    name_short: "sptree",
-    name_long: Some("stochastic-process-tree"),
+pub const EBI_DISCOVER_OCCURRENCE_TREE: EbiCommand = EbiCommand::Command {
+    name_short: "tree",
+    name_long: Some("process-tree"),
     explanation_short: "Give each leaf a weight that matches the occurrences of its label; silent leaves get a weight of 1.",
     explanation_long: None,
     latex_link: Some("~\\cite{DBLP:conf/icpm/BurkeLW20}"),
@@ -337,7 +329,7 @@ pub const EBI_DISCOVER_OCCURRENCE_SPTREE: EbiCommand = EbiCommand::Command {
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let lpn = inputs.remove(0).to_type::<ProcessTree>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticProcessTree(
-            lpn.mine_occurrences_stochastic_tree(language),
+            lpn.discover_occurrence(language),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),
@@ -350,15 +342,15 @@ pub const EBI_DISCOVER_RANDOM: EbiCommand = EbiCommand::Group {
         "Give each transition a random weight between 0 (exclusive) and 1 (inclusive).",
     explanation_long: None,
     children: &[
-        &EBI_DISCOVER_RANDOM_SBPMN,
-        &EBI_DISCOVER_RANDOM_SLPN,
-        &EBI_DISCOVER_RANDOM_SPTREE,
+        &EBI_DISCOVER_RANDOM_BPMN,
+        &EBI_DISCOVER_RANDOM_LPN,
+        &EBI_DISCOVER_RANDOM_TREE,
     ],
 };
 
-pub const EBI_DISCOVER_RANDOM_SBPMN: EbiCommand = EbiCommand::Command {
-    name_short: "sbpmn",
-    name_long: Some("stochastic-business-process-model-and-notation"),
+pub const EBI_DISCOVER_RANDOM_BPMN: EbiCommand = EbiCommand::Command {
+    name_short: "bpmn",
+    name_long: Some("business-process-model-and-notation"),
     explanation_short:
         "Give each sequence flow a random weight between 0 (exclusive) and 1 (inclusive).",
     explanation_long: None,
@@ -376,9 +368,7 @@ pub const EBI_DISCOVER_RANDOM_SBPMN: EbiCommand = EbiCommand::Command {
             .to_type::<BusinessProcessModelAndNotation>()?;
         Ok(EbiOutput::Object(
             EbiObject::StochasticBusinessProcessModelAndNotation(
-                bpmn.mine_random_stochastic_business_process_model_and_notation(
-                    Fraction::random_seed(),
-                )?,
+                bpmn.discover_random(Fraction::random_seed()),
             ),
         ))
     },
@@ -387,9 +377,9 @@ pub const EBI_DISCOVER_RANDOM_SBPMN: EbiCommand = EbiCommand::Command {
     ),
 };
 
-pub const EBI_DISCOVER_RANDOM_SLPN: EbiCommand = EbiCommand::Command {
-    name_short: "slpn",
-    name_long: Some("stochastic-labelled-Petri-net"),
+pub const EBI_DISCOVER_RANDOM_LPN: EbiCommand = EbiCommand::Command {
+    name_short: "lpn",
+    name_long: Some("labelled-Petri-net"),
     explanation_short:
         "Give each transition a random weight between 0 (exclusive) and 1 (inclusive).",
     explanation_long: None,
@@ -402,15 +392,15 @@ pub const EBI_DISCOVER_RANDOM_SLPN: EbiCommand = EbiCommand::Command {
     execute: |mut inputs, _| {
         let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
-            lpn.mine_uniform_stochastic_lpn(),
+            lpn.discover_random(Fraction::random_seed()),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
 };
 
-pub const EBI_DISCOVER_RANDOM_SPTREE: EbiCommand = EbiCommand::Command {
-    name_short: "sptree",
-    name_long: Some("stochastic-process-tree"),
+pub const EBI_DISCOVER_RANDOM_TREE: EbiCommand = EbiCommand::Command {
+    name_short: "tree",
+    name_long: Some("process-tree"),
     explanation_short: "Give each leaf a random weight between 0 (exclusive) and 1 (inclusive).",
     explanation_long: None,
     latex_link: None,
@@ -422,7 +412,7 @@ pub const EBI_DISCOVER_RANDOM_SPTREE: EbiCommand = EbiCommand::Command {
     execute: |mut inputs, _| {
         let tree = inputs.remove(0).to_type::<ProcessTree>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticProcessTree(
-            tree.mine_random_stochastic_process_tree(Fraction::random_seed()),
+            tree.discover_random(Fraction::random_seed()),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),
@@ -434,55 +424,15 @@ pub const EBI_DISCOVER_UNIFORM: EbiCommand = EbiCommand::Group {
     explanation_short: "Give each transition a weight of 1.",
     explanation_long: None,
     children: &[
-        &EBI_DISCOVER_UNIFORM_SBPMN,
-        &EBI_DISCOVER_UNIFORM_SLPN,
-        &EBI_DISCOVER_UNIFORM_SPTREE,
+        &EBI_DISCOVER_UNIFORM_BPMN,
+        &EBI_DISCOVER_UNIFORM_LPN,
+        &EBI_DISCOVER_UNIFORM_TREE,
     ],
 };
 
-pub const EBI_DISCOVER_UNIFORM_SLPN: EbiCommand = EbiCommand::Command {
-    name_short: "slpn",
-    name_long: Some("stochastic-labelled-Petri-net"),
-    explanation_short: "Give each transition a weight of 1.",
-    explanation_long: None,
-    latex_link: None,
-    cli_command: None,
-    exact_arithmetic: true,
-    input_types: &[&[&EbiInputType::Object(EbiObjectType::LabelledPetriNet)]],
-    input_names: &["LPN"],
-    input_helps: &["A labelled Petri net."],
-    execute: |mut inputs, _| {
-        let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
-        Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
-            lpn.mine_uniform_stochastic_lpn(),
-        )))
-    },
-    output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
-};
-
-pub const EBI_DISCOVER_UNIFORM_SPTREE: EbiCommand = EbiCommand::Command {
-    name_short: "sptree",
-    name_long: Some("stochastic-process-tree"),
-    explanation_short: "Give each leaf a weight of 1 in a process tree.",
-    explanation_long: None,
-    latex_link: None,
-    cli_command: None,
-    exact_arithmetic: true,
-    input_types: &[&[&EbiInputType::Object(EbiObjectType::ProcessTree)]],
-    input_names: &["TREE"],
-    input_helps: &["A process tree."],
-    execute: |mut inputs, _| {
-        let tree = inputs.remove(0).to_type::<ProcessTree>()?;
-        Ok(EbiOutput::Object(EbiObject::StochasticProcessTree(
-            tree.mine_uniform_stochastic_tree(),
-        )))
-    },
-    output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),
-};
-
-pub const EBI_DISCOVER_UNIFORM_SBPMN: EbiCommand = EbiCommand::Command {
-    name_short: "sbpmn",
-    name_long: Some("stochastic-business-process-model-and-notation"),
+pub const EBI_DISCOVER_UNIFORM_BPMN: EbiCommand = EbiCommand::Command {
+    name_short: "bpmn",
+    name_long: Some("business-process-model-and-notation"),
     explanation_short: "Give each sequence flow a weight of 1.",
     explanation_long: None,
     latex_link: None,
@@ -498,12 +448,50 @@ pub const EBI_DISCOVER_UNIFORM_SBPMN: EbiCommand = EbiCommand::Command {
             .remove(0)
             .to_type::<BusinessProcessModelAndNotation>()?;
         Ok(EbiOutput::Object(
-            EbiObject::StochasticBusinessProcessModelAndNotation(
-                bpmn.mine_uniform_stochastic_business_process_model_and_notation()?,
-            ),
+            EbiObject::StochasticBusinessProcessModelAndNotation(bpmn.discover_uniform()),
         ))
     },
     output_type: &EbiOutputType::ObjectType(
         EbiObjectType::StochasticBusinessProcessModelAndNotation,
     ),
+};
+
+pub const EBI_DISCOVER_UNIFORM_LPN: EbiCommand = EbiCommand::Command {
+    name_short: "lpn",
+    name_long: Some("labelled-Petri-net"),
+    explanation_short: "Give each transition a weight of 1.",
+    explanation_long: None,
+    latex_link: None,
+    cli_command: None,
+    exact_arithmetic: true,
+    input_types: &[&[&EbiInputType::Object(EbiObjectType::LabelledPetriNet)]],
+    input_names: &["LPN"],
+    input_helps: &["A labelled Petri net."],
+    execute: |mut inputs, _| {
+        let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
+        Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
+            lpn.discover_uniform(),
+        )))
+    },
+    output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
+};
+
+pub const EBI_DISCOVER_UNIFORM_TREE: EbiCommand = EbiCommand::Command {
+    name_short: "tree",
+    name_long: Some("process-tree"),
+    explanation_short: "Give each leaf a weight of 1 in a process tree.",
+    explanation_long: None,
+    latex_link: None,
+    cli_command: None,
+    exact_arithmetic: true,
+    input_types: &[&[&EbiInputType::Object(EbiObjectType::ProcessTree)]],
+    input_names: &["TREE"],
+    input_helps: &["A process tree."],
+    execute: |mut inputs, _| {
+        let tree = inputs.remove(0).to_type::<ProcessTree>()?;
+        Ok(EbiOutput::Object(EbiObject::StochasticProcessTree(
+            tree.discover_uniform(),
+        )))
+    },
+    output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),
 };

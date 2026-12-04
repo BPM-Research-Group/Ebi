@@ -7,7 +7,9 @@ use ebi_objects::{
     HasActivityKey, TranslateActivityKey,
 };
 
+/// Calculate the Earth Movers Stochastic Conformance (EMSC) between two stochastic partially ordered languages, using (Leemans, Brockhoff, van der Aalst, Polyvyanyy, 2025).
 pub trait PartiallyOrderedEarthMoversStochasticConformance {
+    /// Returns the Earth Movers Stochastic Conformance (EMSC) between two stochastic partially ordered languages, using (Leemans, Brockhoff, van der Aalst, Polyvyanyy, 2025).
     fn partially_ordered_earth_movers_stochastic_conformance(
         &mut self,
         lang_b: &mut FiniteStochasticPartiallyOrderedLanguage,

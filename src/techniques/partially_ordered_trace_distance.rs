@@ -8,7 +8,8 @@ use itertools::Itertools;
 use pathfinding::prelude::astar;
 use std::fmt::{Debug, Display};
 
-pub trait PartiallyOrderedTraceDistance {
+/// Compute the distance between two partially ordered traces.
+pub trait TraceDistancePartiallyOrdered {
     /// Applies a generalisation of the Levenshtein distance: returns the minimum number of insertions, deletions and substitutions that is necessary to transform one trace into the other.
     fn partially_ordered_trace_distance(&self, other: &PartiallyOrderedTrace) -> usize;
 
@@ -20,7 +21,7 @@ pub trait PartiallyOrderedTraceDistance {
     ) -> Fraction;
 }
 
-impl PartiallyOrderedTraceDistance for Vec<Activity> {
+impl TraceDistancePartiallyOrdered for Vec<Activity> {
     fn partially_ordered_trace_distance(&self, other: &PartiallyOrderedTrace) -> usize {
         //initial synchronous product state
         let initial_po_marking = PartiallyOrderedTraceMarking::from_trace(other);
@@ -82,7 +83,7 @@ impl PartiallyOrderedTraceDistance for Vec<Activity> {
     }
 }
 
-impl PartiallyOrderedTraceDistance for PartiallyOrderedTrace {
+impl TraceDistancePartiallyOrdered for PartiallyOrderedTrace {
     fn partially_ordered_trace_distance(&self, other: &PartiallyOrderedTrace) -> usize {
         //initial synchronous product state
         let marking_self = PartiallyOrderedTraceMarking::from_trace(self);
@@ -208,7 +209,7 @@ impl Display for PartiallyOrderedTraceMarking {
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::partially_ordered_trace_distance::PartiallyOrderedTraceDistance;
+    use crate::techniques::partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One, Zero},
         FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage, HasActivityKey,
