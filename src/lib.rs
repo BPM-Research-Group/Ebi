@@ -325,10 +325,15 @@ pub mod techniques {
     mod analyse_edge_difference;
     mod analyse_entropy;
     mod analyse_medoid;
+    mod analyse_non_stochastic_any_traces;
+    mod analyse_non_stochastic_bounded;
+    mod analyse_non_stochastic_empty_trace;
+    mod analyse_non_stochastic_executions;
+    mod analyse_non_stochastic_infinitely_many_traces;
+    mod analyse_non_stochastic_medoid;
+    mod analyse_non_stochastic_timestamps_ordered;
     mod analyse_probability_query;
-    mod any_traces;
     mod association;
-    mod bounded;
     mod chi_square_stochastic_conformance;
     mod directly_follows_graph_abstractor;
     mod discover_alergia;
@@ -356,10 +361,8 @@ pub mod techniques {
     mod earth_movers_stochastic_conformance_exact;
     #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
     mod earth_movers_stochastic_conformance_f64;
-    mod empty_trace;
     mod entropic_relevance;
     mod escaping_edges_precision;
-    mod executions;
     mod explain_trace;
     mod filter_stochastic_trace;
     pub(crate) mod filter_trace;
@@ -367,10 +370,8 @@ pub mod techniques {
     mod fitting_traces;
     mod gain_precision_recall;
     mod hellinger_stochastic_conformance;
-    mod infinitely_many_traces;
     mod jensen_shannon_stochastic_conformance;
     mod livelock;
-    mod medoid_non_stochastic;
     mod non_decreasing_livelock;
     mod partially_ordered_earth_movers_stochastic_conformance;
     mod partially_ordered_trace_distance;
@@ -385,7 +386,6 @@ pub mod techniques {
     mod test_bootstrap;
     mod test_permutation;
     mod test_permutation_log_model;
-    mod timestamps_ordered;
     mod trace_probability;
     mod unit_earth_movers_stochastic_conformance;
 
@@ -397,10 +397,15 @@ pub mod techniques {
     pub use analyse_edge_difference::AnalyseEdgeDifference;
     pub use analyse_entropy::AnalyseEntropy;
     pub use analyse_medoid::AnalyseMedoid;
+    pub use analyse_non_stochastic_any_traces::HasAnyTraces;
+    pub use analyse_non_stochastic_bounded::AnalyseNonStochasticIsBounded;
+    pub use analyse_non_stochastic_empty_trace::AnalyseNonStochasticHasEmptyTrace;
+    pub use analyse_non_stochastic_executions::AnalyseNonStochasticFindExecutions;
+    pub use analyse_non_stochastic_infinitely_many_traces::AnalyseNonStochasticHasInfinitelyManyTraces;
+    pub use analyse_non_stochastic_medoid::AnalyseNonStochasticMedoidNonStochastic;
+    pub use analyse_non_stochastic_timestamps_ordered::AnalyseNonStochasticAreTimestampsOrdered;
     pub use analyse_probability_query::AnalyseProbabilityQuery;
-    pub use any_traces::AnyTraces;
     pub use association::Associations;
-    pub use bounded::Bounded;
     pub use chi_square_stochastic_conformance::ChiSquareStochasticConformance;
     pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
     pub use discover_alergia::DiscoverAlergia;
@@ -423,10 +428,8 @@ pub mod techniques {
     pub use discover_random::DiscoverRandom;
     pub use discover_uniform::DiscoverUniform;
     pub use earth_movers_stochastic_conformance::EarthMoversStochasticConformance;
-    pub use empty_trace::HasEmptyTrace;
     pub use entropic_relevance::EntropicRelvance;
     pub use escaping_edges_precision::EscapingEdgesPrecision;
-    pub use executions::FindExecutions;
     pub use explain_trace::ExplainTrace;
     pub use filter_stochastic_trace::FilterStochasticTraces;
     pub use filter_trace::FilterTrace;
@@ -434,10 +437,8 @@ pub mod techniques {
     pub use fitting_traces::FittingTraces;
     pub use gain_precision_recall::PotentialGainRecallPrecision;
     pub use hellinger_stochastic_conformance::HellingerStochasticConformance;
-    pub use infinitely_many_traces::HasInfinitelyManyTraces;
     pub use jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance;
     pub use livelock::{IsPartOfLivelock, LiveLockCache};
-    pub use medoid_non_stochastic::MedoidNonStochastic;
     pub use non_decreasing_livelock::NonDecreasingLivelock;
     pub use partially_ordered_earth_movers_stochastic_conformance::PartiallyOrderedEarthMoversStochasticConformance;
     pub use partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
@@ -456,7 +457,6 @@ pub mod techniques {
     pub use test_bootstrap::{TestBootstrap, TestBootstrapCategoricalAttribute};
     pub use test_permutation::TestPermutation;
     pub use test_permutation_log_model::TestPermutationLogModel;
-    pub use timestamps_ordered::TimestampsOrdered;
     pub use unit_earth_movers_stochastic_conformance::UnitEarthMoversStochasticConformance;
 }
 

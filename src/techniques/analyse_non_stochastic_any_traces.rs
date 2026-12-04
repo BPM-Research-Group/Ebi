@@ -21,7 +21,7 @@ use ebi_objects::{
 };
 
 /// Compute whether the struct expresses any traces.
-pub trait AnyTraces {
+pub trait HasAnyTraces {
     type LivState: Displayable;
 
     /**
@@ -30,7 +30,7 @@ pub trait AnyTraces {
     fn any_traces(&self) -> Result<bool>;
 }
 
-impl AnyTraces for ProcessTree {
+impl HasAnyTraces for ProcessTree {
     type LivState = TreeMarking;
 
     fn any_traces(&self) -> Result<bool> {
@@ -38,7 +38,7 @@ impl AnyTraces for ProcessTree {
     }
 }
 
-impl AnyTraces for StochasticProcessTree {
+impl HasAnyTraces for StochasticProcessTree {
     type LivState = TreeMarking;
 
     fn any_traces(&self) -> Result<bool> {
@@ -46,7 +46,7 @@ impl AnyTraces for StochasticProcessTree {
     }
 }
 
-impl AnyTraces for PartiallyOrderedWorkflowLanguage {
+impl HasAnyTraces for PartiallyOrderedWorkflowLanguage {
     type LivState = TreeMarking;
 
     fn any_traces(&self) -> Result<bool> {
@@ -54,7 +54,7 @@ impl AnyTraces for PartiallyOrderedWorkflowLanguage {
     }
 }
 
-impl AnyTraces for EventLogOcel {
+impl HasAnyTraces for EventLogOcel {
     type LivState = usize;
 
     fn any_traces(&self) -> Result<bool> {
@@ -67,7 +67,7 @@ impl AnyTraces for EventLogOcel {
 
 macro_rules! lang {
     ($t:ident) => {
-        impl AnyTraces for $t {
+        impl HasAnyTraces for $t {
             type LivState = usize;
 
             fn any_traces(&self) -> Result<bool> {
@@ -79,7 +79,7 @@ macro_rules! lang {
 
 macro_rules! lpn {
     ($t:ident) => {
-        impl AnyTraces for $t {
+        impl HasAnyTraces for $t {
             type LivState = LPNMarking;
 
             fn any_traces(&self) -> Result<bool> {
@@ -97,7 +97,7 @@ macro_rules! lpn {
 
 macro_rules! dfm {
     ($t:ident) => {
-        impl AnyTraces for $t {
+        impl HasAnyTraces for $t {
             type LivState = AutomatonState;
 
             fn any_traces(&self) -> Result<bool> {
@@ -141,7 +141,7 @@ mod tests {
         StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,
     };
 
-    use crate::techniques::any_traces::AnyTraces;
+    use crate::techniques::analyse_non_stochastic_any_traces::HasAnyTraces;
 
     #[test]
     fn any_traces_tree() {

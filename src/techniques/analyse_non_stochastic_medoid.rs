@@ -7,7 +7,7 @@ use ebi_objects::{
 use std::sync::Arc;
 
 /// Returns the traces with the least average distance to other traces (disregards probabilities).
-pub trait MedoidNonStochastic {
+pub trait AnalyseNonStochasticMedoidNonStochastic {
     /// Returns the traces with the least average distance to other traces (disregards probabilities).
     fn medoid_non_stochastic(&self, number_of_traces: usize) -> Result<FiniteLanguage>;
 
@@ -15,7 +15,7 @@ pub trait MedoidNonStochastic {
     fn k_medoids_clustering(&self, number_of_clusters: usize) -> Result<FiniteLanguage>;
 }
 
-impl<T> MedoidNonStochastic for T
+impl<T> AnalyseNonStochasticMedoidNonStochastic for T
 where
     T: EbiTraitFiniteLanguage + ?Sized,
 {
@@ -513,7 +513,7 @@ mod tests {
 
     use ebi_objects::FiniteStochasticLanguage;
 
-    use crate::techniques::medoid_non_stochastic::MedoidNonStochastic;
+    use crate::techniques::analyse_non_stochastic_medoid::AnalyseNonStochasticMedoidNonStochastic;
 
     #[test]
     fn non_stochastic_clustering() {

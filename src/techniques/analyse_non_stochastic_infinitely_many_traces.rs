@@ -1,13 +1,13 @@
 use ebi_objects::anyhow::Result;
 
 /// Compute whether the struct has infinitely many traces.
-pub trait HasInfinitelyManyTraces {
+pub trait AnalyseNonStochasticHasInfinitelyManyTraces {
     /// Returns whether the model has infinitely many traces.
     fn infinitely_many_traces(&self) -> Result<bool>;
 }
 
 mod tree {
-    use crate::techniques::HasInfinitelyManyTraces;
+    use crate::techniques::AnalyseNonStochasticHasInfinitelyManyTraces;
     use ebi_objects::{
         anyhow::Result, ebi_objects::partially_ordered_workflow_language::PowlNode,
         strongly_connected_components::StronglyConnectedComponents,
@@ -16,7 +16,7 @@ mod tree {
 
     macro_rules! tree {
         ($t:ident) => {
-            impl HasInfinitelyManyTraces for $t {
+            impl AnalyseNonStochasticHasInfinitelyManyTraces for $t {
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     for node in 0..self.len() {
                         if let Some(ebi_objects::TreeNode::Operator(
@@ -40,7 +40,7 @@ mod tree {
     tree!(ProcessTree);
     tree!(StochasticProcessTree);
 
-    impl HasInfinitelyManyTraces for PartiallyOrderedWorkflowLanguage {
+    impl AnalyseNonStochasticHasInfinitelyManyTraces for PartiallyOrderedWorkflowLanguage {
         fn infinitely_many_traces(&self) -> Result<bool> {
             for (node_index, node) in self.nodes().enumerate() {
                 match node {
@@ -94,7 +94,7 @@ mod tree {
 }
 
 mod lpn {
-    use super::HasInfinitelyManyTraces;
+    use super::AnalyseNonStochasticHasInfinitelyManyTraces;
     use crate::semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics};
     use ebi_objects::{anyhow::Result, LabelledPetriNet, StochasticLabelledPetriNet};
     use fnv::FnvBuildHasher;
@@ -108,7 +108,7 @@ mod lpn {
             /// TODO: livelock check
             /// TODO: unbounded models
             /// TODO: silent loops
-            impl HasInfinitelyManyTraces for $t {
+            impl AnalyseNonStochasticHasInfinitelyManyTraces for $t {
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     let mut graph = CycleGraphLPN::new();
                     let mut queue;
@@ -264,7 +264,7 @@ mod lpn {
 }
 
 pub(super) mod automata {
-    use super::HasInfinitelyManyTraces;
+    use super::AnalyseNonStochasticHasInfinitelyManyTraces;
     use crate::{
         semantics::semantics_trait::Semantics,
         techniques::{livelock::IsPartOfLivelock, reachability::IsReachable},
@@ -280,7 +280,7 @@ pub(super) mod automata {
 
     macro_rules! aut {
         ($type:ty) => {
-            impl HasInfinitelyManyTraces for $type {
+            impl AnalyseNonStochasticHasInfinitelyManyTraces for $type {
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     if self.get_initial_state().is_none() {
                         //no initial state -> no traces -> not infinitely many traces
@@ -361,7 +361,7 @@ mod lang {
             EbiTraitEventLog, EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes,
             EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage,
         },
-        techniques::HasInfinitelyManyTraces,
+        techniques::AnalyseNonStochasticHasInfinitelyManyTraces,
     };
     use ebi_objects::{
         anyhow::Result, EventLog, EventLogEventAttributes, EventLogTraceAttributes, FiniteLanguage,
@@ -370,7 +370,7 @@ mod lang {
 
     macro_rules! lang {
         ($t:ty) => {
-            impl HasInfinitelyManyTraces for $t {
+            impl AnalyseNonStochasticHasInfinitelyManyTraces for $t {
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     Ok(false)
                 }
@@ -389,7 +389,7 @@ mod lang {
     lang!(dyn EbiTraitFiniteLanguage);
     lang!(dyn EbiTraitFiniteStochasticLanguage);
 
-    impl HasInfinitelyManyTraces for FiniteStochasticPartiallyOrderedLanguage {
+    impl AnalyseNonStochasticHasInfinitelyManyTraces for FiniteStochasticPartiallyOrderedLanguage {
         fn infinitely_many_traces(&self) -> Result<bool> {
             Ok(false)
         }
@@ -397,10 +397,10 @@ mod lang {
 }
 
 mod semantics {
-    use crate::{ebi_traits::EbiTraitBoundedSemantics, techniques::HasInfinitelyManyTraces};
+    use crate::{ebi_traits::EbiTraitBoundedSemantics, techniques::AnalyseNonStochasticHasInfinitelyManyTraces};
     use ebi_objects::anyhow::Result;
 
-    impl HasInfinitelyManyTraces for EbiTraitBoundedSemantics {
+    impl AnalyseNonStochasticHasInfinitelyManyTraces for EbiTraitBoundedSemantics {
         fn infinitely_many_traces(&self) -> Result<bool> {
             match self {
                 EbiTraitBoundedSemantics::AutomatonState(sem) => sem.infinitely_many_traces(),
@@ -414,7 +414,7 @@ mod semantics {
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::infinitely_many_traces::HasInfinitelyManyTraces;
+    use crate::techniques::analyse_non_stochastic_infinitely_many_traces::AnalyseNonStochasticHasInfinitelyManyTraces;
     use ebi_objects::{
         AutomatonSemantics, DeterministicFiniteAutomaton, DirectlyFollowsGraph, LabelledPetriNet,
         ProcessTree, StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,

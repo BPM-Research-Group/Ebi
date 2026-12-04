@@ -23,7 +23,7 @@ use std::{
 };
 
 /// Compute the executions between an event log and a model; that is, compute alignments and enrich them with time, resources and other attributes.
-pub trait FindExecutions {
+pub trait AnalyseNonStochasticFindExecutions {
     /// Compute the executions of the event log on the model.
     ///
     /// The log and model will be translated (see [ActivityKey]).
@@ -33,7 +33,7 @@ pub trait FindExecutions {
     ) -> Result<Executions>;
 }
 
-impl FindExecutions for EbiTraitSemantics {
+impl AnalyseNonStochasticFindExecutions for EbiTraitSemantics {
     fn find_executions(
         &mut self,
         log: &mut dyn EbiTraitEventLogEventAttributes,
@@ -49,7 +49,7 @@ impl FindExecutions for EbiTraitSemantics {
     }
 }
 
-impl<T, State> FindExecutions for T
+impl<T, State> AnalyseNonStochasticFindExecutions for T
 where
     T: Semantics<SemState = State, AliState = State> + Send + Sync + ?Sized,
     State: Displayable,
@@ -481,7 +481,7 @@ impl ExecutionsSorter {
 #[cfg(test)]
 mod tests {
     use crate::{
-        ebi_framework::trait_importers::ToSemanticsTrait, techniques::executions::FindExecutions,
+        ebi_framework::trait_importers::ToSemanticsTrait, techniques::analyse_non_stochastic_executions::AnalyseNonStochasticFindExecutions,
     };
     use ebi_objects::{
         ebi_arithmetic::is_exact_globally,

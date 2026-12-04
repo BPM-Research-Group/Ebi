@@ -1,18 +1,19 @@
 use crate::ebi_traits::EbiTraitEventLogEventAttributes;
 use ebi_objects::{anyhow::Result, ebi_objects::executions::Execution, Executions};
 
-pub trait TimestampsOrdered {
-    /// Checks whether that all appearing timestamps are in increasing order.
+/// Compute whether all appearing timestamps are in increasing order.
+pub trait AnalyseNonStochasticAreTimestampsOrdered {
+    /// Returns whether all appearing timestamps are in increasing order.
     fn are_timestamps_ordered(&self) -> Result<bool>;
 }
 
-impl TimestampsOrdered for Executions {
+impl AnalyseNonStochasticAreTimestampsOrdered for Executions {
     fn are_timestamps_ordered(&self) -> Result<bool> {
         self.executions.are_timestamps_ordered()
     }
 }
 
-impl TimestampsOrdered for Vec<Execution> {
+impl AnalyseNonStochasticAreTimestampsOrdered for Vec<Execution> {
     fn are_timestamps_ordered(&self) -> Result<bool> {
         let mut last_timestamp = None;
         for execution in self {
@@ -32,7 +33,7 @@ impl TimestampsOrdered for Vec<Execution> {
     }
 }
 
-impl TimestampsOrdered for dyn EbiTraitEventLogEventAttributes {
+impl AnalyseNonStochasticAreTimestampsOrdered for dyn EbiTraitEventLogEventAttributes {
     fn are_timestamps_ordered(&self) -> Result<bool> {
         if let Some(it) = self.iter_time_and_events() {
             for trace in it {
@@ -62,7 +63,7 @@ impl TimestampsOrdered for dyn EbiTraitEventLogEventAttributes {
 mod tests {
     use crate::{
         ebi_framework::trait_importers::ToEventLogEventAttributesTrait,
-        techniques::timestamps_ordered::TimestampsOrdered,
+        techniques::analyse_non_stochastic_timestamps_ordered::AnalyseNonStochasticAreTimestampsOrdered,
     };
     use ebi_objects::ebi_objects::event_log_event_attributes::EventLogEventAttributes;
     use std::fs::{self};

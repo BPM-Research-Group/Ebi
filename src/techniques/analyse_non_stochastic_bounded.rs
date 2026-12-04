@@ -19,7 +19,7 @@ use ebi_objects::{
 use std::collections::{hash_map::Entry, HashMap};
 
 /// Compute whether the struct has a bounded state space.
-pub trait Bounded {
+pub trait AnalyseNonStochasticIsBounded {
     type LivState: Displayable;
 
     /// Returns whether the model has a bounded state space.
@@ -28,7 +28,7 @@ pub trait Bounded {
 
 macro_rules! TreeMarking {
     ($t:ty) => {
-        impl Bounded for $t {
+        impl AnalyseNonStochasticIsBounded for $t {
             type LivState = TreeMarking;
 
             fn bounded(&self) -> Result<bool> {
@@ -40,7 +40,7 @@ macro_rules! TreeMarking {
 
 macro_rules! LPNMarking {
     ($t:ident) => {
-        impl Bounded for $t {
+        impl AnalyseNonStochasticIsBounded for $t {
             type LivState = LPNMarking;
 
             fn bounded(&self) -> Result<bool> {
@@ -146,7 +146,7 @@ impl CoverabilityGraph {
 
 macro_rules! usize {
     ($t:ident) => {
-        impl Bounded for $t {
+        impl AnalyseNonStochasticIsBounded for $t {
             type LivState = usize;
 
             fn bounded(&self) -> Result<bool> {
@@ -188,7 +188,7 @@ mod tests {
         StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,
     };
 
-    use crate::techniques::bounded::Bounded;
+    use crate::techniques::analyse_non_stochastic_bounded::AnalyseNonStochasticIsBounded;
 
     #[test]
     fn bounded_tree() {

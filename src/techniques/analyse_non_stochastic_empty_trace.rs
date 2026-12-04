@@ -17,7 +17,7 @@ use ebi_objects::{
 use std::collections::{HashSet, VecDeque};
 
 /// Computes whether the struct can express or has the empty traces.
-pub trait HasEmptyTrace {
+pub trait AnalyseNonStochasticHasEmptyTrace {
     /// Returns whether the struct can express or has the empty trace.
     fn has_empty_trace(&self) -> bool;
 }
@@ -25,7 +25,7 @@ pub trait HasEmptyTrace {
 macro_rules! tree {
     ($t:ty, $name:expr) => {
         pastey::paste! {
-            impl HasEmptyTrace for $t {
+            impl AnalyseNonStochasticHasEmptyTrace for $t {
                 fn has_empty_trace(&self) -> bool {
                     if self.is_empty() {
                         false
@@ -62,7 +62,7 @@ tree!(StochasticProcessTree, stochastic_process_tree);
 
 macro_rules! log {
     ($t:ty) => {
-        impl HasEmptyTrace for $t {
+        impl AnalyseNonStochasticHasEmptyTrace for $t {
             fn has_empty_trace(&self) -> bool {
                 self.iter_traces().any(|trace| trace.is_empty())
             }
@@ -85,7 +85,7 @@ log!(dyn EbiTraitFiniteStochasticLanguage);
 log!(dyn EbiTraitEventLogEventAttributes);
 log!(dyn EbiTraitEventLogTraceAttributes);
 
-impl HasEmptyTrace for EbiTraitBoundedSemantics {
+impl AnalyseNonStochasticHasEmptyTrace for EbiTraitBoundedSemantics {
     fn has_empty_trace(&self) -> bool {
         match self {
             EbiTraitBoundedSemantics::AutomatonState(sem) => sem.has_empty_trace(),
@@ -98,7 +98,7 @@ impl HasEmptyTrace for EbiTraitBoundedSemantics {
 
 macro_rules! aut {
     ($t:ty) => {
-        impl HasEmptyTrace for $t {
+        impl AnalyseNonStochasticHasEmptyTrace for $t {
             fn has_empty_trace(&self) -> bool {
                 // For defensive purposes, we traverse all state spaces (some automata may have explicit and implicit termination).
 
@@ -137,39 +137,39 @@ macro_rules! aut {
 aut!(StochasticNondeterministicFiniteAutomaton);
 aut!(NondeterministicFiniteAutomaton);
 
-impl HasEmptyTrace for DirectlyFollowsGraph {
+impl AnalyseNonStochasticHasEmptyTrace for DirectlyFollowsGraph {
     fn has_empty_trace(&self) -> bool {
         self.has_empty_traces()
     }
 }
 
-impl HasEmptyTrace for DirectlyFollowsModel {
+impl AnalyseNonStochasticHasEmptyTrace for DirectlyFollowsModel {
     fn has_empty_trace(&self) -> bool {
         self.empty_traces
     }
 }
 
-impl HasEmptyTrace for StochasticDirectlyFollowsModel {
+impl AnalyseNonStochasticHasEmptyTrace for StochasticDirectlyFollowsModel {
     fn has_empty_trace(&self) -> bool {
         self.empty_traces_weight.is_positive()
     }
 }
 
-impl HasEmptyTrace for DeterministicFiniteAutomaton {
+impl AnalyseNonStochasticHasEmptyTrace for DeterministicFiniteAutomaton {
     fn has_empty_trace(&self) -> bool {
         self.initial_state
             .is_some_and(|state| self.final_states[state])
     }
 }
 
-impl HasEmptyTrace for StochasticDeterministicFiniteAutomaton {
+impl AnalyseNonStochasticHasEmptyTrace for StochasticDeterministicFiniteAutomaton {
     fn has_empty_trace(&self) -> bool {
         self.initial_state
             .is_some_and(|state| self.terminating_probabilities[state].is_positive())
     }
 }
 
-impl HasEmptyTrace for PartiallyOrderedWorkflowLanguage {
+impl AnalyseNonStochasticHasEmptyTrace for PartiallyOrderedWorkflowLanguage {
     fn has_empty_trace(&self) -> bool {
         if self.tree.is_empty() {
             return false;

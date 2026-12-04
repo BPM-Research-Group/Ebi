@@ -11,8 +11,8 @@ use crate::{
         EbiTraitSemantics,
     },
     techniques::{
-        AnyTraces, Bounded, FindExecutions, HasEmptyTrace, HasInfinitelyManyTraces,
-        MedoidNonStochastic, TimestampsOrdered,
+        HasAnyTraces, AnalyseNonStochasticIsBounded, AnalyseNonStochasticFindExecutions, AnalyseNonStochasticHasEmptyTrace, AnalyseNonStochasticHasInfinitelyManyTraces,
+        AnalyseNonStochasticMedoidNonStochastic, AnalyseNonStochasticAreTimestampsOrdered,
     },
 };
 use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType};
