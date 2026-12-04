@@ -8,9 +8,10 @@ use ebi_objects::{
     traits::importable::{Importable, ImporterParameterValues},
     BusinessProcessModelAndNotation, DeterministicFiniteAutomaton, DirectlyFollowsModel, EbiObject,
     EventLog, EventLogCsv, EventLogOcel, EventLogTraceAttributes, EventLogXes, FiniteLanguage,
-    FiniteStochasticLanguage, LabelledPetriNet, LanguageOfAlignments, ProcessTree,
-    StochasticBusinessProcessModelAndNotation, StochasticDeterministicFiniteAutomaton,
-    StochasticDirectlyFollowsModel, StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
+    FiniteStochasticLanguage, LabelledPetriNet, LanguageOfAlignments,
+    NondeterministicFiniteAutomaton, ProcessTree, StochasticBusinessProcessModelAndNotation,
+    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+    StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
     StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
 };
 use pastey::paste;
@@ -85,6 +86,10 @@ import_as_object!(EventLogXes, event_log_xes);
 import_as_object!(EventLogCsv, event_log_csv);
 import_as_object!(EventLogOcel, event_log_ocel);
 import_as_object!(LabelledPetriNet, labelled_petri_net);
+import_as_object!(
+    NondeterministicFiniteAutomaton,
+    nondeterministic_finite_automaton
+);
 import_as_object!(DirectlyFollowsModel, directly_follows_model);
 import_as_object!(
     StochasticDirectlyFollowsModel,

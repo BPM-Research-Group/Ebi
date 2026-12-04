@@ -11,8 +11,8 @@ use crate::{
         EbiTraitStochasticDeterministicSemantics,
     },
     techniques::{
-        medoid, probability_queries::ProbabilityQueries, process_variety::ProcessVariety,
-        CohortAnalysis, Completeness, EdgeDifference, Entropy,
+        probability_queries::ProbabilityQueries, process_variety::ProcessVariety, CohortAnalysis,
+        Completeness, EdgeDifference, Entropy, Medoid,
     },
 };
 use ebi_objects::{
@@ -341,9 +341,9 @@ If there are more than one such trace, an arbitrary one is returned."),
     input_names: &[ "SLANG", "NUMBER_OF_TRACES"],
     input_helps: &[ "Any object with a finite stochastic language.", "The number of traces that should be extracted."],
     execute: |mut objects, _| {
-        let language = objects.remove(0).to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
+        let slang = objects.remove(0).to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let number_of_traces = objects.remove(0).to_type::<usize>()?;
-        let result = medoid::medoid(language.as_ref(), &number_of_traces)?;
+        let result = slang.medoid(*number_of_traces)?;
         Ok(EbiOutput::Object(EbiObject::FiniteLanguage(result)))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteLanguage)

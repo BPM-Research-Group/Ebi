@@ -11,9 +11,8 @@ use crate::{
         EbiTraitSemantics,
     },
     techniques::{
-        medoid_non_stochastic::MedoidNonStochastic, timestamps_ordered::TimestampsOrdered,
-        AnyTraces, Bounded, FindExecutions, HasEmptyTraces, HasEmptyTracesInStateSpace,
-        HasInfinitelyManyTraces,
+        timestamps_ordered::TimestampsOrdered, AnyTraces, Bounded, FindExecutions, HasEmptyTrace,
+        HasInfinitelyManyTraces, MedoidNonStochastic,
     },
 };
 use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType};
@@ -213,26 +212,12 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_EMPTY_TRACES: EbiCommand = EbiCommand::Comm
     latex_link: None,
     cli_command: None,
     exact_arithmetic: true,
-    input_types: &[&[
-        &EbiInputType::Object(EbiObjectType::ProcessTree),
-        &EbiInputType::Trait(EbiTrait::EventLog),
-        &EbiInputType::Trait(EbiTrait::FiniteLanguage),
-        &EbiInputType::Object(EbiObjectType::FiniteStochasticPartiallyOrderedLanguage),
-        &EbiInputType::Trait(EbiTrait::BoundedSemantics),
-    ]],
+    input_types: &[&[&EbiInputType::Trait(EbiTrait::BoundedSemantics)]],
     input_names: &["FILE"],
     input_helps: &["A log or model"],
     execute: |mut objects, _| {
         Ok(EbiOutput::Bool(match objects.remove(0) {
-            EbiInput::Object(EbiObject::ProcessTree(tree), _) => tree.has_empty_traces(),
-            EbiInput::Trait(EbiTraitObject::EventLog(log), _) => log.has_empty_traces(),
-            EbiInput::Trait(EbiTraitObject::FiniteLanguage(lang), _) => lang.has_empty_traces(),
-            EbiInput::Object(EbiObject::FiniteStochasticPartiallyOrderedLanguage(spolang), _) => {
-                spolang.has_empty_traces()
-            }
-            EbiInput::Trait(EbiTraitObject::BoundedSemantics(sem), _) => {
-                sem.has_empty_traces_in_state_space()
-            }
+            EbiInput::Trait(EbiTraitObject::BoundedSemantics(sem), _) => sem.has_empty_trace(),
             _ => return Err(anyhow!("Unknown object provided.")),
         }))
     },
@@ -462,7 +447,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_MEDOID: EbiCommand = EbiCommand::Command {
         let language = objects.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
         let number_of_traces = objects.remove(0).to_type::<usize>()?;
         let language: Box<dyn EbiTraitFiniteLanguage> = language;
-        let result = language.medoid(*number_of_traces)?;
+        let result = language.medoid_non_stochastic(*number_of_traces)?;
         Ok(EbiOutput::Object(EbiObject::FiniteLanguage(result)))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteLanguage),

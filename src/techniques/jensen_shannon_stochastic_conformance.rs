@@ -11,18 +11,27 @@ use ebi_objects::{
 
 /// Compute the Jensen-Shannon conformance, using (Tian Li, Leemans, Polyvyanyy, 2024).
 pub trait JensenShannonStochasticConformance {
+    /// Returns the Jensen-Shannon conformance, when the inputs are two logs.
+    ///
+    /// See also [Self::jssc_log2model()].
     fn jssc_log2log(
         &self,
         event_log2: Box<dyn EbiTraitFiniteStochasticLanguage>,
     ) -> Result<RootLogDiv>;
 
+    /// Returns the Jensen-Shannon conformance, when the inputs are a log and a model.
+    ///
+    /// See also [Self::jssc_log2log()].
     fn jssc_log2model(
         &self,
         logmodel2: Box<dyn EbiTraitQueriableStochasticLanguage>,
     ) -> Result<RootLogDiv>;
 }
 
-impl JensenShannonStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
+impl<T> JensenShannonStochasticConformance for T
+where
+    T: EbiTraitFiniteStochasticLanguage + ?Sized,
+{
     fn jssc_log2log(
         &self,
         event_log2: Box<dyn EbiTraitFiniteStochasticLanguage>,

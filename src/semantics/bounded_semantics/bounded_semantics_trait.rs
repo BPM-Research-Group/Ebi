@@ -1,6 +1,8 @@
 use crate::{
     semantics::semantics_trait::Semantics,
-    techniques::{align_astar::AlignmentHeuristics, HasInfinitelyManyTraces},
+    techniques::{
+        align_astar::AlignmentHeuristics, HasEmptyTrace, HasInfinitelyManyTraces, IsPartOfLivelock,
+    },
 };
 use ebi_objects::{HasActivityKey, NondeterministicFiniteAutomaton};
 use std::fmt::Debug;
@@ -13,9 +15,9 @@ pub trait BoundedSemantics:
     + Sync
     + AlignmentHeuristics<AliState = Self::SemState>
     + HasActivityKey
-    + HasInfinitelyManyTraces<LivState = Self::SemState>
+    + HasInfinitelyManyTraces
+    + HasEmptyTrace
+    + IsPartOfLivelock<LivState = Self::SemState>
 {
     fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton;
-
-    fn to_nondeterministic_automaton_ref(&self) -> NondeterministicFiniteAutomaton;
 }

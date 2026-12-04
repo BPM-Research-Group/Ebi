@@ -5,8 +5,4 @@ impl BoundedSemantics for FiniteStochasticPartiallyOrderedLanguage {
     fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton {
         self.into()
     }
-
-    fn to_nondeterministic_automaton_ref(&self) -> NondeterministicFiniteAutomaton {
-        self.clone().to_nondeterministic_automaton()
-    }
 }

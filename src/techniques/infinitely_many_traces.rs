@@ -1,10 +1,7 @@
-use crate::ebi_framework::displayable::Displayable;
 use ebi_objects::anyhow::Result;
 
 /// Compute whether the struct has infinitely many traces.
 pub trait HasInfinitelyManyTraces {
-    type LivState: Displayable;
-
     /// Returns whether the model has infinitely many traces.
     fn infinitely_many_traces(&self) -> Result<bool>;
 }
@@ -14,14 +11,12 @@ mod tree {
     use ebi_objects::{
         anyhow::Result, ebi_objects::partially_ordered_workflow_language::PowlNode,
         strongly_connected_components::StronglyConnectedComponents,
-        PartiallyOrderedWorkflowLanguage, ProcessTree, StochasticProcessTree, TreeMarking,
+        PartiallyOrderedWorkflowLanguage, ProcessTree, StochasticProcessTree,
     };
 
     macro_rules! tree {
         ($t:ident) => {
             impl HasInfinitelyManyTraces for $t {
-                type LivState = TreeMarking;
-
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     for node in 0..self.len() {
                         if let Some(ebi_objects::TreeNode::Operator(
@@ -46,8 +41,6 @@ mod tree {
     tree!(StochasticProcessTree);
 
     impl HasInfinitelyManyTraces for PartiallyOrderedWorkflowLanguage {
-        type LivState = TreeMarking;
-
         fn infinitely_many_traces(&self) -> Result<bool> {
             for (node_index, node) in self.nodes().enumerate() {
                 match node {
@@ -76,7 +69,7 @@ mod tree {
                         }
 
                         //look for strongly connected components in the edges
-                        return Ok((edges, number_of_children)
+                        if (edges, number_of_children)
                             .strongly_connected_components()
                             .0
                             .iter()
@@ -87,7 +80,10 @@ mod tree {
                                         let child = self.get_child(node_index, *child_rank);
                                         !self.only_empty_trace(child)
                                     })
-                            }));
+                            })
+                        {
+                            return Ok(true);
+                        }
                     }
                 }
             }
@@ -113,8 +109,6 @@ mod lpn {
             /// TODO: unbounded models
             /// TODO: silent loops
             impl HasInfinitelyManyTraces for $t {
-                type LivState = LPNMarking;
-
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     let mut graph = CycleGraphLPN::new();
                     let mut queue;
@@ -287,8 +281,6 @@ pub(super) mod automata {
     macro_rules! aut {
         ($type:ty) => {
             impl HasInfinitelyManyTraces for $type {
-                type LivState = AutomatonState;
-
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     if self.get_initial_state().is_none() {
                         //no initial state -> no traces -> not infinitely many traces
@@ -373,14 +365,12 @@ mod lang {
     };
     use ebi_objects::{
         anyhow::Result, EventLog, EventLogEventAttributes, EventLogTraceAttributes, FiniteLanguage,
-        FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage, FspolangMarking,
+        FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage,
     };
 
     macro_rules! lang {
         ($t:ty) => {
             impl HasInfinitelyManyTraces for $t {
-                type LivState = usize;
-
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     Ok(false)
                 }
@@ -400,8 +390,6 @@ mod lang {
     lang!(dyn EbiTraitFiniteStochasticLanguage);
 
     impl HasInfinitelyManyTraces for FiniteStochasticPartiallyOrderedLanguage {
-        type LivState = FspolangMarking;
-
         fn infinitely_many_traces(&self) -> Result<bool> {
             Ok(false)
         }
@@ -413,8 +401,6 @@ mod semantics {
     use ebi_objects::anyhow::Result;
 
     impl HasInfinitelyManyTraces for EbiTraitBoundedSemantics {
-        type LivState = usize;
-
         fn infinitely_many_traces(&self) -> Result<bool> {
             match self {
                 EbiTraitBoundedSemantics::AutomatonState(sem) => sem.infinitely_many_traces(),

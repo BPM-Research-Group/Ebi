@@ -31,7 +31,7 @@ pub enum EbiTrait {
     EventLogEventAttributes,
     #[strum(serialize = "event log with trace attributes")]
     EventLogTraceAttributes,
-    #[strum(serialize = "finite automaton")]
+    #[strum(serialize = "bounded semantics")]
     BoundedSemantics,
     #[strum(serialize = "finite language")]
     FiniteLanguage,

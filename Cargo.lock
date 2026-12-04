@@ -908,7 +908,7 @@ dependencies = [
 [[package]]
 name = "ebi_objects"
 version = "0.3.205"
-source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#80e79cd5a344cd65f94c3cadf7e1da02e58b8177"
+source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#201e495ee0ca6d29935880810f6be541a19bd4c2"
 dependencies = [
  "anyhow",
  "bitvec",

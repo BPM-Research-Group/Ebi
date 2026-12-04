@@ -345,7 +345,7 @@ pub mod techniques {
     #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
     mod earth_movers_stochastic_conformance_f64;
     mod edge_difference;
-    mod empty_traces;
+    mod empty_trace;
     mod entropic_relevance;
     mod entropy;
     mod escaping_edges_precision;
@@ -361,7 +361,7 @@ pub mod techniques {
     mod inductive_miner;
     mod infinitely_many_traces;
     mod jensen_shannon_stochastic_conformance;
-    mod livelock;
+    pub mod livelock;
     pub mod medoid;
     pub mod medoid_non_stochastic;
     pub mod non_decreasing_livelock;
@@ -405,8 +405,7 @@ pub mod techniques {
     pub use directly_follows_model_miner::DirectlyFollowsModelMinerFiltering;
     pub use earth_movers_stochastic_conformance::EarthMoversStochasticConformance;
     pub use edge_difference::EdgeDifference;
-    pub use empty_traces::HasEmptyTraces;
-    pub use empty_traces::HasEmptyTracesInStateSpace;
+    pub use empty_trace::HasEmptyTrace;
     pub use entropic_relevance::EntropicRelvance;
     pub use entropy::Entropy;
     pub use escaping_edges_precision::EscapingEdgesPrecision;
@@ -424,7 +423,6 @@ pub mod techniques {
     };
     pub use infinitely_many_traces::HasInfinitelyManyTraces;
     pub use jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance;
-    pub use livelock::IsPartOfLivelock;
 }
 
 /// Ebi generates its some of its own tests, for which generation code is found in this module.

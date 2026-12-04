@@ -8,8 +8,9 @@ use crate::{
 use ebi_objects::{
     anyhow::{anyhow, Result},
     AutomatonSemantics, AutomatonState, DeterministicFiniteAutomaton, DirectlyFollowsGraph,
-    DirectlyFollowsModel, LabelledPetriNet, NondeterministicFiniteAutomaton, ProcessTree,
-    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+    DirectlyFollowsModel, FiniteStochasticPartiallyOrderedLanguage, FspolangMarking,
+    LabelledPetriNet, NondeterministicFiniteAutomaton, PartiallyOrderedWorkflowLanguage,
+    ProcessTree, StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
     StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
     TreeMarking,
 };
@@ -20,18 +21,19 @@ use std::collections::{hash_map::Entry, HashMap, HashSet};
 pub trait IsPartOfLivelock {
     type LivState: Displayable;
 
-    /**
-     * If more than a couple of states need to be checked for livelocks, then use the livelock cache instead.
-     */
+    /// Returns whether a state is part of a livelock.
+    ///
+    /// If more than a couple of states need to be checked for livelocks, then use the livelock cache instead [Self::get_livelock_cache()].
     fn is_state_part_of_livelock(&self, state: &Self::LivState) -> Result<bool>;
 
-    /**
-     * If only a few livelocks need to be checked, then individual calls to is_state_part_of_livelock may be faster.
-     * If more than a few livelock calls need to be made, use this cache object.
-     */
+    /// If only a few livelocks need to be checked, then individual calls to [Self::is_state_part_of_livelock] may be faster.
+    /// If more than a few livelock calls need to be made, use this cache object.
     fn get_livelock_cache(&self) -> Box<dyn LiveLockCache<LivState = Self::LivState> + '_>;
 }
 
+/// A cache that keeps for all states whether they are part of a livelock.
+///
+/// May precompute for all states at creation.  
 pub trait LiveLockCache {
     type LivState;
 
@@ -68,6 +70,8 @@ macro_rules! dummy {
 dummy!(ProcessTree, TreeMarking);
 dummy!(StochasticProcessTree, TreeMarking);
 dummy!(FiniteStochasticLanguageSemantics, usize);
+dummy!(PartiallyOrderedWorkflowLanguage, TreeMarking);
+dummy!(FiniteStochasticPartiallyOrderedLanguage, FspolangMarking);
 
 macro_rules! lpn {
     ($t:ident, $u:ident) => {
@@ -138,6 +142,11 @@ macro_rules! lpn {
         }
     };
 }
+lpn!(LabelledPetriNet, LiveLockCacheLabelledPetriNet);
+lpn!(
+    StochasticLabelledPetriNet,
+    LiveLockCacheStochasticLabelledPetriNet
+);
 
 macro_rules! aut {
     ($t:ident) => {
@@ -215,11 +224,6 @@ macro_rules! aut {
     };
 }
 
-lpn!(LabelledPetriNet, LiveLockCacheLabelledPetriNet);
-lpn!(
-    StochasticLabelledPetriNet,
-    LiveLockCacheStochasticLabelledPetriNet
-);
 aut!(DeterministicFiniteAutomaton);
 aut!(StochasticDeterministicFiniteAutomaton);
 aut!(StochasticNondeterministicFiniteAutomaton);

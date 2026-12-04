@@ -4,8 +4,8 @@ use crate::ebi_framework::{
     ebi_output::EbiObjectExporter,
     ebi_trait::FromEbiTraitObject,
     object_importers::{
-        ImportAsDeterministicFiniteAutomatonObject, ImportAsStochasticLabelledPetriNetObject,
-        TryToBusinessProcessModelAndNotationObject,
+        ImportAsDeterministicFiniteAutomatonObject, ImportAsNondeterministicFiniteAutomatonObject,
+        ImportAsStochasticLabelledPetriNetObject, TryToBusinessProcessModelAndNotationObject,
     },
     trait_importers::{
         ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
@@ -71,6 +71,14 @@ pub const EBI_STOCHASTIC_NONDETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = Ebi
         ),
         EbiObjectImporter::StochasticLabelledPetriNet(
             StochasticNondeterministicFiniteAutomaton::import_as_stochastic_labelled_petri_net_object,
+            StochasticNondeterministicFiniteAutomaton::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::DeterministicFiniteAutomaton(
+            StochasticNondeterministicFiniteAutomaton::import_as_deterministic_finite_automaton_object,
+            StochasticNondeterministicFiniteAutomaton::IMPORTER_PARAMETERS,
+        ),
+        EbiObjectImporter::NondeterministicFiniteAutomaton(
+            StochasticNondeterministicFiniteAutomaton::import_as_nondeterministic_finite_automaton_object,
             StochasticNondeterministicFiniteAutomaton::IMPORTER_PARAMETERS,
         ),
     ],

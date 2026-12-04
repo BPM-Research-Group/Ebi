@@ -33,41 +33,17 @@ use ebi_objects::{
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub enum EbiTraitStochasticDeterministicSemantics {
-    Usize(Box<dyn StochasticDeterministicSemantics<DetState = usize, LivState = usize>>),
-    AutomatonState(
-        Box<
-            dyn StochasticDeterministicSemantics<
-                DetState = AutomatonState,
-                LivState = AutomatonState,
-            >,
-        >,
-    ),
+    Usize(Box<dyn StochasticDeterministicSemantics<DetState = usize>>),
+    AutomatonState(Box<dyn StochasticDeterministicSemantics<DetState = AutomatonState>>),
     AutomatonStateDistribution(
-        Box<
-            dyn StochasticDeterministicSemantics<
-                DetState = PMarking<AutomatonState>,
-                LivState = AutomatonState,
-            >,
-        >,
+        Box<dyn StochasticDeterministicSemantics<DetState = PMarking<AutomatonState>>>,
     ),
-    UsizeDistribution(
-        Box<dyn StochasticDeterministicSemantics<DetState = PMarking<usize>, LivState = usize>>,
-    ),
+    UsizeDistribution(Box<dyn StochasticDeterministicSemantics<DetState = PMarking<usize>>>),
     LPNMarkingDistribution(
-        Box<
-            dyn StochasticDeterministicSemantics<
-                DetState = PMarking<LPNMarking>,
-                LivState = LPNMarking,
-            >,
-        >,
+        Box<dyn StochasticDeterministicSemantics<DetState = PMarking<LPNMarking>>>,
     ),
     TreeMarkingDistribution(
-        Box<
-            dyn StochasticDeterministicSemantics<
-                DetState = PMarking<TreeMarking>,
-                LivState = TreeMarking,
-            >,
-        >,
+        Box<dyn StochasticDeterministicSemantics<DetState = PMarking<TreeMarking>>>,
     ),
 }
 

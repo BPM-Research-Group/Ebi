@@ -53,7 +53,7 @@ impl EbiTraitBoundedSemantics {
         Self: Sized,
     {
         concat!(
-            "The trait ``bounded semantics'' allows a bounded state space to be traversed.",
+            "The trait ``bounded semantics'' allows a bounded state space to be traversed. ",
             trait_definition_finalisation!()
         )
     }
