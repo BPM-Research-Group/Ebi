@@ -11,8 +11,10 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{
-        InductiveMiner, InductiveMinerWithFrequencies, MinePrefixTree, MineTraceModel, SplitMiner,
-        SplitMinerParameters, {FlowerMinerDFA, FlowerMinerTree},
+        DiscoverNonStochasticInductiveMiner, DiscoverNonStochasticInductiveMinerWithFrequencies,
+        DiscoverNonStochasticPrefixTree, DiscoverNonStochasticSplitMiner,
+        DiscoverNonStochasticTraceModel, SplitMinerParameters,
+        {DiscoverNonStochasticFlowerMinerTree, FlowerMinerDFA},
     },
 };
 use ebi_objects::{
@@ -147,7 +149,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_TREE_DFA: EbiCommand = EbiCommand::Command
     execute: |mut inputs, _| {
         let lpn = inputs.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
         Ok(EbiOutput::Object(EbiObject::DeterministicFiniteAutomaton(
-            lpn.to_prefix_tree_dfa(),
+            lpn.to_prefix_tree(),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::DeterministicFiniteAutomaton),

@@ -1,7 +1,7 @@
 use crate::{
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{
-        inductive_miner::{
+        discover_non_stochastic_inductive_miner::{
             cut_finding::{find_default_cut, Cut},
             find_base_cases::{
                 base_case_empty_log, base_case_single_activity, base_case_single_activity_filtering,
@@ -27,16 +27,16 @@ use std::fmt::Display;
 ///
 /// This version is mostly for studying purposes, and unlikely to give good results in practice.
 ///
-/// For more advanced versions, see [InductiveMinerWithFrequencies].
-pub trait InductiveMiner {
+/// For more advanced versions, see [DiscoverNonStochasticInductiveMinerWithFrequencies].
+pub trait DiscoverNonStochasticInductiveMiner {
     /// Apply an Inductive Miner algorithm.
     fn inductive_miner(&self) -> ProcessTree;
 }
 
 /// Apply the Inductive Miner algorithm, that can take frequency of behaviour into account.
 ///
-/// For versions that work without frequencies, see [InductiveMiner].
-pub trait InductiveMinerWithFrequencies {
+/// For versions that work without frequencies, see [DiscoverNonStochasticInductiveMiner].
+pub trait DiscoverNonStochasticInductiveMinerWithFrequencies {
     /// Apply the Inductive Miner - infrequent algorithm.
     ///
     /// The noise filtering parameter is 0 (no noise filtering) to 1 (maximal noise filtering).
@@ -60,13 +60,13 @@ pub trait InductiveMinerWithFrequencies {
     fn inductive_miner(&self, parameters: &InductiveMinerParameters) -> ProcessTree;
 }
 
-impl InductiveMiner for dyn EbiTraitFiniteLanguage {
+impl DiscoverNonStochasticInductiveMiner for dyn EbiTraitFiniteLanguage {
     fn inductive_miner(&self) -> ProcessTree {
         self.to_finite_language().inductive_miner()
     }
 }
 
-impl InductiveMiner for FiniteLanguage {
+impl DiscoverNonStochasticInductiveMiner for FiniteLanguage {
     fn inductive_miner(&self) -> ProcessTree {
         //create a finite stochastic language
         let slang = FiniteStochasticLanguage {
@@ -77,7 +77,7 @@ impl InductiveMiner for FiniteLanguage {
                 .map(|trace| (trace.clone(), Fraction::one()))
                 .collect(),
         };
-        <dyn InductiveMinerWithFrequencies>::inductive_miner(
+        <dyn DiscoverNonStochasticInductiveMinerWithFrequencies>::inductive_miner(
             &slang,
             &InductiveMinerParameters::default(),
         )
@@ -86,7 +86,7 @@ impl InductiveMiner for FiniteLanguage {
 
 macro_rules! imf {
     ($t:ty) => {
-        impl InductiveMinerWithFrequencies for $t {
+        impl DiscoverNonStochasticInductiveMinerWithFrequencies for $t {
             fn inductive_miner(&self, parameters: &InductiveMinerParameters) -> ProcessTree {
                 inductive_miner(self, parameters)
             }
@@ -207,7 +207,7 @@ fn build_operator_node(operator: TreeOperator, subtrees: Vec<Vec<TreeNode>>) -> 
 }
 
 mod find_base_cases {
-    use crate::techniques::inductive_miner::{debug, log_info::LogInfo, InductiveMinerParameters};
+    use crate::techniques::discover_non_stochastic_inductive_miner::{debug, log_info::LogInfo, InductiveMinerParameters};
     use ebi_objects::{
         ebi_arithmetic::{f, Fraction, Signed, Zero},
         TreeNode,
@@ -267,7 +267,7 @@ mod find_base_cases {
 
 mod log_splitting {
     use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::inductive_miner::cut_finding::Cut,
+        ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::discover_non_stochastic_inductive_miner::cut_finding::Cut,
     };
     use ebi_objects::{Activity, FiniteStochasticLanguage};
     use std::collections::{HashMap, HashSet};
@@ -519,7 +519,7 @@ mod log_splitting {
 mod cut_finding {
     use crate::{
         math::components::Components,
-        techniques::inductive_miner::{build_operator_node, log_info::LogInfo},
+        techniques::discover_non_stochastic_inductive_miner::{build_operator_node, log_info::LogInfo},
     };
     use ebi_objects::{ebi_arithmetic::Signed, Activity, TreeNode, TreeOperator};
     use std::collections::{HashMap, HashSet};
@@ -813,7 +813,7 @@ mod cut_finding {
 mod find_fall_throughs {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::inductive_miner::{
+        techniques::discover_non_stochastic_inductive_miner::{
             build_operator_node, debug, find_default_cut, inductive_miner_recursion,
             log_info::{ComputeLogInfo, LogInfo},
             log_splitting::split_log_concurrent,
@@ -1238,12 +1238,12 @@ pub fn filter_log_info(
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::inductive_miner::{
+    use crate::techniques::discover_non_stochastic_inductive_miner::{
         activity_concurrent,
         cut_finding::{concurrent_cut, loop_cut, sequence_cut, xor_cut},
         filter_log_info,
         log_info::ComputeLogInfo,
-        InductiveMinerParameters, InductiveMinerWithFrequencies, SplitLog,
+        InductiveMinerParameters, DiscoverNonStochasticInductiveMinerWithFrequencies, SplitLog,
     };
     use ebi_objects::{
         activity, con,

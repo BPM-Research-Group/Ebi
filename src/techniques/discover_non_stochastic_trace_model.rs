@@ -3,12 +3,12 @@ use ebi_objects::{ebi_arithmetic::Zero, ProcessTree, TreeNode, TreeOperator};
 use crate::ebi_traits::EbiTraitFiniteLanguage;
 
 /// Mine a trace model of a language.
-pub trait MineTraceModel {
+pub trait DiscoverNonStochasticTraceModel<T> {
     /// Returns a trace model of a language.
-    fn mine_trace_model(&self) -> ProcessTree;
+    fn mine_trace_model(&self) -> T;
 }
 
-impl MineTraceModel for dyn EbiTraitFiniteLanguage {
+impl DiscoverNonStochasticTraceModel<ProcessTree> for dyn EbiTraitFiniteLanguage {
     fn mine_trace_model(&self) -> ProcessTree {
         if self.number_of_traces().is_zero() {
             //empty language; empty tree

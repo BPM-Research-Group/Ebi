@@ -330,6 +330,11 @@ pub mod techniques {
     mod discover_alignment;
     mod discover_cibdo;
     mod discover_directly_follows;
+    mod discover_non_stochastic_flower_miner;
+    mod discover_non_stochastic_inductive_miner;
+    mod discover_non_stochastic_prefix_tree;
+    mod discover_non_stochastic_split_miner;
+    mod discover_non_stochastic_trace_model;
     mod discover_occurrence;
     mod discover_random;
     mod discover_uniform;
@@ -357,17 +362,13 @@ pub mod techniques {
     pub(crate) mod filter_trace;
     mod fitness;
     mod fitting_traces;
-    mod flower_miner;
     mod gain_precision_recall;
     mod hellinger_stochastic_conformance;
-    mod inductive_miner;
     mod infinitely_many_traces;
     mod jensen_shannon_stochastic_conformance;
     mod livelock;
     mod medoid;
     mod medoid_non_stochastic;
-    mod mine_prefix_tree;
-    mod mine_trace_model;
     mod non_decreasing_livelock;
     mod partially_ordered_earth_movers_stochastic_conformance;
     mod partially_ordered_trace_distance;
@@ -379,7 +380,6 @@ pub mod techniques {
     mod resource_utilisation;
     mod sample;
     mod sample_folds;
-    mod split_miner;
     pub(crate) mod stochastic_markovian_abstraction;
     mod stochastic_markovian_abstraction_conformance;
     mod test_bootstrap;
@@ -402,6 +402,18 @@ pub mod techniques {
     pub use discover_alignment::DiscoverAlignment;
     pub use discover_cibdo::DiscoverCIBDO;
     pub use discover_directly_follows::DiscoverDirectlyFollowsFiltering;
+    pub use discover_non_stochastic_flower_miner::{
+        DiscoverNonStochasticFlowerMinerTree, FlowerMinerDFA,
+    };
+    pub use discover_non_stochastic_inductive_miner::{
+        DiscoverNonStochasticInductiveMiner, DiscoverNonStochasticInductiveMinerWithFrequencies,
+        InductiveMinerParameters,
+    };
+    pub use discover_non_stochastic_prefix_tree::DiscoverNonStochasticPrefixTree;
+    pub use discover_non_stochastic_split_miner::{
+        DiscoverNonStochasticSplitMiner, SplitMinerParameters,
+    };
+    pub use discover_non_stochastic_trace_model::DiscoverNonStochasticTraceModel;
     pub use discover_occurrence::DiscoverOccurrence;
     pub use discover_random::DiscoverRandom;
     pub use discover_uniform::DiscoverUniform;
@@ -417,19 +429,13 @@ pub mod techniques {
     pub use filter_trace::FilterTrace;
     pub use fitness::Fitness;
     pub use fitting_traces::FittingTraces;
-    pub use flower_miner::{FlowerMinerDFA, FlowerMinerTree};
     pub use gain_precision_recall::PotentialGainRecallPrecision;
     pub use hellinger_stochastic_conformance::HellingerStochasticConformance;
-    pub use inductive_miner::{
-        InductiveMiner, InductiveMinerParameters, InductiveMinerWithFrequencies,
-    };
     pub use infinitely_many_traces::HasInfinitelyManyTraces;
     pub use jensen_shannon_stochastic_conformance::JensenShannonStochasticConformance;
     pub use livelock::{IsPartOfLivelock, LiveLockCache};
     pub use medoid::Medoid;
     pub use medoid_non_stochastic::MedoidNonStochastic;
-    pub use mine_prefix_tree::MinePrefixTree;
-    pub use mine_trace_model::MineTraceModel;
     pub use non_decreasing_livelock::NonDecreasingLivelock;
     pub use partially_ordered_earth_movers_stochastic_conformance::PartiallyOrderedEarthMoversStochasticConformance;
     pub use partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
@@ -441,7 +447,6 @@ pub mod techniques {
     pub use resource_utilisation::{ResourceMarking, ResourceModel};
     pub use sample::{Sample, SamplePartiallyOrdered};
     pub use sample_folds::SplitFolds;
-    pub use split_miner::{SplitMiner, SplitMinerParameters};
     pub use stochastic_markovian_abstraction::{
         StochasticMarkovianAbstract, StochasticMarkovianAbstraction,
     };

@@ -16,7 +16,7 @@ use itertools::Itertools;
 use std::collections::{HashSet, VecDeque};
 
 /// Discover a BPMN model using (Augusto, Conforti, Dumas, La Rosa, Polyvyanyy, 2019).
-pub trait SplitMiner {
+pub trait DiscoverNonStochasticSplitMiner {
     /// Discover a BPMN model using (Augusto, Conforti, Dumas, La Rosa, Polyvyanyy, 2019).
     ///
     /// This implementation should discovery language-equivalent models as the original paper's version,
@@ -31,7 +31,7 @@ pub trait SplitMiner {
     }
 }
 
-impl SplitMiner for dyn EbiTraitFiniteStochasticLanguage {
+impl DiscoverNonStochasticSplitMiner for dyn EbiTraitFiniteStochasticLanguage {
     fn split_miner(
         &self,
         parameters: &SplitMinerParameters,
@@ -761,7 +761,7 @@ struct InitialBPMN {
 mod tests {
     use crate::{
         ebi_framework::trait_importers::ToFiniteStochasticLanguageTrait,
-        techniques::split_miner::SplitMiner,
+        techniques::discover_non_stochastic_split_miner::DiscoverNonStochasticSplitMiner,
     };
     use ebi_objects::FiniteStochasticLanguage;
     use std::fs;

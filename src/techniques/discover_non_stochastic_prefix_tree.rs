@@ -7,16 +7,13 @@ use fnv::FnvBuildHasher;
 use std::collections::HashMap;
 
 /// Mine a prefix tree of a language.
-pub trait MinePrefixTree {
-    /// Returns a prefix tree of an event log as a DFA.
-    fn to_prefix_tree_dfa(&self) -> DeterministicFiniteAutomaton;
-
+pub trait DiscoverNonStochasticPrefixTree<T> {
     /// Returns a prefix tree of an event log.
-    fn to_prefix_tree(&self) -> ProcessTree;
+    fn to_prefix_tree(&self) -> T;
 }
 
-impl MinePrefixTree for dyn EbiTraitFiniteLanguage {
-    fn to_prefix_tree_dfa(&self) -> DeterministicFiniteAutomaton {
+impl DiscoverNonStochasticPrefixTree<DeterministicFiniteAutomaton> for dyn EbiTraitFiniteLanguage {
+    fn to_prefix_tree(&self) -> DeterministicFiniteAutomaton {
         let mut result = DeterministicFiniteAutomaton::default();
         result.set_activity_key(self.activity_key().clone());
 
@@ -36,7 +33,9 @@ impl MinePrefixTree for dyn EbiTraitFiniteLanguage {
 
         result
     }
+}
 
+impl DiscoverNonStochasticPrefixTree<ProcessTree> for dyn EbiTraitFiniteLanguage {
     fn to_prefix_tree(&self) -> ProcessTree {
         if self.number_of_traces().is_zero() {
             //empty language; return empty tree

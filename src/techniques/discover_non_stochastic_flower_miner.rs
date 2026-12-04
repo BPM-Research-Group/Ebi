@@ -6,7 +6,7 @@ use ebi_objects::{
 use std::collections::HashSet;
 
 /// Discover a process tree flower model.
-pub trait FlowerMinerTree {
+pub trait DiscoverNonStochasticFlowerMinerTree {
     /// Returns a process tree flower model.
     fn mine_flower_tree(&self) -> ProcessTree;
 }
@@ -18,7 +18,7 @@ pub trait FlowerMinerDFA {
 }
 
 /// This implementation takes the activities from the language, rather than its [crate::ActivityKey].
-impl FlowerMinerTree for dyn EbiTraitFiniteLanguage {
+impl DiscoverNonStochasticFlowerMinerTree for dyn EbiTraitFiniteLanguage {
     fn mine_flower_tree(&self) -> ProcessTree {
         if self.number_of_traces() == 0 {
             //empty language
@@ -105,7 +105,7 @@ impl FlowerMinerDFA for dyn HasActivityKey {
 }
 
 /// This implementation relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
-impl FlowerMinerTree for dyn HasActivityKey {
+impl DiscoverNonStochasticFlowerMinerTree for dyn HasActivityKey {
     /// This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
     fn mine_flower_tree(&self) -> ProcessTree {
         let activity_key = self.activity_key().clone();
