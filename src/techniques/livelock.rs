@@ -16,6 +16,7 @@ use ebi_objects::{
 use pastey::paste;
 use std::collections::{hash_map::Entry, HashMap, HashSet};
 
+/// Compute whether a given state is part of a livelock.
 pub trait IsPartOfLivelock {
     type LivState: Displayable;
 

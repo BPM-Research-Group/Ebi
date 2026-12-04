@@ -27,7 +27,7 @@ pub const EBI_PARTIALLY_ORDERED_WORKFLOW_LANGUAGE: EbiFileHandler = EbiFileHandl
     file_extension: "powl",
     is_binary: false,
     format_specification: PartiallyOrderedWorkflowLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
-    validator: Some(PartiallyOrderedWorkflowLanguage::validate),
+    validator: Some(<PartiallyOrderedWorkflowLanguage as Validate>::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(
             PartiallyOrderedWorkflowLanguage::import_as_activities_trait,
