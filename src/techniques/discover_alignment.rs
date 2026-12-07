@@ -122,13 +122,25 @@ impl DiscoverAlignment for ProcessTree {
 
         for (alignment, probability) in alignments {
             termination_probability += probability;
-            //filter log moves and then remove the last one, which is the termination
-            for movee in alignment
+
+            //filter log moves
+            let mut it = alignment
                 .iter()
                 .filter(|movee| !matches!(movee, Move::LogMove { .. }))
-                .rev()
-                .skip(1)
-            {
+                .rev();
+
+            if let Some(movee) = it.next() {
+                //the last step should be termination
+                if let Move::SilentMove { transition } = movee {
+                    if *transition != self.number_of_leaves() {
+                        return Err(anyhow!("Last non-log move should be a terminating silent move. Does the alignment belong to the model?"));
+                    }
+                } else {
+                    return Err(anyhow!("Last non-log move should be a silent move. Does the alignment belong to the model?"));
+                }
+            }
+
+            for movee in it {
                 match movee {
                     Move::LogMove { .. } => {}
                     Move::ModelMove { transition, .. }

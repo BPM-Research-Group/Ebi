@@ -5,16 +5,20 @@ use crate::{
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
-    }, ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage}, semantics::semantics_trait::Semantics, techniques::{
-        ConformanceNonStochasticAlign, DiscoverAlergia, DiscoverAlignment, DiscoverCIBDO,
-        DiscoverDirectlyFollowsFiltering, DiscoverOccurrence, DiscoverRandom, DiscoverUniform,
+    },
+    ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage},
+    semantics::semantics_trait::Semantics,
+    techniques::{
+        conformance_non_stochastic_align::ValidateAlignment, ConformanceNonStochasticAlign,
+        DiscoverAlergia, DiscoverAlignment, DiscoverCIBDO, DiscoverDirectlyFollowsFiltering,
+        DiscoverOccurrence, DiscoverRandom, DiscoverUniform,
     },
 };
 use ebi_objects::{
     anyhow::{anyhow, Context},
     ebi_arithmetic::{ConstFraction, Fraction, Random},
-    BusinessProcessModelAndNotation, EbiObject, EbiObjectType, LabelledPetriNet, ProcessTree,
-    StochasticLabelledPetriNet, StochasticProcessTree,
+    BusinessProcessModelAndNotation, EbiObject, EbiObjectType, HasActivityKey, LabelledPetriNet,
+    ProcessTree, StochasticLabelledPetriNet, StochasticProcessTree, TranslateActivityKey,
 };
 
 pub const EBI_DISCOVER: EbiCommand = EbiCommand::Group {
@@ -113,7 +117,11 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
                 EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
                     bpmn.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
                 },
-                EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(sali), _) => sali,
+                EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
+                    bpmn.translate_using_activity_key(sali.activity_key_mut());
+                    sali.validate(bpmn.as_ref()).with_context(|| anyhow!("Validate that the alignments belong to this model."))?;
+                    sali
+                },
                 _ => return Err(anyhow!("Unrecognised input."))
             };
 
@@ -164,7 +172,11 @@ pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
             EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
                 lpn.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
             },
-            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(sali), _) => sali,
+            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
+                lpn.translate_using_activity_key(sali.activity_key_mut());
+                sali.validate(lpn.as_ref()).with_context(|| anyhow!("Validate that the alignments belong to this net."))?;
+                sali
+            },
             _ => return Err(anyhow!("Unrecognised input."))
         };
 
@@ -210,7 +222,11 @@ pub const EBI_DISCOVER_ALIGNMENTS_TREE: EbiCommand = EbiCommand::Command {
             EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
                 tree.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
             },
-            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(sali), _) => sali,
+            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
+                tree.translate_using_activity_key(sali.activity_key_mut());
+                sali.validate(tree.as_ref()).with_context(|| anyhow!("Validate that the alignments belong to this tree."))?;
+                sali
+            },
             _ => return Err(anyhow!("Unrecognised input."))
         };
 

@@ -33949,16 +33949,7 @@ use std::fs::File;
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_0() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/a-b-flower.ptree"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -33968,29 +33959,14 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_1() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/aa-ab-ba.ptml"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34000,29 +33976,14 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree markup language".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_2() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/aa-ab-ba.ptree"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34032,14 +33993,8 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
@@ -34062,16 +34017,7 @@ use std::fs::File;
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_4() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/all_operators.ptree"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34081,29 +34027,14 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_5() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/all_operators.sptree"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34113,20 +34044,23 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "stochastic process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_6() {
-		// this test has been indicated as to be expected to fail
+		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
+		/* 
+		(
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/empty.ptree"			
+			]
+		),
+		*/
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34136,14 +34070,29 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			assert!(((execute)(inputs, None)).is_err())
+		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			match (execute)(inputs, None) {
+				Ok(output) => {
+					output.test_activity_key();
+					assert_eq!(&output.get_type(), output_type);
+				}
+				Err(e) => Err(e).unwrap(),
+			}
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_7() {
-		// this test has been indicated as to be expected to fail
+		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
+		/* 
+		(
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/empty_2.ptree"			
+			]
+		),
+		*/
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34153,23 +34102,20 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			assert!(((execute)(inputs, None)).is_err())
+		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			match (execute)(inputs, None) {
+				Ok(output) => {
+					output.test_activity_key();
+					assert_eq!(&output.get_type(), output_type);
+				}
+				Err(e) => Err(e).unwrap(),
+			}
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_8() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/seq(a-xor(b-c))-uniform.sptree"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34179,29 +34125,14 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "stochastic process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_9() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/seq(a-xor(b-c)).ptree"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34211,29 +34142,14 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_10() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/seq(a-xor(b-c)).sptree"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34243,29 +34159,14 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "stochastic process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_11() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/tree.ptree"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34275,14 +34176,8 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
@@ -34512,7 +34407,16 @@ use std::fs::File;
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_19() {
-		// this test has been indicated as to be expected to fail
+		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
+		/* 
+		(
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"trait finite stochastic language#./testfiles/a-b-double.xes",
+				"object process tree#./testfiles/empty.ptree"			
+			]
+		),
+		*/
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/a-b-double.xes").unwrap());
 		let (object0, file_handler0) = ebi_input::read_as_trait(&("finite stochastic language".parse().unwrap()), &mut reader, None, 0).unwrap();
@@ -34522,14 +34426,29 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			assert!(((execute)(inputs, None)).is_err())
+		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			match (execute)(inputs, None) {
+				Ok(output) => {
+					output.test_activity_key();
+					assert_eq!(&output.get_type(), output_type);
+				}
+				Err(e) => Err(e).unwrap(),
+			}
 		}
 	}
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_20() {
-		// this test has been indicated as to be expected to fail
+		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
+		/* 
+		(
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"trait finite stochastic language#./testfiles/a-b-double.xes",
+				"object process tree#./testfiles/empty_2.ptree"			
+			]
+		),
+		*/
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/a-b-double.xes").unwrap());
 		let (object0, file_handler0) = ebi_input::read_as_trait(&("finite stochastic language".parse().unwrap()), &mut reader, None, 0).unwrap();
@@ -34539,8 +34458,14 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			assert!(((execute)(inputs, None)).is_err())
+		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			match (execute)(inputs, None) {
+				Ok(output) => {
+					output.test_activity_key();
+					assert_eq!(&output.get_type(), output_type);
+				}
+				Err(e) => Err(e).unwrap(),
+			}
 		}
 	}
 	#[test]

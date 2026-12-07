@@ -653,10 +653,87 @@ pub(crate) const FALLIBLE_TESTS: &'static [(&'static EbiCommand, &'static [&'sta
 			]
 		),
         (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/a-aa-bb.slpn"			
+			]
+		),
+        (
 			&EBI_DISCOVER_ALIGNMENTS_TREE,
 			&[
 				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
 				"object process tree#./testfiles/aa.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/seq(a-xor(b-c)).ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/seq(a-xor(b-c))-uniform.sptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/all_operators.sptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/all_operators.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/aa-ab-ba.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/tree.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/seq(a-xor(b-c)).sptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/aa-ab-ba.ptml"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/a-b-flower.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/valid nested.ptml"			
 			]
 		),
     (
