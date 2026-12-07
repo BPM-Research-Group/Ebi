@@ -3,9 +3,12 @@ use ebi_objects::{
     ebi_arithmetic::{Fraction, Zero},
     ebi_bpmn::Token,
     ebi_objects::language_of_alignments::Move,
-    BusinessProcessModelAndNotation, LabelledPetriNet, StochasticBusinessProcessModelAndNotation,
-    StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
+    BusinessProcessModelAndNotation, LabelledPetriNet, ProcessTree,
+    StochasticBusinessProcessModelAndNotation, StochasticLabelledPetriNet,
+    StochasticLanguageOfAlignments, StochasticProcessTree,
 };
+
+use crate::semantics::semantics_trait::Semantics;
 
 /// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
 pub trait DiscoverAlignment {
@@ -41,17 +44,9 @@ impl DiscoverAlignment for BusinessProcessModelAndNotation {
             }
         }
 
-        for index in 0..alignments.len() {
-            let probability = alignments
-                .get_probability(index)
-                .ok_or_else(|| anyhow!("should not happen"))?;
-
+        for (alignment, probability) in alignments {
             if let Some(mut marking) = self.get_initial_marking()? {
-                for movee in alignments
-                    .get(index)
-                    .ok_or_else(|| anyhow!("should not happen"))?
-                {
-                    // println!("move {:?}", movee);
+                for movee in alignment {
                     match movee {
                         Move::LogMove { .. } => {}
                         Move::ModelMove { transition, .. }
@@ -62,7 +57,7 @@ impl DiscoverAlignment for BusinessProcessModelAndNotation {
                                 if let Token::SequenceFlow(sequence_flow_index) = token {
                                     let sequence_flow = self
                                         .global_index_2_sequence_flow_mut(sequence_flow_index)
-                                        .ok_or_else(|| anyhow!("sequence flow not found"))?;
+                                        .ok_or_else(|| anyhow!("sequence flow not found. Does the alignment belong to the model?"))?;
 
                                     *sequence_flow.weight.get_or_insert_with(Fraction::zero) +=
                                         probability;
@@ -94,27 +89,59 @@ impl DiscoverAlignment for LabelledPetriNet {
         let mut probabilities: Vec<Fraction> =
             vec![Fraction::zero(); self.get_number_of_transitions()];
 
-        for index in 0..alignments.len() {
-            let probability = alignments
-                .get_probability(index)
-                .ok_or_else(|| anyhow!("should not happen"))?;
-
-            for movee in alignments
-                .get(index)
-                .ok_or_else(|| anyhow!("should not happen"))?
-            {
+        for (alignment, probability) in alignments {
+            for movee in alignment {
                 match movee {
                     Move::LogMove { .. } => {}
                     Move::ModelMove { transition, .. }
                     | Move::SynchronousMove { transition, .. }
                     | Move::SilentMove { transition } => {
-                        probabilities[*transition] += probability;
+                        *probabilities
+                            .get_mut(*transition)
+                            .ok_or_else(|| anyhow!("Transition {transition} does not exist. Does the alignment belong to the model?"))? +=
+                            probability;
                     }
                 }
             }
         }
 
         Ok((self, probabilities).into())
+    }
+}
+
+impl DiscoverAlignment for ProcessTree {
+    type T = StochasticProcessTree;
+
+    fn discover_alignment(self, alignments: &StochasticLanguageOfAlignments) -> Result<Self::T> {
+        if self.get_initial_state().is_none() {
+            return Ok(StochasticProcessTree::new_empty_language());
+        }
+
+        let mut probabilities: Vec<Fraction> = vec![Fraction::zero(); self.number_of_leaves()];
+        let mut termination_probability = Fraction::zero();
+
+        for (alignment, probability) in alignments {
+            termination_probability += probability;
+            //filter log moves and then remove the last one, which is the termination
+            for movee in alignment
+                .iter()
+                .filter(|movee| !matches!(movee, Move::LogMove { .. }))
+                .rev()
+                .skip(1)
+            {
+                match movee {
+                    Move::LogMove { .. } => {}
+                    Move::ModelMove { transition, .. }
+                    | Move::SynchronousMove { transition, .. }
+                    | Move::SilentMove { transition }=> *probabilities
+                            .get_mut(*transition)
+                            .ok_or_else(|| anyhow!("Transition {transition} does not exist. Does the alignment belong to the model?"))? +=
+                            probability,
+                }
+            }
+        }
+
+        StochasticProcessTree::try_from((self, probabilities, termination_probability))
     }
 }
 

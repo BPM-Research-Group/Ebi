@@ -17,6 +17,7 @@ use crate::{
             EBI_CONFORMANCE_NON_STOCHASTIC_ESCAPING_EDGES_PRECISION,
             EBI_CONFORMANCE_NON_STOCHASTIC_SET_ALIGNMENTS,
         },
+        ebi_command_discover::{EBI_DISCOVER_ALIGNMENTS_LPN, EBI_DISCOVER_ALIGNMENTS_TREE},
         ebi_command_sample::EBI_SAMPLE_TRACES,
         ebi_command_test::{EBI_TEST_BOOTSTRAP, EBI_TEST_LOG_ATTRIBUTE},
     },
@@ -624,6 +625,55 @@ pub(crate) const FALLIBLE_TESTS: &'static [(&'static EbiCommand, &'static [&'sta
         &["*", "trait semantics#./testfiles/empty.sdfa"],
     ),
     (
+        &EBI_DISCOVER_ALIGNMENTS_LPN,
+        &[
+            "object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+            "object labelled Petri net#./testfiles/a_skippable.powl"			
+        ]
+    ),
+    (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/a.powl"			
+			]
+		),
+    (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/a.pnml"			
+			]
+		),
+    (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object process tree#./testfiles/aa.ptree"			
+			]
+		),
+    (
+        &EBI_SAMPLE_TRACES,
+        &[
+            "trait finite stochastic language#./testfiles/empty.xes",
+            "*",
+        ],
+    ),
+    (
+        &EBI_SAMPLE_TRACES,
+        &[
+            "trait finite stochastic language#./testfiles/empty.slang",
+            "*",
+        ],
+    ),
+    (
         &EBI_TEST_BOOTSTRAP,
         &[
             "*",
@@ -663,18 +713,5 @@ pub(crate) const FALLIBLE_TESTS: &'static [(&'static EbiCommand, &'static [&'sta
         &EBI_TEST_LOG_ATTRIBUTE,
         &["*", "string some string", "*", "*"],
     ),
-    (
-        &EBI_SAMPLE_TRACES,
-        &[
-            "trait finite stochastic language#./testfiles/empty.xes",
-            "*",
-        ],
-    ),
-    (
-        &EBI_SAMPLE_TRACES,
-        &[
-            "trait finite stochastic language#./testfiles/empty.slang",
-            "*",
-        ],
-    ),
+
 ];

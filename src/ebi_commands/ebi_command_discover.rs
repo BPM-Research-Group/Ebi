@@ -5,18 +5,16 @@ use crate::{
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
-    },
-    ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage},
-    techniques::{
-        DiscoverAlergia, DiscoverAlignment, DiscoverCIBDO, DiscoverDirectlyFollowsFiltering,
-        DiscoverOccurrence, DiscoverRandom, DiscoverUniform,
+    }, ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage}, semantics::semantics_trait::Semantics, techniques::{
+        ConformanceNonStochasticAlign, DiscoverAlergia, DiscoverAlignment, DiscoverCIBDO,
+        DiscoverDirectlyFollowsFiltering, DiscoverOccurrence, DiscoverRandom, DiscoverUniform,
     },
 };
 use ebi_objects::{
     anyhow::{anyhow, Context},
     ebi_arithmetic::{ConstFraction, Fraction, Random},
     BusinessProcessModelAndNotation, EbiObject, EbiObjectType, LabelledPetriNet, ProcessTree,
-    StochasticLanguageOfAlignments,
+    StochasticLabelledPetriNet, StochasticProcessTree,
 };
 
 pub const EBI_DISCOVER: EbiCommand = EbiCommand::Group {
@@ -77,7 +75,7 @@ pub const EBI_DISCOVER_ALIGNMENTS: EbiCommand = EbiCommand::Group {
     explanation_long: Some(
         "Give each transition a weight that matches the aligned occurrences of its label. The model must be livelock-free.",
     ),
-    children: &[&EBI_DISCOVER_ALIGNMENTS_BPMN, &EBI_DISCOVER_ALIGNMENTS_LPN],
+    children: &[&EBI_DISCOVER_ALIGNMENTS_BPMN, &EBI_DISCOVER_ALIGNMENTS_LPN, &EBI_DISCOVER_ALIGNMENTS_TREE],
 };
 
 pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
@@ -91,26 +89,37 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
     cli_command: None,
     exact_arithmetic: true,
     input_types: &[
-        &[&EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments)],
+        &[
+            &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments),
+            &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage)
+        ],
         &[&EbiInputType::Object(
             EbiObjectType::BusinessProcessModelAndNotation,
         )],
     ],
     input_names: &["SALI", "BPMN"],
     input_helps: &[
-        "A finite stochastic language (log) to get the occurrences from.",
+        "A finite stochastic language (log) or stochastic language of alignments to get the occurrences from.",
         "A business process model and notation with the control flow.",
     ],
     execute: |mut inputs, _| {
-        let alignments = inputs
-            .remove(0)
-            .to_type::<StochasticLanguageOfAlignments>()?;
-        let bpmn = inputs
+        let sali_or_slang = inputs.remove(0);
+        let mut bpmn = inputs
             .remove(0)
             .to_type::<BusinessProcessModelAndNotation>()?;
+
+            //obtain alignments
+            let sali = match sali_or_slang{
+                EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
+                    bpmn.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
+                },
+                EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(sali), _) => sali,
+                _ => return Err(anyhow!("Unrecognised input."))
+            };
+
         Ok(EbiOutput::Object(
             EbiObject::StochasticBusinessProcessModelAndNotation(
-                bpmn.discover_alignment(&alignments)
+                bpmn.discover_alignment(&sali)
                     .with_context(|| anyhow!("Discovering using alignments."))?,
             ),
         ))
@@ -122,7 +131,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
 
 pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
     name_short: "lpn",
-    name_long: Some("labelled-Petri-nets"),
+    name_long: Some("labelled-Petri-net"),
     explanation_short: "Give each transition a weight that matches the aligned occurrences of its label.",
     explanation_long: Some(
         "Give each transition a weight that matches the aligned occurrences of its label. The model must be livelock-free.",
@@ -131,24 +140,85 @@ pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
     cli_command: None,
     exact_arithmetic: true,
     input_types: &[
-        &[&EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments)],
+        &[
+            &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage),
+            &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments)
+        ],
         &[&EbiInputType::Object(EbiObjectType::LabelledPetriNet)],
     ],
     input_names: &["SALI", "LPN"],
     input_helps: &[
-        "A finite stochastic language (log) to get the occurrences from.",
+        "A finite stochastic language (log) or stochastic language of alignments to get the occurrences from.",
         "A labelled Petri net with the control flow.",
     ],
     execute: |mut inputs, _| {
-        let sali = inputs
-            .remove(0)
-            .to_type::<StochasticLanguageOfAlignments>()?;
-        let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
+        let sali_or_slang = inputs.remove(0);
+        let mut lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
+
+        if lpn.get_initial_marking().is_none() {
+            return Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(StochasticLabelledPetriNet::new_empty_language())));
+        }
+
+        //obtain alignments
+        let sali = match sali_or_slang{
+            EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
+                lpn.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
+            },
+            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(sali), _) => sali,
+            _ => return Err(anyhow!("Unrecognised input."))
+        };
+
         Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
             lpn.discover_alignment(&sali)?,
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
+};
+
+pub const EBI_DISCOVER_ALIGNMENTS_TREE: EbiCommand = EbiCommand::Command {
+    name_short: "tree",
+    name_long: Some("process-tree"),
+    explanation_short: "Give each transition a weight that matches the aligned occurrences of its label.",
+    explanation_long: Some(
+        "Give each transition a weight that matches the aligned occurrences of its label. The model must be livelock-free.",
+    ),
+    latex_link: Some("~\\cite{DBLP:conf/icpm/BurkeLW20}"),
+    cli_command: None,
+    exact_arithmetic: true,
+    input_types: &[
+        &[
+            &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage),
+            &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments)
+        ],
+        &[&EbiInputType::Object(EbiObjectType::ProcessTree)],
+    ],
+    input_names: &["SALI", "TREE"],
+    input_helps: &[
+        "A finite stochastic language (log) or stochastic language of alignments to get the occurrences from.",
+        "A process tree with the control flow.",
+    ],
+    execute: |mut inputs, _| {
+        let sali_or_slang = inputs.remove(0);
+        let mut tree = inputs.remove(0).to_type::<ProcessTree>()?;
+
+        if tree.get_initial_state().is_none() {
+            return Ok(EbiOutput::Object(EbiObject::StochasticProcessTree(StochasticProcessTree::new_empty_language())));
+        }
+
+        //obtain alignments
+        let sali = match sali_or_slang{
+            EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
+                tree.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
+            },
+            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(sali), _) => sali,
+            _ => return Err(anyhow!("Unrecognised input."))
+        };
+
+        Ok(EbiOutput::Object(EbiObject::StochasticProcessTree(
+            tree.discover_alignment(&sali)?,
+        )))
+    },
+    output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),
 };
 
 pub const EBI_DISCOVER_CIBDO: EbiCommand = EbiCommand::Command {

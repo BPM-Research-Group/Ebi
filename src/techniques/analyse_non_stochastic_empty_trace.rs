@@ -171,7 +171,7 @@ impl AnalyseNonStochasticHasEmptyTrace for StochasticDeterministicFiniteAutomato
 
 impl AnalyseNonStochasticHasEmptyTrace for PartiallyOrderedWorkflowLanguage {
     fn has_empty_trace(&self) -> bool {
-        if self.tree.is_empty() {
+        if self.is_empty() {
             return false;
         }
         powl_has_empty_trace(self, 0)
@@ -179,7 +179,7 @@ impl AnalyseNonStochasticHasEmptyTrace for PartiallyOrderedWorkflowLanguage {
 }
 
 fn powl_has_empty_trace(powl: &PartiallyOrderedWorkflowLanguage, node: usize) -> bool {
-    match &powl.tree[node] {
+    match &powl[node] {
         PowlNode::Activity {
             activity,
             skippable,
