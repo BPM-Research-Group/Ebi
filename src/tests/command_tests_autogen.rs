@@ -33206,16 +33206,7 @@ use std::fs::File;
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_lpn_test_0() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_LPN,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object labelled Petri net#./testfiles/a-aa-bb.slpn"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -33225,14 +33216,8 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "stochastic labelled Petri net".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_LPN {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_LPN {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
@@ -34183,16 +34168,7 @@ use std::fs::File;
 	#[test]
 	#[timeout(30000)]
 	pub fn ebi_disc_ali_tree_test_12() {
-		// to indicate that this test is expected to fail, add the following to src/tests/fallible_test_list.rs:
-		/* 
-		(
-			&EBI_DISCOVER_ALIGNMENTS_TREE,
-			&[
-				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
-				"object process tree#./testfiles/valid nested.ptml"			
-			]
-		),
-		*/
+		// this test has been indicated as to be expected to fail
 		
 		let mut reader = MultipleReader::from_file(File::open("./testfiles/aa-ab-ba.sali").unwrap());
 		let object0 = read_as_object_with_file_handler(&"stochastic language of alignments".parse().unwrap(), &mut reader, None, 0, &mut None, "stochastic language of alignments".parse().unwrap()).unwrap();
@@ -34202,14 +34178,8 @@ use std::fs::File;
 		let input1 = EbiInput::Object(object1, "process tree markup language".parse().unwrap());
 		let inputs = vec![input0, input1];
 
-		if let EbiCommand::Command{execute, output_type, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
-			match (execute)(inputs, None) {
-				Ok(output) => {
-					output.test_activity_key();
-					assert_eq!(&output.get_type(), output_type);
-				}
-				Err(e) => Err(e).unwrap(),
-			}
+		if let EbiCommand::Command{execute, ..} = crate::ebi_commands::ebi_command_discover::EBI_DISCOVER_ALIGNMENTS_TREE {
+			assert!(((execute)(inputs, None)).is_err())
 		}
 	}
 	#[test]
