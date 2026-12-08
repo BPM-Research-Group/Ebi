@@ -17,7 +17,9 @@ use crate::{
             EBI_CONFORMANCE_NON_STOCHASTIC_ESCAPING_EDGES_PRECISION,
             EBI_CONFORMANCE_NON_STOCHASTIC_SET_ALIGNMENTS,
         },
-        ebi_command_discover::{EBI_DISCOVER_ALIGNMENTS_LPN, EBI_DISCOVER_ALIGNMENTS_TREE},
+        ebi_command_discover::{
+            EBI_DISCOVER_ALIGNMENTS_BPMN, EBI_DISCOVER_ALIGNMENTS_LPN, EBI_DISCOVER_ALIGNMENTS_TREE,
+        },
         ebi_command_sample::EBI_SAMPLE_TRACES,
         ebi_command_test::{EBI_TEST_BOOTSTRAP, EBI_TEST_LOG_ATTRIBUTE},
     },
@@ -625,6 +627,181 @@ pub(crate) const FALLIBLE_TESTS: &'static [(&'static EbiCommand, &'static [&'sta
         &["*", "trait semantics#./testfiles/empty.sdfa"],
     ),
     (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/a-b-flower.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/a-b_star.dfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/a-b_star_empty.dfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/a-b_star_empty_trace.dfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/a.pnml"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/a.powl"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/a_skippable.powl"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-aaa-bb.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba.dfa"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba.dfg"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba.lpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba.nfa"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba.ptml"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba.sdfa"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba.sdfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba.slang.dfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba_ali.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba_occ-f64.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba_occ.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba_uni.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/acb-abc-ad-aded-adeded-adededed.slang.sdfa"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/all_operators.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/aa-ab-ba.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_BPMN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object business process model and notation#./testfiles/a-aa-bb.slpn"			
+			]
+		),
+    (
         &EBI_DISCOVER_ALIGNMENTS_LPN,
         &[
             "object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
@@ -657,6 +834,146 @@ pub(crate) const FALLIBLE_TESTS: &'static [(&'static EbiCommand, &'static [&'sta
 			&[
 				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
 				"object labelled Petri net#./testfiles/a-aa-bb.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba.dfa"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-aaa-bb.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/a-b_star_empty_trace.dfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/a-b_star_empty.dfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/acb-abc-ad-aded-adeded-adededed.slang.sdfa"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba_unreachable_final_state.dfa"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba_uni.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba_occ.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/a-b_star.dfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba_occ-f64.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba_ali.slpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba.slang.dfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba.sdfm"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba.sdfa"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba.ptml"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba.nfa"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba.lpn"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/aa-ab-ba.dfg"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_LPN,
+			&[
+				"object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+				"object labelled Petri net#./testfiles/a-b-flower.ptree"			
 			]
 		),
         (

@@ -105,16 +105,16 @@ pub mod validation {
         ($ali:ty, $model:ty) => {
             impl ValidateAlignment<$model> for $ali {
                 fn validate(&self, model: &$model) -> Result<()> {
-                    for alignment in self.iter_alignments() {
+                    for (alignment_i, alignment) in self.iter_alignments().enumerate() {
                         let mut state = model.get_initial_state().ok_or_else(|| {
                             anyhow!("Tree has no initial marking (tree is empty), therefore no alignment would be valid.")
                         })?;
-                        for movee in alignment {
+                        for (move_i, movee) in alignment.iter().enumerate() {
                             match movee {
                                 Move::LogMove { .. } => {}
                                 Move::ModelMove { transition, .. } | Move::SilentMove { transition } => {
                                     if !Semantics::get_enabled_transitions(model, &state).contains(transition) {
-                                        return Err(anyhow!("Transition {transition} is not enabled."));
+                                        return Err(anyhow!("Transition {transition} is not enabled in move {move_i} of aligment {alignment_i}."));
                                     }
                                     model.execute_transition(&mut state, *transition)?;
                                 }
@@ -124,7 +124,7 @@ pub mod validation {
                                     ..
                                 } => {
                                     if !Semantics::get_enabled_transitions(model, &state).contains(transition) {
-                                        return Err(anyhow!("Transition {transition} is not enabled."));
+                                        return Err(anyhow!("Transition {transition} is not enabled in move {move_i} of aligment {alignment_i}."));
                                     }
                                     model.execute_transition(&mut state, *transition)?;
 
@@ -132,11 +132,11 @@ pub mod validation {
                                         model.get_transition_activity(*transition, &state).as_ref()
                                     {
                                         if tree_activity != activity {
-                                            return Err(anyhow!("Synchronous move on transition {transition} mentions activity `{}`, while the model assigns it `{}`.", self.activity_key().activity_to_label(activity), model.activity_key().activity_to_label(tree_activity)));
+                                            return Err(anyhow!("Synchronous move {move_i} in alignment {alignment_i} on transition {transition} mentions activity `{}`, while the model assigns it `{}`.", self.activity_key().activity_to_label(activity), model.activity_key().activity_to_label(tree_activity)));
                                         }
                                     } else {
                                         return Err(anyhow!(
-                                            "Synchronous move on a silent transition {transition}."
+                                            "Synchronous move on a silent transition {transition} in move {move_i} of aligment {alignment_i}."
                                         ));
                                     }
                                 }
@@ -144,7 +144,7 @@ pub mod validation {
                         }
 
                         if !model.is_final_state(&state) {
-                            return Err(anyhow!("Model cannot terminate at end of alignment."));
+                            return Err(anyhow!("Model cannot terminate at end of alignment {alignment_i}."));
                         }
                     }
                     Ok(())

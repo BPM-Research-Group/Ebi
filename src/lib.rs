@@ -405,7 +405,7 @@ pub mod techniques {
     pub use analyse_probability_query::AnalyseProbabilityQuery;
     pub use association::Associations;
     pub use conformance_chi_square::ChiSquareStochasticConformance;
-    pub use conformance_earth_movers::ConformanceEarthMoversStochasticConformance;
+    pub use conformance_earth_movers::ConformanceEarthMovers;
     pub use conformance_entropic_relevance::ConformanceEntropicRelvance;
     pub use conformance_markovian::{ConformanceMarkovian, DistanceMeasure};
     pub use conformance_non_stochastic_align::ConformanceNonStochasticAlign;

@@ -279,10 +279,7 @@ impl dyn WeightedDistances {
 
 #[cfg(test)]
 mod tests {
-    use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::earth_movers_stochastic_conformance::EarthMoversStochasticConformance,
-    };
+    use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::ConformanceEarthMovers};
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One, Zero},
         FiniteStochasticLanguage,
