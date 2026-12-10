@@ -1,10 +1,10 @@
 use crate::{
     ebi_framework::{
-        ebi_file_handler::{get_file_handlers, EBI_FILE_HANDLERS},
+        ebi_file_handler::EBI_FILE_HANDLERS,
         ebi_importer_parameters,
         ebi_output::{EbiExporter, EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
-        get_applicable_commands, EbiCommand, EbiInputType, EbiInputTypes, EBI_COMMANDS,
+        EbiCommand, EbiInputType, EbiInputTypes, EbiObjectTypeHelper, EBI_COMMANDS,
     },
     python::python::{pm4py_function_name, PYTHON_PACKAGE},
     surfaces::java::java_object_handler::{
@@ -675,7 +675,7 @@ pub(crate) fn graph() -> Result<VisualGraph> {
     //object types to commands
     for object_type in EbiObjectType::iter() {
         let source = object_types.get(&object_type).unwrap();
-        for command in get_applicable_commands(&object_type) {
+        for command in object_type.get_applicable_commands() {
             let target = commands.get(&command).unwrap();
             let arrow = Arrow::simple("");
             graph.add_edge(arrow, *source, *target);
@@ -685,7 +685,7 @@ pub(crate) fn graph() -> Result<VisualGraph> {
     //files to object types
     for object_type in EbiObjectType::iter() {
         let to = object_types.get(&object_type).unwrap();
-        for file_handler in get_file_handlers(&object_type) {
+        for file_handler in object_type.get_file_handlers() {
             let from = file_handlers.get(&file_handler).unwrap();
             let arrow = Arrow::simple("");
             graph.add_edge(arrow, *from, *to);

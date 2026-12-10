@@ -125,9 +125,8 @@ pub fn call_ebi<'caller>(
 mod tests {
     use crate::{
         ebi_framework::{
-            ebi_trait::FromEbiTraitObject,
-            get_file_handlers,
-            {ebi_input::TEST_INPUT_TYPE_STRING, EbiInput},
+            ebi_input::TEST_INPUT_TYPE_STRING, ebi_trait::FromEbiTraitObject, EbiInput,
+            EbiObjectTypeHelper,
         },
         surfaces::java::java_object_handler::{
             JavaObjectHandlerQueryExport, JavaObjectHandlerQueryImport,
@@ -140,7 +139,7 @@ mod tests {
     fn object_types() {
         for object_type in EbiObjectType::iter() {
             object_type.get_article();
-            get_file_handlers(&object_type);
+            object_type.get_file_handlers();
             object_type.get_java_object_handlers_that_can_export();
             object_type.get_java_object_handlers_that_can_import();
         }

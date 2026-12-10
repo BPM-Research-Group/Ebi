@@ -3,9 +3,9 @@ use crate::{
         ebi_output::{self, EbiOutput},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
-        get_file_handlers, read_as_any_object,
+        read_as_any_object,
         trait_importers::ToQueriableStochasticLanguageTrait,
-        EbiCommand, EbiFileHandler, EbiInput, EbiInputType, EbiInputTypes,
+        EbiCommand, EbiFileHandler, EbiInput, EbiInputType, EbiInputTypes, EbiObjectTypeHelper,
     },
     multiple_reader::MultipleReader,
     python::python_import::ImportableFromPM4Py,
@@ -180,7 +180,9 @@ fn queriable_stochastic_language(object: &EbiObject) -> Option<EbiTraitObject> {
 }
 
 fn file_handler_of(object: &EbiObject) -> Result<&'static EbiFileHandler> {
-    get_file_handlers(&object.get_type())
+    object
+        .get_type()
+        .get_file_handlers()
         .into_iter()
         .next()
         .ok_or_else(|| anyhow!("no file type for {}", object.get_type()))

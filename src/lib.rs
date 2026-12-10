@@ -171,10 +171,8 @@ pub mod ebi_framework {
     pub mod validate;
 
     pub use displayable::Displayable;
-    pub use ebi_command::{get_applicable_commands, EbiCommand, EBI_COMMANDS};
-    pub use ebi_file_handler::{
-        get_file_handlers, get_file_handlers_fallible, EbiFileHandler, EBI_FILE_HANDLERS,
-    };
+    pub use ebi_command::{EbiCommand, EBI_COMMANDS};
+    pub use ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS};
     pub use ebi_importer_parameters::extract_parameter_values;
     pub use ebi_input::{
         read_as_any_object, EbiInput, EbiInputType, EbiInputTypes, EbiObjectImporter,

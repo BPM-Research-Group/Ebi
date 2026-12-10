@@ -1,7 +1,7 @@
 use crate::{
     ebi_framework::{
-        ebi_input::FallibleImporterError, extract_parameter_values, EbiFileHandler,
-        EBI_FILE_HANDLERS,
+        ebi_input::FallibleImporterError, extract_parameter_values, EbiCommand, EbiFileHandler,
+        EbiInputType, EBI_COMMANDS, EBI_FILE_HANDLERS,
     },
     multiple_reader::MultipleReader,
 };
@@ -10,6 +10,7 @@ use ebi_objects::{
     anyhow::{anyhow, Context, Error, Result},
     EbiObject,
 };
+use std::collections::BTreeSet;
 
 /// Ebi objects are defined in their own crate.
 ///
@@ -30,6 +31,14 @@ pub trait EbiObjectTypeHelper {
         conversion_error: &mut Option<(Error, &EbiFileHandler)>,
         file_handler: &'static EbiFileHandler,
     ) -> Result<EbiObject>;
+
+    fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>>;
+
+    /// Returns the file handlers that have a (non-fallible) [crate::ebi_framework::EbiObjectImporter] for this [ebi_objects::EbiObjectType].
+    fn get_file_handlers(&self) -> Vec<&'static EbiFileHandler>;
+
+    /// Returns the file handlers that have a fallible [crate::ebi_framework::EbiObjectImporterFallible] for this [ebi_objects::EbiObjectType].
+    fn get_file_handlers_fallible(&self) -> Vec<&'static EbiFileHandler>;
 }
 
 impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
@@ -110,5 +119,51 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
             }
         }
         Err(anyhow!("not parsed"))
+    }
+
+    /// Returns the [EbiCommand]s for which this [ebi_objects::EbiObjectType is an input.
+    fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
+        let mut result = EBI_COMMANDS.get_command_paths();
+        result.retain(|path| {
+            if let EbiCommand::Command { input_types, .. } = path[path.len() - 1] {
+                for input_typess in input_types.iter() {
+                    for input_typesss in input_typess.iter() {
+                        if input_typesss == &&EbiInputType::AnyObject
+                            || input_typesss == &&EbiInputType::Object(self.clone())
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            false
+        });
+        result
+    }
+
+    fn get_file_handlers(&self) -> Vec<&'static EbiFileHandler> {
+        let mut result = vec![];
+        for file_handler in EBI_FILE_HANDLERS.iter() {
+            for importer in file_handler.object_importers {
+                if &importer.get_type() == self {
+                    result.push(file_handler);
+                    break;
+                }
+            }
+        }
+        result
+    }
+
+    fn get_file_handlers_fallible(&self) -> Vec<&'static EbiFileHandler> {
+        let mut result = vec![];
+        for file_handler in EBI_FILE_HANDLERS.iter() {
+            for importer in file_handler.object_importers_fallible {
+                if &importer.get_type() == self {
+                    result.push(file_handler);
+                    break;
+                }
+            }
+        }
+        result
     }
 }

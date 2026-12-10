@@ -1,6 +1,6 @@
 use crate::ebi_framework::{
-    ebi_output::EbiOutputType, ebi_trait::EbiTrait, get_file_handlers, EbiFileHandler,
-    EbiInputType, EBI_FILE_HANDLERS,
+    ebi_output::EbiOutputType, ebi_trait::EbiTrait, EbiFileHandler, EbiInputType,
+    EbiObjectTypeHelper, EBI_FILE_HANDLERS,
 };
 use ebi_objects::EbiObjectType;
 use std::{collections::HashSet, fmt::Display};
@@ -80,7 +80,7 @@ impl JavaInputTypes for EbiInputType {
     fn get_java_object_handlers(&self) -> Vec<&JavaObjectHandler> {
         match self {
             EbiInputType::Trait(t) => get_file_handlers_java(t.get_file_handlers()),
-            EbiInputType::Object(o) => get_file_handlers_java(get_file_handlers(o)),
+            EbiInputType::Object(o) => get_file_handlers_java(o.get_file_handlers()),
             EbiInputType::AnyObject => get_file_handlers_java(EBI_FILE_HANDLERS.iter().collect()),
             EbiInputType::String(_, _) => {
                 let mut x = vec![];

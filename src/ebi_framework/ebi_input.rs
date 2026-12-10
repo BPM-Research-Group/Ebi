@@ -5,10 +5,8 @@ use super::{
 };
 use crate::{
     ebi_framework::{
-        ebi_file_handler::{get_file_handlers, get_file_handlers_fallible, EbiFileHandler},
-        ebi_importer_parameters,
-        ebi_object_type::EbiObjectTypeHelper,
-        ebi_trait_object::EbiTraitObject,
+        ebi_file_handler::EbiFileHandler, ebi_importer_parameters,
+        ebi_object_type::EbiObjectTypeHelper, ebi_trait_object::EbiTraitObject,
     },
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
@@ -37,6 +35,7 @@ use std::{
 };
 use strum_macros::{EnumIs, EnumIter, IntoStaticStr};
 
+/// Keeps a parsed input object.
 #[allow(clippy::large_enum_variant)]
 pub enum EbiInput {
     Trait(EbiTraitObject, &'static EbiFileHandler),
@@ -94,6 +93,7 @@ macro_rules! EbiInputTypeEnumDefault {
     };
 }
 
+/// The type of an input object.
 #[derive(PartialEq, Eq, EnumIter, Clone, Debug, EnumIs)]
 pub enum EbiInputType {
     Trait(EbiTrait),
@@ -173,8 +173,8 @@ impl EbiInputType {
                     result.extend(Self::show_file_handlers(t.get_file_handlers()));
                 }
                 EbiInputType::Object(o) => {
-                    result.extend(Self::show_file_handlers(get_file_handlers(o)));
-                    result.extend(Self::show_file_handlers(get_file_handlers_fallible(o)));
+                    result.extend(Self::show_file_handlers(o.get_file_handlers()));
+                    result.extend(Self::show_file_handlers(o.get_file_handlers_fallible()));
                 }
                 EbiInputType::AnyObject => {
                     result.extend(Self::show_file_handlers(EBI_FILE_HANDLERS.iter().collect()));
@@ -244,9 +244,9 @@ impl EbiInputType {
                     result.extend(Self::show_file_handlers_latex(t.get_file_handlers()));
                 }
                 EbiInputType::Object(o) => {
-                    result.extend(Self::show_file_handlers_latex(get_file_handlers(o)));
+                    result.extend(Self::show_file_handlers_latex(o.get_file_handlers()));
                     result.extend(
-                        Self::show_file_handlers_latex(get_file_handlers_fallible(o))
+                        Self::show_file_handlers_latex(o.get_file_handlers_fallible())
                             .into_iter()
                             .map(|mut s| {
                                 s += "\\textsuperscript{\\textdagger}";
@@ -327,9 +327,9 @@ impl EbiInputType {
                     result.extend(Self::show_file_handlers_html(t.get_file_handlers()));
                 }
                 EbiInputType::Object(o) => {
-                    result.extend(Self::show_file_handlers_html(get_file_handlers(o)));
+                    result.extend(Self::show_file_handlers_html(o.get_file_handlers()));
                     result.extend(
-                        Self::show_file_handlers_html(get_file_handlers_fallible(o))
+                        Self::show_file_handlers_html(o.get_file_handlers_fallible())
                             .into_iter()
                             .map(|mut s| {
                                 s += "<span title=\"This file type is converted on import, and this conversion may fail.\">*</span>";
@@ -412,12 +412,12 @@ impl EbiInputType {
                 }
                 EbiInputType::Object(o) => {
                     result.extend(
-                        get_file_handlers(o)
+                        o.get_file_handlers()
                             .iter()
                             .map(|fh| fh.file_extension.to_string()),
                     );
                     result.extend(
-                        get_file_handlers_fallible(o)
+                        o.get_file_handlers_fallible()
                             .iter()
                             .map(|fh| fh.file_extension.to_string()),
                     );
@@ -444,9 +444,9 @@ impl EbiInputType {
                     result.extend(Self::show_file_handlers_html_short(t.get_file_handlers()));
                 }
                 EbiInputType::Object(o) => {
-                    result.extend(Self::show_file_handlers_html_short(get_file_handlers(o)));
+                    result.extend(Self::show_file_handlers_html_short(o.get_file_handlers()));
                     result.extend(
-                        Self::show_file_handlers_html_short(get_file_handlers_fallible(o))
+                        Self::show_file_handlers_html_short(o.get_file_handlers_fallible())
                             .into_iter()
                             .map(|mut s| {
                                 s += "<span title=\"This file type is converted on import, and this conversion may fail.\">*</span>";
@@ -637,6 +637,7 @@ impl Display for EbiInputType {
     }
 }
 
+/// Provides methods on arrays of [EbiInputType]s.
 pub trait EbiInputTypes {
     /// Returns the default.
     fn default_value(&self) -> Option<String>;
@@ -883,6 +884,7 @@ impl EbiInputTypess for &[&[&EbiInputType]] {
     }
 }
 
+/// Wrapper enum for importers of traits.
 #[derive(Debug, Clone)]
 pub enum EbiTraitImporter {
     Activities(
@@ -1086,6 +1088,7 @@ impl Display for EbiTraitImporter {
     }
 }
 
+/// Wrapper enum for importers of objects.
 #[derive(Clone, IntoStaticStr)]
 pub enum EbiObjectImporter {
     BusinessProcessModelAndNotation(
@@ -1347,12 +1350,16 @@ impl Debug for EbiObjectImporter {
     }
 }
 
+/// If a [EbiObjectImporterFallible] fails, it will return an error that indicates whether the error originated from importing or from conversion.
 #[derive(Debug)]
 pub enum FallibleImporterError {
     ImporterError(Error),
     ConversionError(Error),
 }
 
+/// Wrapper enum for importers of objects that involve a conversion that may fail.
+///
+/// Returns an [FallibleImporterError] that indicates whether the error originated from importing or from conversion.
 #[derive(Clone, IntoStaticStr)]
 pub enum EbiObjectImporterFallible {
     BusinessProcessModelAndNotation(
@@ -1580,6 +1587,7 @@ impl Display for EbiObjectImporterFallible {
     }
 }
 
+/// Attempt to read from `reader` using any [EbiFileHandler].
 pub fn read_as_any_object(
     reader: &mut MultipleReader,
     cli_matches: Option<&ArgMatches>,

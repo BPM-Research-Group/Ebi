@@ -24,7 +24,6 @@ use clap::{value_parser, Arg, ArgAction, ArgMatches, Command};
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::{exact::set_exact_globally, parsing::FractionNotParsedYet, Fraction},
-    EbiObjectType,
 };
 use indicatif::{ProgressBar, ProgressStyle};
 use log::Level;
@@ -959,25 +958,6 @@ impl Hash for EbiCommand {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
         self.long_name().hash(state)
     }
-}
-
-pub fn get_applicable_commands(object_type: &EbiObjectType) -> BTreeSet<Vec<&'static EbiCommand>> {
-    let mut result = EBI_COMMANDS.get_command_paths();
-    result.retain(|path| {
-        if let EbiCommand::Command { input_types, .. } = path[path.len() - 1] {
-            for input_typess in input_types.iter() {
-                for input_typesss in input_typess.iter() {
-                    if input_typesss == &&EbiInputType::AnyObject
-                        || input_typesss == &&EbiInputType::Object(object_type.clone())
-                    {
-                        return true;
-                    }
-                }
-            }
-        }
-        false
-    });
-    result
 }
 
 #[cfg(test)]

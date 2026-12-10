@@ -20,7 +20,7 @@ use crate::{
         EBI_STOCHASTIC_LABELLED_PETRI_NET, EBI_STOCHASTIC_LANGUAGE_OF_ALIGNMENTS,
         EBI_STOCHASTIC_NONDETERMINISTIC_FINITE_AUTOMATON, EBI_STOCHASTIC_PROCESS_TREE,
     },
-    ebi_framework::{ebi_trait::EbiTrait, get_applicable_commands, EbiObjectImporterFallible},
+    ebi_framework::{ebi_trait::EbiTrait, EbiObjectImporterFallible, EbiObjectTypeHelper},
     multiple_reader::MultipleReader,
     surfaces::java::java_object_handler::JavaObjectHandler,
 };
@@ -115,7 +115,7 @@ impl EbiFileHandler {
             result.extend(importer.get_trait().get_applicable_commands());
         }
         for importer in self.object_importers {
-            result.extend(get_applicable_commands(&importer.get_type()));
+            result.extend(importer.get_type().get_applicable_commands());
         }
         if self.validator.is_some() {
             result.insert(vec![&EBI_COMMANDS, &EBI_VALIDATE]);
@@ -279,32 +279,6 @@ impl Display for EbiFileHandler {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{} (.{})", self.name, self.file_extension)
     }
-}
-
-pub fn get_file_handlers(object_type: &EbiObjectType) -> Vec<&'static EbiFileHandler> {
-    let mut result = vec![];
-    for file_handler in EBI_FILE_HANDLERS.iter() {
-        for importer in file_handler.object_importers {
-            if &importer.get_type() == object_type {
-                result.push(file_handler);
-                break;
-            }
-        }
-    }
-    result
-}
-
-pub fn get_file_handlers_fallible(object_type: &EbiObjectType) -> Vec<&'static EbiFileHandler> {
-    let mut result = vec![];
-    for file_handler in EBI_FILE_HANDLERS.iter() {
-        for importer in file_handler.object_importers_fallible {
-            if &importer.get_type() == object_type {
-                result.push(file_handler);
-                break;
-            }
-        }
-    }
-    result
 }
 
 pub enum Tri {
