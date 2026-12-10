@@ -1,10 +1,8 @@
 use crate::{
     ebi_framework::{
         ebi_file_handler::EBI_FILE_HANDLERS,
-        ebi_importer_parameters,
-        ebi_output::{EbiExporter, EbiOutput, EbiOutputType},
-        ebi_trait::EbiTrait,
-        EbiCommand, EbiInputType, EbiInputTypes, EbiObjectTypeHelper, EBI_COMMANDS,
+        ebi_importer_parameters, EbiCommand, EbiInputType, EbiInputTypes, EbiObjectTypeHelper,
+        EbiTrait, EBI_COMMANDS, {EbiExporter, EbiOutput, EbiOutputType},
     },
     python::python::{pm4py_function_name, PYTHON_PACKAGE},
     surfaces::java::java_object_handler::{

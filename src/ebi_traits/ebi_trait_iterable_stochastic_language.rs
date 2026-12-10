@@ -1,6 +1,6 @@
 use crate::ebi_framework::{
-    ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-    trait_importers::ToIterableStochasticLanguageTrait, EbiInput,
+    trait_importers::ToIterableStochasticLanguageTrait, EbiInput, EbiTraitObject,
+    FromEbiTraitObject,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

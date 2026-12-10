@@ -1,7 +1,6 @@
 use crate::{
     ebi_framework::{
-        ebi_output::{EbiOutput, EbiOutputType},
-        EbiCommand, EbiInputType,
+        EbiCommand, EbiInputType, {EbiOutput, EbiOutputType},
     },
     techniques::{ReduceLanguageEquivalently, ReduceTau},
 };

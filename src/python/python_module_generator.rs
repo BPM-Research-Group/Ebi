@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::{ebi_output::EbiOutput, EbiCommand, EBI_COMMANDS},
+    ebi_framework::{EbiCommand, EbiOutput, EBI_COMMANDS},
     python::python::pm4py_function_name,
     tests::find_source::search_command_in_source_files,
 };

@@ -1,6 +1,5 @@
 use crate::ebi_framework::{
-    ebi_output::{EbiOutput, EbiOutputType},
-    EbiCommand, {EbiInput, EbiInputType},
+    EbiCommand, {EbiInput, EbiInputType}, {EbiOutput, EbiOutputType},
 };
 use ebi_objects::{anyhow::anyhow, Infoable};
 use inflector::Inflector;

@@ -1,8 +1,4 @@
-use super::{
-    ebi_file_handler::EbiFileHandler,
-    ebi_output::{EbiExporter, EbiOutput, EbiOutputType},
-    EbiInput, EbiInputType,
-};
+use super::ebi_file_handler::EbiFileHandler;
 use crate::{
     ebi_commands::{
         ebi_command_analyse, ebi_command_analyse_non_stochastic, ebi_command_association,
@@ -15,7 +11,8 @@ use crate::{
     },
     ebi_framework::{
         ebi_importer_parameters, ebi_input::EbiInputTypess, ebi_object_type::EbiObjectTypeHelper,
-        ebi_output, read_as_any_object, EbiInputTypes,
+        ebi_output, read_as_any_object, EbiExporter, EbiInput, EbiInputType, EbiInputTypes,
+        EbiOutput, EbiOutputType,
     },
     multiple_reader::MultipleReader,
     text::Joiner,
@@ -402,10 +399,10 @@ impl EbiCommand {
                     log::info!("Writing result as {} {}", exporter.get_article(), exporter);
                     if exporter.is_binary() {
                         let mut out = std::io::stdout();
-                        out.write_all(&ebi_output::export_to_bytes(result, &exporter)?)?;
+                        out.write_all(&result.export_to_bytes(&exporter)?)?;
                         out.flush()?;
                     } else {
-                        println!("{}", ebi_output::export_to_string(result, &exporter)?);
+                        println!("{}", result.export_to_string(&exporter)?);
                     }
                 }
 

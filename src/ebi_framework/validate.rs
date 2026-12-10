@@ -1,6 +1,7 @@
 use ebi_objects::{anyhow::Result, Importable};
 use std::io::BufRead;
 
+/// Attempt to import a file with default parameter values and returns whether that was successful.
 pub trait Validate: Importable {
     fn validate(reader: &mut dyn BufRead) -> Result<()>
     where

@@ -1,6 +1,5 @@
 use crate::ebi_framework::{
-    ebi_output::EbiOutputType, ebi_trait::EbiTrait, EbiFileHandler, EbiInputType,
-    EbiObjectTypeHelper, EBI_FILE_HANDLERS,
+    EbiFileHandler, EbiInputType, EbiObjectTypeHelper, EbiOutputType, EbiTrait, EBI_FILE_HANDLERS,
 };
 use ebi_objects::EbiObjectType;
 use std::{collections::HashSet, fmt::Display};

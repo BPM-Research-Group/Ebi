@@ -3,9 +3,7 @@ use crate::{
         ebi_command_association::DEFAULT_NUMBER_OF_SAMPLES, ebi_command_info::ebi_info,
     },
     ebi_framework::{
-        ebi_output::{EbiOutput, EbiOutputType},
-        ebi_trait::EbiTrait,
-        EbiCommand, EbiInputType,
+        EbiCommand, EbiInputType, EbiTrait, {EbiOutput, EbiOutputType},
     },
     ebi_traits::{
         EbiTraitEventLog, EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage,

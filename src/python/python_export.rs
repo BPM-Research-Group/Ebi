@@ -1,7 +1,4 @@
-use crate::ebi_framework::{
-    ebi_output::{self, EbiOutput},
-    EbiCommand,
-};
+use crate::ebi_framework::{EbiCommand, EbiOutput};
 use ebi_objects::{
     ebi_arithmetic::{malachite::Natural, Fraction, MaybeExact, Signed},
     EbiObject, EventLogPython, NumberOfTraces,
@@ -41,10 +38,9 @@ impl ExportableToPM4Py for EbiOutput {
                     })?;
 
                 let output_string = if exporter.is_binary() {
-                    let bytes =
-                        ebi_output::export_to_bytes(self.clone(), &exporter).map_err(|e| {
-                            pyo3::exceptions::PyException::new_err(format!("Export error: {}", e))
-                        })?;
+                    let bytes = self.clone().export_to_bytes(&exporter).map_err(|e| {
+                        pyo3::exceptions::PyException::new_err(format!("Export error: {}", e))
+                    })?;
                     String::from_utf8(bytes).map_err(|e| {
                         pyo3::exceptions::PyException::new_err(format!(
                             "UTF8 conversion error: {}",
@@ -52,7 +48,7 @@ impl ExportableToPM4Py for EbiOutput {
                         ))
                     })?
                 } else {
-                    ebi_output::export_to_string(self.clone(), &exporter).map_err(|e| {
+                    self.clone().export_to_string(&exporter).map_err(|e| {
                         pyo3::exceptions::PyException::new_err(format!("Export error: {}", e))
                     })?
                 };

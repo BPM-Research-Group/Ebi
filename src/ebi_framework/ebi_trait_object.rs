@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::ebi_trait::EbiTrait,
+    ebi_framework::EbiTrait,
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
         EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
@@ -10,6 +10,7 @@ use crate::{
     },
 };
 
+/// Wrapper enum for an object of which we only know its trait.
 pub enum EbiTraitObject {
     Activities(Box<dyn EbiTraitActivities>),
     BoundedSemantics(EbiTraitBoundedSemantics),
@@ -62,8 +63,7 @@ mod tests {
 
     use crate::{
         ebi_framework::{
-            ebi_input::TEST_INPUT_TYPE_STRING, ebi_trait::FromEbiTraitObject, EbiInput,
-            EbiObjectTypeHelper,
+            ebi_input::TEST_INPUT_TYPE_STRING, EbiInput, EbiObjectTypeHelper, FromEbiTraitObject,
         },
         surfaces::java::java_object_handler::{
             JavaObjectHandlerQueryExport, JavaObjectHandlerQueryImport,

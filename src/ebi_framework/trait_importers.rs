@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::ebi_trait_object::EbiTraitObject,
+    ebi_framework::EbiTraitObject,
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
         EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,

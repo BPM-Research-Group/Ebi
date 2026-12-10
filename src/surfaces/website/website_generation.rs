@@ -1,8 +1,7 @@
 use crate::{
     ebi_framework::{
-        ebi_importer_parameters,
-        ebi_output::{EbiExporter, EbiOutput, EbiOutputType},
-        EbiCommand, EbiFileHandler, EbiInputType, EbiInputTypes, EBI_COMMANDS, EBI_FILE_HANDLERS,
+        ebi_importer_parameters, EbiCommand, EbiExporter, EbiFileHandler, EbiInputType,
+        EbiInputTypes, EbiOutput, EbiOutputType, EBI_COMMANDS, EBI_FILE_HANDLERS,
     },
     multiple_reader::MultipleReader,
     python::python::pm4py_function_name,

@@ -1,7 +1,5 @@
 use crate::{
-    ebi_framework::{
-        ebi_output::EbiOutput, EbiCommand, EbiInputType, EBI_COMMANDS, EBI_FILE_HANDLERS,
-    },
+    ebi_framework::{EbiCommand, EbiInputType, EbiOutput, EBI_COMMANDS, EBI_FILE_HANDLERS},
     surfaces::java::java_object_handler::{
         get_possible_inputs_with_java, JavaInputTypes, JavaObjectHandler,
     },

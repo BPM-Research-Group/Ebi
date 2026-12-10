@@ -1,8 +1,8 @@
 use super::ebi_trait_finite_language::EbiTraitFiniteLanguage;
 use crate::{
     ebi_framework::{
-        ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-        trait_importers::ToQueriableStochasticLanguageTrait, EbiCommand, EbiInput,
+        trait_importers::ToQueriableStochasticLanguageTrait, EbiCommand, EbiInput, EbiTraitObject,
+        FromEbiTraitObject,
     },
     semantics::follower_semantics::FollowerSemantics,
 };

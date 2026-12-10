@@ -1,7 +1,6 @@
 use crate::{
     ebi_framework::{
-        ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-        trait_importers::ToBoundedSemanticsTrait, EbiInput,
+        trait_importers::ToBoundedSemanticsTrait, EbiInput, EbiTraitObject, FromEbiTraitObject,
     },
     ebi_traits::ebi_trait_semantics::trait_definition_finalisation,
     semantics::bounded_semantics::bounded_semantics_trait::BoundedSemantics,
@@ -16,6 +15,7 @@ use ebi_objects::{
     StochasticProcessTree, TreeMarking,
 };
 
+/// Allows for traversal of a state space, which is guaranteed to be finite.
 pub enum EbiTraitBoundedSemantics {
     AutomatonState(
         Box<

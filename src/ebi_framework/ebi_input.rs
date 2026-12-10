@@ -6,7 +6,7 @@ use super::{
 use crate::{
     ebi_framework::{
         ebi_file_handler::EbiFileHandler, ebi_importer_parameters,
-        ebi_object_type::EbiObjectTypeHelper, ebi_trait_object::EbiTraitObject,
+        ebi_object_type::EbiObjectTypeHelper, EbiTraitObject,
     },
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,

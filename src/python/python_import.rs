@@ -1,8 +1,6 @@
 use crate::{
     ebi_file_handlers::{EBI_EVENT_LOG_PYTHON, EBI_LABELLED_PETRI_NET, EBI_PROCESS_TREE},
     ebi_framework::{
-        ebi_trait::EbiTrait,
-        ebi_trait_object::EbiTraitObject,
         object_importers::{
             ToBusinessProcessModelAndNotationObject, ToDeterministicFiniteAutomatonObject,
             ToEventLogEventAttributesObject, ToEventLogObject, ToEventLogXesObject,
@@ -18,7 +16,7 @@ use crate::{
             ToQueriableStochasticLanguageTrait, ToSemanticsTrait,
             ToStochasticDeterministicSemanticsTrait, ToStochasticSemanticsTrait,
         },
-        EbiFileHandler, {EbiInput, EbiInputType},
+        EbiFileHandler, EbiTrait, EbiTraitObject, {EbiInput, EbiInputType},
     },
     ebi_traits::EbiTraitSemantics,
     text::Joiner,

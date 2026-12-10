@@ -2,7 +2,7 @@ use ebi_objects::{
     ebi_objects::scalable_vector_graphics::FORMAT_SPECIFICATION, Exportable, ScalableVectorGraphics,
 };
 
-use crate::ebi_framework::{ebi_output::EbiObjectExporter, EbiFileHandler};
+use crate::ebi_framework::{EbiFileHandler, EbiObjectExporter};
 
 /// .svg
 ///

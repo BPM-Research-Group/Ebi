@@ -162,13 +162,17 @@ pub mod ebi_framework {
     pub(crate) mod ebi_importer_parameters;
     pub(crate) mod ebi_input;
     mod ebi_object_type;
-    pub mod ebi_output;
-    pub mod ebi_trait;
-    pub mod ebi_trait_object;
-    pub mod manual;
+    mod ebi_output;
+    mod ebi_trait;
+    mod ebi_trait_object;
+    pub(crate) mod manual;
+
+    /// Importer methods for objects, used in [EbiFileHandler]s.
     pub mod object_importers;
+
+    /// Importer methods for traits, used in [EbiFileHandler]s.
     pub mod trait_importers;
-    pub mod validate;
+    mod validate;
 
     pub use displayable::Displayable;
     pub use ebi_command::{EbiCommand, EBI_COMMANDS};
@@ -179,7 +183,10 @@ pub mod ebi_framework {
         EbiObjectImporterFallible, EbiTraitImporter, FallibleImporterError,
     };
     pub use ebi_object_type::EbiObjectTypeHelper;
-    pub use ebi_trait::EbiTrait;
+    pub use ebi_output::{EbiExporter, EbiObjectExporter, EbiOutput, EbiOutputType};
+    pub use ebi_trait::{EbiTrait, FromEbiTraitObject};
+    pub use ebi_trait_object::EbiTraitObject;
+    pub use validate::Validate;
 }
 
 /// An Ebi trait is a contract or interface on objects.

@@ -4,9 +4,7 @@ use ebi_objects::{
 
 use crate::{
     ebi_framework::{
-        ebi_output::{EbiOutput, EbiOutputType},
-        ebi_trait::EbiTrait,
-        EbiCommand, {EbiInput, EbiInputType},
+        EbiCommand, EbiTrait, {EbiInput, EbiInputType}, {EbiOutput, EbiOutputType},
     },
     ebi_traits::EbiTraitGraphable,
 };
@@ -146,8 +144,7 @@ mod tests {
         ebi_file_handlers::EBI_STOCHASTIC_LABELLED_PETRI_NET,
         ebi_framework::{
             ebi_input::{TEST_INPUT_TYPE_FRACTION, TEST_INPUT_TYPE_STRING, TEST_INPUT_TYPE_USIZE},
-            ebi_trait_object::EbiTraitObject,
-            EbiCommand, EbiInput,
+            EbiCommand, EbiInput, EbiTraitObject,
         },
     };
     use ebi_objects::{

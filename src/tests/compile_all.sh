@@ -14,4 +14,4 @@ cargo check --features surface_generation
 cargo check --features exactarithmetic
 cargo check --features approximatearithmetic
 
-echo "Ebi passed the tests."
+echo "Ebi compiled with all features."

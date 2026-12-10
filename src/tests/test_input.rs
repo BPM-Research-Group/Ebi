@@ -2,8 +2,8 @@
 use crate::ebi_framework::EbiInput;
 use crate::{
     ebi_framework::{
-        ebi_input::read_as_any_object, ebi_trait::EbiTrait, EbiFileHandler, EbiInputType,
-        EbiObjectTypeHelper, EBI_FILE_HANDLERS,
+        ebi_input::read_as_any_object, EbiFileHandler, EbiInputType, EbiObjectTypeHelper, EbiTrait,
+        EBI_FILE_HANDLERS,
     },
     multiple_reader::MultipleReader,
 };

@@ -1,7 +1,5 @@
 use crate::{
     ebi_framework::{
-        ebi_output::EbiObjectExporter,
-        ebi_trait::FromEbiTraitObject,
         object_importers::{
             ImportAsBusinessProcessModelAndNotationObject,
             ImportAsDeterministicFiniteAutomatonObject, ImportAsLabelledPetriNetObject,
@@ -12,8 +10,8 @@ use crate::{
             ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsGraphableTrait,
             ImportAsSemanticsTrait,
         },
-        validate::Validate,
-        EbiFileHandler, {EbiInput, EbiObjectImporter, EbiTraitImporter},
+        EbiFileHandler, EbiObjectExporter, FromEbiTraitObject, Validate,
+        {EbiInput, EbiObjectImporter, EbiTraitImporter},
     },
     surfaces::java::java_object_handler::JavaObjectHandler,
 };

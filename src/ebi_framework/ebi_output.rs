@@ -57,6 +57,7 @@ use std::{
 };
 use strum_macros::{Display, EnumIs, EnumIter, IntoStaticStr};
 
+/// Wrapper enum for outputs of commands.
 #[allow(clippy::large_enum_variant)]
 #[derive(Display, Clone)]
 pub enum EbiOutput {
@@ -91,7 +92,19 @@ impl EbiOutput {
         let mut output_path = PathBuf::new();
         output_path.push(output_format_extension);
         let exporter = EbiCommand::select_exporter(&self.get_type(), Some(&output_path), None)?;
-        export_to_string(self, &exporter)
+        self.export_to_string(&exporter)
+    }
+
+    pub fn export_to_string(self, exporter: &EbiExporter) -> Result<String> {
+        let mut f = vec![];
+        exporter.export_from_object(self, &mut f)?;
+        Ok(String::from_utf8(f)?)
+    }
+
+    pub fn export_to_bytes(self, exporter: &EbiExporter) -> Result<Vec<u8>> {
+        let mut f = vec![];
+        exporter.export_from_object(self, &mut f)?;
+        Ok(f)
     }
 }
 
@@ -112,6 +125,7 @@ impl ebi_objects::ebi_activity_key::TestActivityKey for EbiOutput {
     }
 }
 
+/// The type of an output object.
 #[derive(PartialEq, Eq, EnumIter, Hash, Clone, Debug)]
 pub enum EbiOutputType {
     ObjectType(EbiObjectType),
@@ -395,6 +409,7 @@ impl Display for EbiOutputType {
     }
 }
 
+/// Wrapper enum for exporters of objects.
 #[derive(Debug, Clone, Hash, PartialEq, Eq, PartialOrd, Ord)]
 pub enum EbiExporter {
     Object(&'static EbiObjectExporter, &'static EbiFileHandler),
@@ -527,6 +542,7 @@ impl Display for EbiExporter {
     }
 }
 
+/// Wrapper enum for exporters of objects.
 #[derive(IntoStaticStr, Eq, EnumIs)]
 pub enum EbiObjectExporter {
     BusinessProcessModelAndNotation(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
@@ -735,18 +751,6 @@ pub fn export_object(to_file: &PathBuf, object: EbiOutput, exporter: EbiExporter
     writer
         .flush()
         .with_context(|| format!("writing result to file {:?}", to_file))
-}
-
-pub fn export_to_string(object: EbiOutput, exporter: &EbiExporter) -> Result<String> {
-    let mut f = vec![];
-    exporter.export_from_object(object, &mut f)?;
-    Ok(String::from_utf8(f)?)
-}
-
-pub fn export_to_bytes(object: EbiOutput, exporter: &EbiExporter) -> Result<Vec<u8>> {
-    let mut f = vec![];
-    exporter.export_from_object(object, &mut f)?;
-    Ok(f)
 }
 
 #[cfg(test)]

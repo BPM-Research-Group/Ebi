@@ -1,4 +1,4 @@
-use crate::ebi_framework::{ebi_output::EbiObjectExporter, EbiFileHandler};
+use crate::ebi_framework::{EbiFileHandler, EbiObjectExporter};
 use ebi_objects::{
     ebi_objects::portable_document_format::FORMAT_SPECIFICATION, Exportable, PortableDocumentFormat,
 };

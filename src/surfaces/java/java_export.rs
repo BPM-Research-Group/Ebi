@@ -1,7 +1,4 @@
-use crate::ebi_framework::{
-    ebi_output::{self, EbiOutput},
-    EbiCommand,
-};
+use crate::ebi_framework::{EbiCommand, EbiOutput};
 use core::result::Result;
 use jni::objects::JString;
 use std::path::PathBuf;
@@ -25,7 +22,7 @@ impl ExportableToJava for EbiOutput {
         p.set_file_name("file");
         p.set_extension(output_format);
         let exporter = EbiCommand::select_exporter(&self.get_type(), Some(&p), None).unwrap();
-        match ebi_output::export_to_string(self, &exporter) {
+        match self.export_to_string(&exporter) {
             Ok(s) => JString::from_str(env, s),
             Err(err) => {
                 env.throw(format!("Ebi error: {}", err.to_string().as_str()))?;

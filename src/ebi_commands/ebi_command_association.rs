@@ -1,9 +1,7 @@
 use crate::{
     ebi_commands::ebi_command_info::ebi_info,
     ebi_framework::{
-        ebi_output::{EbiOutput, EbiOutputType},
-        ebi_trait::EbiTrait,
-        EbiCommand, EbiInputType,
+        EbiCommand, EbiInputType, EbiTrait, {EbiOutput, EbiOutputType},
     },
     ebi_traits::EbiTraitEventLogTraceAttributes,
     techniques::Associations,

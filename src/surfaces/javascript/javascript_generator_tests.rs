@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::{ebi_output::EbiOutput, EbiCommand, EBI_COMMANDS},
+    ebi_framework::{EbiCommand, EbiOutput, EBI_COMMANDS},
     surfaces::javascript::javascript_link::javascript_function_name,
     tests::{fallible_test::is_fallible, test_input::TestInput},
 };

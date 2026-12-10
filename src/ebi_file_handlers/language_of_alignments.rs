@@ -1,8 +1,6 @@
 use crate::ebi_framework::{
-    ebi_output::EbiObjectExporter,
     trait_importers::ImportAsActivitiesTrait,
-    validate::Validate,
-    EbiFileHandler, {EbiObjectImporter, EbiTraitImporter},
+    EbiFileHandler, EbiObjectExporter, Validate, {EbiObjectImporter, EbiTraitImporter},
 };
 use ebi_objects::{Exportable, Importable, LanguageOfAlignments};
 

@@ -1,7 +1,6 @@
 use super::{
-    ebi_output::{EbiObjectExporter, EbiOutputType},
-    ebi_trait::FromEbiTraitObject,
-    EbiCommand, EBI_COMMANDS, {EbiInput, EbiObjectImporter, EbiTraitImporter},
+    EbiCommand, FromEbiTraitObject, EBI_COMMANDS, {EbiInput, EbiObjectImporter, EbiTraitImporter},
+    {EbiObjectExporter, EbiOutputType},
 };
 use crate::{
     ebi_commands::ebi_command_validate::EBI_VALIDATE,
@@ -20,7 +19,7 @@ use crate::{
         EBI_STOCHASTIC_LABELLED_PETRI_NET, EBI_STOCHASTIC_LANGUAGE_OF_ALIGNMENTS,
         EBI_STOCHASTIC_NONDETERMINISTIC_FINITE_AUTOMATON, EBI_STOCHASTIC_PROCESS_TREE,
     },
-    ebi_framework::{ebi_trait::EbiTrait, EbiObjectImporterFallible, EbiObjectTypeHelper},
+    ebi_framework::{EbiObjectImporterFallible, EbiObjectTypeHelper, EbiTrait},
     multiple_reader::MultipleReader,
     surfaces::java::java_object_handler::JavaObjectHandler,
 };
@@ -306,9 +305,7 @@ mod tests {
             EBI_EXECUTIONS, EBI_FINITE_STOCHASTIC_LANGUAGE, EBI_PROCESS_TREE,
             EBI_STOCHASTIC_LABELLED_PETRI_NET,
         },
-        ebi_framework::{
-            ebi_file_handler::EbiFileHandler, ebi_trait::FromEbiTraitObject, EbiInput,
-        },
+        ebi_framework::{ebi_file_handler::EbiFileHandler, EbiInput, FromEbiTraitObject},
     };
 
     #[test]

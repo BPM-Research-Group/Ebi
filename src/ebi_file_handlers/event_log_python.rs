@@ -1,5 +1,4 @@
 use crate::ebi_framework::{
-    ebi_output::EbiObjectExporter,
     object_importers::{
         ImportAsDeterministicFiniteAutomatonObject, ImportAsEventLogEventAttributesObject,
         ImportAsEventLogObject, ImportAsEventLogXesObject, ImportAsFiniteLanguageObject,
@@ -14,7 +13,7 @@ use crate::ebi_framework::{
         ImportAsQueriableStochasticLanguageTrait, ImportAsSemanticsTrait,
         ImportAsStochasticDeterministicSemanticsTrait, ImportAsStochasticSemanticsTrait,
     },
-    EbiFileHandler, {EbiObjectImporter, EbiTraitImporter},
+    EbiFileHandler, EbiObjectExporter, {EbiObjectImporter, EbiTraitImporter},
 };
 use ebi_objects::{EventLogPython, Exportable, Importable};
 

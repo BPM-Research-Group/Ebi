@@ -1,7 +1,6 @@
 use crate::{
     ebi_framework::{
-        ebi_output::{EbiOutput, EbiOutputType},
-        EbiCommand, {EbiInput, EbiInputType},
+        EbiCommand, {EbiInput, EbiInputType}, {EbiOutput, EbiOutputType},
     },
     techniques::stochastic_markovian_abstraction::build_embedded_snfa,
 };

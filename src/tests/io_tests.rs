@@ -1,8 +1,7 @@
 #[cfg(test)]
 use crate::{
     ebi_framework::{
-        ebi_output::{EbiObjectExporter, EbiOutput},
-        EbiObjectImporter,
+        EbiObjectImporter, {EbiObjectExporter, EbiOutput},
     },
     multiple_reader::MultipleReader,
 };

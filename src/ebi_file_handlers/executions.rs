@@ -1,7 +1,8 @@
 use ebi_objects::{Executions, Exportable, Importable};
 
 use crate::ebi_framework::{
-    ebi_output::EbiObjectExporter, validate::Validate, EbiFileHandler, EbiObjectImporter,
+    trait_importers::ImportAsActivitiesTrait, EbiFileHandler, EbiObjectExporter, EbiObjectImporter,
+    EbiTraitImporter, Validate,
 };
 
 /// .exs
@@ -14,7 +15,10 @@ pub const EBI_EXECUTIONS: EbiFileHandler = EbiFileHandler {
     is_binary: false,
     format_specification: Executions::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(Executions::validate),
-    trait_importers: &[],
+    trait_importers: &[EbiTraitImporter::Activities(
+        Executions::import_as_activities_trait,
+        Executions::IMPORTER_PARAMETERS,
+    )],
     object_importers: &[EbiObjectImporter::Executions(
         Executions::import_as_object,
         Executions::IMPORTER_PARAMETERS,

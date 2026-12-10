@@ -1,8 +1,6 @@
 use crate::{
     ebi_framework::{
-        ebi_output::{EbiOutput, EbiOutputType},
-        ebi_trait::EbiTrait,
-        EbiCommand, EbiInputType,
+        EbiCommand, EbiInputType, EbiTrait, {EbiOutput, EbiOutputType},
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{

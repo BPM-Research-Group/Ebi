@@ -1,8 +1,7 @@
 use crate::{
     ebi_commands::ebi_command_info::ebi_info,
     ebi_framework::{
-        ebi_output::{EbiOutput, EbiOutputType},
-        EbiCommand, EbiFileHandler, EbiInputType,
+        EbiCommand, EbiFileHandler, EbiInputType, {EbiOutput, EbiOutputType},
     },
     multiple_reader::MultipleReader,
 };

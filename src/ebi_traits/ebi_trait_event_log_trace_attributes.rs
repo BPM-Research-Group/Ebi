@@ -1,7 +1,7 @@
 use crate::{
     ebi_framework::{
-        ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-        trait_importers::ToEventLogTraceAttributesTrait, EbiInput,
+        trait_importers::ToEventLogTraceAttributesTrait, EbiInput, EbiTraitObject,
+        FromEbiTraitObject,
     },
     ebi_traits::ebi_trait_event_log::{trait_definition_logs, EbiTraitEventLog},
 };

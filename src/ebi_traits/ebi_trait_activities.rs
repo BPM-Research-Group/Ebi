@@ -1,6 +1,5 @@
 use crate::ebi_framework::{
-    ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-    trait_importers::ToActivitiesTrait, EbiInput,
+    trait_importers::ToActivitiesTrait, EbiInput, EbiTraitObject, FromEbiTraitObject,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
@@ -46,7 +45,7 @@ where
 #[cfg(test)]
 pub mod tests {
 
-    use crate::ebi_framework::{ebi_trait_object::EbiTraitObject, EbiInput};
+    use crate::ebi_framework::{EbiInput, EbiTraitObject};
 
     #[test]
     fn all_activities() {

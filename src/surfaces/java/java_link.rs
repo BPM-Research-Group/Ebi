@@ -125,8 +125,7 @@ pub fn call_ebi<'caller>(
 mod tests {
     use crate::{
         ebi_framework::{
-            ebi_input::TEST_INPUT_TYPE_STRING, ebi_trait::FromEbiTraitObject, EbiInput,
-            EbiObjectTypeHelper,
+            ebi_input::TEST_INPUT_TYPE_STRING, EbiInput, EbiObjectTypeHelper, FromEbiTraitObject,
         },
         surfaces::java::java_object_handler::{
             JavaObjectHandlerQueryExport, JavaObjectHandlerQueryImport,

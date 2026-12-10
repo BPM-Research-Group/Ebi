@@ -1,7 +1,6 @@
 use crate::ebi_framework::{
-    ebi_output::{EbiOutput, EbiOutputType},
     manual::{graph, manual},
-    EbiCommand,
+    EbiCommand, {EbiOutput, EbiOutputType},
 };
 #[cfg(feature = "surface_generation")]
 use crate::surfaces::{

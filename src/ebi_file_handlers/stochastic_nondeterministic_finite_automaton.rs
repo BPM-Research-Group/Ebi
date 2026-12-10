@@ -1,6 +1,4 @@
 use crate::ebi_framework::{
-    ebi_output::EbiObjectExporter,
-    ebi_trait::FromEbiTraitObject,
     object_importers::{
         ImportAsDeterministicFiniteAutomatonObject, ImportAsNondeterministicFiniteAutomatonObject,
         ImportAsStochasticLabelledPetriNetObject, TryToBusinessProcessModelAndNotationObject,
@@ -10,8 +8,8 @@ use crate::ebi_framework::{
         ImportAsQueriableStochasticLanguageTrait, ImportAsSemanticsTrait,
         ImportAsStochasticDeterministicSemanticsTrait, ImportAsStochasticSemanticsTrait,
     },
-    validate::Validate,
-    EbiFileHandler, {EbiInput, EbiObjectImporter, EbiObjectImporterFallible, EbiTraitImporter},
+    EbiFileHandler, EbiObjectExporter, FromEbiTraitObject, Validate,
+    {EbiInput, EbiObjectImporter, EbiObjectImporterFallible, EbiTraitImporter},
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

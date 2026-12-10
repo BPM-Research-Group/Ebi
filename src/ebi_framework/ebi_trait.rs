@@ -3,7 +3,7 @@ use super::{
 };
 use crate::{
     ebi_commands::ebi_command_validate::ebi_validate,
-    ebi_framework::{ebi_trait_object::EbiTraitObject, extract_parameter_values},
+    ebi_framework::{extract_parameter_values, EbiTraitObject},
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
         EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
@@ -24,6 +24,7 @@ use std::{
 };
 use strum_macros::{Display, EnumIter, EnumString};
 
+/// Enum of all traits.
 #[derive(Clone, Copy, PartialEq, Eq, EnumIter, Hash, Default, EnumString, Display)]
 pub enum EbiTrait {
     #[strum(serialize = "activities")]
@@ -199,7 +200,9 @@ impl Debug for EbiTrait {
     }
 }
 
+/// Takes an [EbiInput] and unwraps it into a [Box]ed version of itself, if that is possible.
 pub trait FromEbiTraitObject {
+    /// Takes an [EbiInput] and unwraps it into a [Box]ed version of itself, if that is possible.
     fn from_trait_object(object: EbiInput) -> Result<Box<Self>>;
 }
 

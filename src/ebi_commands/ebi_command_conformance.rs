@@ -1,10 +1,7 @@
 use super::ebi_command_sample::{self, SAMPLED_OBJECT_INPUTS};
 use crate::{
     ebi_framework::{
-        ebi_output::{EbiOutput, EbiOutputType},
-        ebi_trait::EbiTrait,
-        ebi_trait_object::EbiTraitObject,
-        EbiCommand, {EbiInput, EbiInputType},
+        EbiCommand, EbiTrait, EbiTraitObject, {EbiInput, EbiInputType}, {EbiOutput, EbiOutputType},
     },
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{

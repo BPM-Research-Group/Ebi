@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::{ebi_trait::FromEbiTraitObject, EbiInput},
+    ebi_framework::{EbiInput, FromEbiTraitObject},
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
 };
 use ebi_objects::{

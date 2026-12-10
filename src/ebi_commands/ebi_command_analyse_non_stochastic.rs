@@ -1,9 +1,6 @@
 use crate::{
     ebi_framework::{
-        ebi_output::{EbiOutput, EbiOutputType},
-        ebi_trait::EbiTrait,
-        ebi_trait_object::EbiTraitObject,
-        EbiCommand, {EbiInput, EbiInputType},
+        EbiCommand, EbiInput, EbiInputType, EbiOutput, EbiOutputType, EbiTrait, EbiTraitObject,
     },
     ebi_traits::{
         EbiTraitActivities, EbiTraitEventLogEventAttributes, EbiTraitFiniteLanguage,

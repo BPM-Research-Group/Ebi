@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::{ebi_output::EbiOutput, EbiCommand, EBI_COMMANDS},
+    ebi_framework::{EbiCommand, EbiOutput, EBI_COMMANDS},
     surfaces::java::java_link::java_function_name,
     tests::find_source::search_command_in_source_files,
 };

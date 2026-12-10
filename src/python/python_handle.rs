@@ -1,11 +1,8 @@
 use crate::{
     ebi_framework::{
-        ebi_output::{self, EbiOutput},
-        ebi_trait::EbiTrait,
-        ebi_trait_object::EbiTraitObject,
-        read_as_any_object,
-        trait_importers::ToQueriableStochasticLanguageTrait,
-        EbiCommand, EbiFileHandler, EbiInput, EbiInputType, EbiInputTypes, EbiObjectTypeHelper,
+        read_as_any_object, trait_importers::ToQueriableStochasticLanguageTrait, EbiCommand,
+        EbiFileHandler, EbiInput, EbiInputType, EbiInputTypes, EbiObjectTypeHelper, EbiOutput,
+        EbiTrait, EbiTraitObject,
     },
     multiple_reader::MultipleReader,
     python::python_import::ImportableFromPM4Py,
@@ -194,7 +191,7 @@ fn object_to_text(object: &EbiObject) -> Result<String> {
     if exporter.is_binary() {
         return Err(anyhow!("{} cannot be written as text", object.get_type()));
     }
-    ebi_output::export_to_string(output, &exporter)
+    output.export_to_string(&exporter)
 }
 
 #[cfg(test)]
@@ -202,8 +199,7 @@ mod tests {
     use super::{object_into_input, Conversion};
     use crate::{
         ebi_framework::{
-            ebi_trait::EbiTrait,
-            {read_as_any_object, EbiInput, EbiInputType},
+            EbiTrait, {read_as_any_object, EbiInput, EbiInputType},
         },
         multiple_reader::MultipleReader,
     };

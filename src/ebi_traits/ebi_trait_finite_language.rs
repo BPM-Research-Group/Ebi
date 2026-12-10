@@ -1,7 +1,6 @@
 use super::ebi_trait_iterable_language::EbiTraitIterableLanguage;
 use crate::ebi_framework::{
-    ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-    trait_importers::ToFiniteLanguageTrait, EbiInput,
+    trait_importers::ToFiniteLanguageTrait, EbiInput, EbiTraitObject, FromEbiTraitObject,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

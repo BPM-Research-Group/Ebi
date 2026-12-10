@@ -164,6 +164,7 @@ fn find_execution_that_last_used_resource(
     }
 }
 
+/// A resource model keeps track of which resource can execute which transition.
 #[derive(Debug)]
 pub struct ResourceModel {
     resource_key: ActivityKey,
@@ -239,6 +240,7 @@ impl Display for ResourceModel {
     }
 }
 
+/// A resource marking keeps track of when resources are busy.
 #[derive(Debug)]
 pub struct ResourceMarking(Vec<bool>);
 

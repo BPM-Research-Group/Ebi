@@ -1,7 +1,7 @@
 use crate::{
     ebi_framework::{
-        ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-        trait_importers::ToStochasticDeterministicSemanticsTrait, EbiInput,
+        trait_importers::ToStochasticDeterministicSemanticsTrait, EbiInput, EbiTraitObject,
+        FromEbiTraitObject,
     },
     ebi_traits::ebi_trait_semantics::trait_definition_finalisation,
     semantics::{
