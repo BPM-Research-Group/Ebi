@@ -4,12 +4,9 @@ use crate::{
         FromEbiTraitObject,
     },
     ebi_traits::ebi_trait_semantics::trait_definition_finalisation,
-    semantics::{
-        labelled_petri_net_semantics::LPNMarking,
-        stochastic_deterministic_semantics::{
-            deterministic_semantics_for_stochastic_semantics::PMarking,
-            stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics,
-        },
+    semantics::stochastic_deterministic_semantics::{
+        deterministic_semantics_for_stochastic_semantics::PMarking,
+        stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics,
     },
 };
 use ebi_objects::{
@@ -19,7 +16,7 @@ use ebi_objects::{
         event_log_csv::EventLogCsv,
     },
     AutomatonState, CompressedEventLog, DirectlyFollowsGraph, EventLog, EventLogOcel,
-    EventLogPython, EventLogTraceAttributes, EventLogXes, FiniteStochasticLanguage,
+    EventLogPython, EventLogTraceAttributes, EventLogXes, FiniteStochasticLanguage, LPNMarking,
     StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
     StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
     TreeMarking,

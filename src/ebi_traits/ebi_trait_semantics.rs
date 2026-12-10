@@ -2,10 +2,7 @@ use crate::{
     ebi_framework::{
         trait_importers::ToSemanticsTrait, EbiInput, EbiTraitObject, FromEbiTraitObject,
     },
-    semantics::{
-        finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics,
-        labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
-    },
+    semantics::{FiniteStochasticLanguageSemantics, UnboundedSemantics},
 };
 #[cfg(any(test, doctest, feature = "testactivities"))]
 use ebi_objects::ebi_activity_key::TestActivityKey;
@@ -21,9 +18,9 @@ use ebi_objects::{
     ActivityKey, AutomatonState, BusinessProcessModelAndNotation, DeterministicFiniteAutomaton,
     DirectlyFollowsGraph, DirectlyFollowsModel, EventLog, EventLogPython, EventLogTraceAttributes,
     EventLogXes, FiniteLanguage, FiniteStochasticLanguage,
-    FiniteStochasticPartiallyOrderedLanguage, FspolangMarking, HasActivityKey, LabelledPetriNet,
-    LolaNet, NondeterministicFiniteAutomaton, PetriNetMarkupLanguage, ProcessTree,
-    ProcessTreeMarkupLanguage, StochasticBusinessProcessModelAndNotation,
+    FiniteStochasticPartiallyOrderedLanguage, FspolangMarking, HasActivityKey, LPNMarking,
+    LabelledPetriNet, LolaNet, NondeterministicFiniteAutomaton, PetriNetMarkupLanguage,
+    ProcessTree, ProcessTreeMarkupLanguage, StochasticBusinessProcessModelAndNotation,
     StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
     StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
     TranslateActivityKey, TreeMarking,
@@ -56,12 +53,16 @@ pub(crate) use trait_definition_finalisation;
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub enum EbiTraitSemantics {
-    Usize(Box<dyn Semantics<SemState = usize, AliState = usize>>),
-    AutomatonState(Box<dyn Semantics<SemState = AutomatonState, AliState = AutomatonState>>),
-    Marking(Box<dyn Semantics<SemState = LPNMarking, AliState = LPNMarking>>),
-    TreeMarking(Box<dyn Semantics<SemState = TreeMarking, AliState = TreeMarking>>),
-    BPMNMarking(Box<dyn Semantics<SemState = BPMNMarking, AliState = BPMNMarking>>),
-    FspolangMarking(Box<dyn Semantics<SemState = FspolangMarking, AliState = FspolangMarking>>),
+    Usize(Box<dyn UnboundedSemantics<SemState = usize, AliState = usize>>),
+    AutomatonState(
+        Box<dyn UnboundedSemantics<SemState = AutomatonState, AliState = AutomatonState>>,
+    ),
+    Marking(Box<dyn UnboundedSemantics<SemState = LPNMarking, AliState = LPNMarking>>),
+    TreeMarking(Box<dyn UnboundedSemantics<SemState = TreeMarking, AliState = TreeMarking>>),
+    BPMNMarking(Box<dyn UnboundedSemantics<SemState = BPMNMarking, AliState = BPMNMarking>>),
+    FspolangMarking(
+        Box<dyn UnboundedSemantics<SemState = FspolangMarking, AliState = FspolangMarking>>,
+    ),
 }
 
 impl EbiTraitSemantics {

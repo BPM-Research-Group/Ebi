@@ -1,4 +1,4 @@
-use crate::{ebi_traits::EbiTraitFiniteLanguage, semantics::semantics_trait::Semantics};
+use crate::{ebi_traits::EbiTraitFiniteLanguage, semantics::UnboundedSemantics};
 use ebi_objects::{
     ebi_arithmetic::ebi_number::Zero, DeterministicFiniteAutomaton, FiniteLanguage, NumberOfTraces,
     ProcessTree, TreeNode, TreeOperator,

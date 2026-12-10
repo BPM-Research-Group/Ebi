@@ -1,8 +1,7 @@
 use crate::{
     ebi_traits::EbiTraitFiniteStochasticLanguage,
     semantics::{
-        labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
-        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
+        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics, UnboundedSemantics,
     },
     techniques::ReduceTau,
 };
@@ -13,7 +12,7 @@ use ebi_objects::{
         finite_stochastic_language::FiniteStochasticLanguage,
         stochastic_labelled_petri_net::StochasticLabelledPetriNet,
     },
-    Activity, ActivityKey, AutomatonState, HasActivityKey,
+    Activity, ActivityKey, AutomatonState, HasActivityKey, LPNMarking,
     StochasticNondeterministicFiniteAutomaton,
 };
 use itertools::Itertools;
@@ -457,7 +456,7 @@ pub fn build_embedded_snfa(
             // println!("\t{:?}", state2snfa_state);
 
             // Transition label
-            let label = net.get_transition_label(transition);
+            let label = net.transition_to_activity(transition);
 
             // println!("\t\ttransition {}, label {:?}", transition, label);
 

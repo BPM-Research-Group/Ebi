@@ -1,7 +1,4 @@
-use crate::{
-    ebi_framework::Displayable,
-    semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics},
-};
+use crate::{ebi_framework::Displayable, semantics::UnboundedSemantics};
 use ebi_objects::{
     anyhow::Result, AutomatonState, DeterministicFiniteAutomaton, DirectlyFollowsModel,
     LabelledPetriNet, ProcessTree, StochasticDeterministicFiniteAutomaton,
@@ -34,10 +31,10 @@ macro_rules! tree {
 tree!(ProcessTree);
 tree!(StochasticProcessTree);
 
-macro_rules! lpn {
-    ($t:ident, $v:expr) => {
+macro_rules! is_non_decreasing_livelock_lpn {
+    ($t:ident) => {
         impl AnalyseNonStochasticIsNonDecreasingLivelock for $t {
-            type LivState = LPNMarking;
+            type LivState = ebi_objects::LPNMarking;
 
             fn is_part_of_non_decreasing_livelock(
                 &self,
@@ -81,7 +78,7 @@ macro_rules! lpn {
                             state.marking *= omega;
 
                             //technicality: after touching the state, we need to re-compute the enabled transitions
-                            ($v)(self, state);
+                            self.compute_enabled_transitions(state);
 
                             //then, walk through the loop again
                             for transition in trace.iter().skip(pos) {
@@ -140,14 +137,8 @@ macro_rules! is_non_decreasing_livelock_dfm {
     };
 }
 
-lpn!(
-    LabelledPetriNet,
-    crate::semantics::labelled_petri_net_semantics::compute_enabled_transitions
-);
-lpn!(
-    StochasticLabelledPetriNet,
-    crate::semantics::stochastic_labelled_petri_net_semantics::compute_enabled_transitions
-);
+is_non_decreasing_livelock_lpn!(LabelledPetriNet);
+is_non_decreasing_livelock_lpn!(StochasticLabelledPetriNet);
 is_non_decreasing_livelock_dfm!(DirectlyFollowsModel);
 is_non_decreasing_livelock_dfm!(StochasticDirectlyFollowsModel);
 is_non_decreasing_livelock_dfm!(DeterministicFiniteAutomaton);

@@ -1,6 +1,7 @@
 use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::filter_trace::Operator};
 use ebi_objects::{ebi_arithmetic::Fraction, FiniteStochasticLanguage, NumberOfTraces};
 use fnv::FnvBuildHasher;
+use indexmap::IndexMap;
 use std::collections::HashMap;
 
 /// Filter traces based on their probability.
@@ -31,7 +32,7 @@ impl FilterStochasticTraces for FiniteStochasticLanguage {
             return;
         }
 
-        let mut traces = HashMap::default();
+        let mut traces = IndexMap::default();
         std::mem::swap(&mut traces, &mut self.traces);
 
         let mut traces = traces.into_iter().collect::<Vec<_>>();
@@ -43,7 +44,7 @@ impl FilterStochasticTraces for FiniteStochasticLanguage {
         let mut x = a
             .iter_mut()
             .map(|(trace, probability)| (trace.clone(), probability.clone()))
-            .collect::<HashMap<_, _, FnvBuildHasher>>();
+            .collect::<IndexMap<_, _, FnvBuildHasher>>();
 
         std::mem::swap(&mut x, &mut self.traces);
 
@@ -59,7 +60,7 @@ impl FilterStochasticTraces for FiniteStochasticLanguage {
             return;
         }
 
-        let mut traces = HashMap::default();
+        let mut traces = IndexMap::default();
         std::mem::swap(&mut traces, &mut self.traces);
 
         let mut traces = traces.into_iter().collect::<Vec<_>>();
@@ -71,7 +72,7 @@ impl FilterStochasticTraces for FiniteStochasticLanguage {
         let mut x = a
             .iter_mut()
             .map(|(trace, probability)| (trace.clone(), probability.clone()))
-            .collect::<HashMap<_, _, FnvBuildHasher>>();
+            .collect::<IndexMap<_, _, FnvBuildHasher>>();
 
         std::mem::swap(&mut x, &mut self.traces);
 

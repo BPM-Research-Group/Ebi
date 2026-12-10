@@ -1,9 +1,9 @@
 use crate::{
     ebi_framework::{
-        EbiCommand, EbiTrait, EbiTraitObject, {EbiInput, EbiInputType}, {EbiOutput, EbiOutputType},
+        EbiCommand, EbiInput, EbiInputType, EbiOutput, EbiOutputType, EbiTrait, EbiTraitObject,
     },
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage},
-    semantics::semantics_trait::Semantics,
+    semantics::UnboundedSemantics,
     techniques::{
         conformance_non_stochastic_align::ValidateAlignment, ConformanceNonStochasticAlign,
         DiscoverAlergia, DiscoverAlignment, DiscoverCIBDO, DiscoverDirectlyFollowsFiltering,

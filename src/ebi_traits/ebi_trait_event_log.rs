@@ -14,7 +14,8 @@ use ebi_objects::{
     IntoRefTraceIterator, NumberOfTraces,
 };
 use fnv::FnvBuildHasher;
-use std::collections::{hash_map::Entry, HashMap};
+use indexmap::map::Entry;
+use std::collections::HashMap;
 
 macro_rules! trait_definition_logs {
     () => {

@@ -4,9 +4,8 @@ use crate::{
     },
     ebi_traits::ebi_trait_semantics::trait_definition_finalisation,
     semantics::{
-        finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics,
-        labelled_petri_net_semantics::LPNMarking,
         stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
+        FiniteStochasticLanguageSemantics,
     },
 };
 #[cfg(any(test, doctest, feature = "testactivities"))]
@@ -19,7 +18,7 @@ use ebi_objects::{
         event_log_csv::EventLogCsv, event_log_ocel::EventLogOcel,
     },
     ActivityKey, AutomatonState, DirectlyFollowsGraph, EventLog, EventLogPython,
-    EventLogTraceAttributes, EventLogXes, FiniteStochasticLanguage, HasActivityKey,
+    EventLogTraceAttributes, EventLogXes, FiniteStochasticLanguage, HasActivityKey, LPNMarking,
     StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
     StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
     TranslateActivityKey, TreeMarking,

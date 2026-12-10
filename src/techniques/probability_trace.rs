@@ -2,14 +2,13 @@ use crate::{
     ebi_traits::EbiTraitQueriableStochasticLanguage,
     semantics::follower_semantics::FollowerSemantics,
     semantics::{
-        labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
-        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
+        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics, UnboundedSemantics,
     },
 };
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::{EbiMatrix, Fraction, FractionMatrix, GaussJordan, One, Zero},
-    AutomatonState, StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,
+    AutomatonState, LPNMarking, StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,
     StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
 };
 use std::{
@@ -90,7 +89,7 @@ macro_rules! default_trace_probability {
                             let mut new_state_a = state_a.clone();
                             self.execute_transition(&mut new_state_a, transition)
                                 .unwrap();
-                            if Semantics::is_transition_silent(self, transition, state_a) {
+                            if UnboundedSemantics::is_transition_silent(self, transition, state_a) {
                                 //silent transition; only A takes a step
                                 let new_state_b = state_ab.state_b.clone();
 

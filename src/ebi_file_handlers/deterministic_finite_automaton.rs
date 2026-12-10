@@ -94,7 +94,7 @@ pub const EBI_DETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = EbiFileHandler {
 mod tests {
     use crate::{
         ebi_framework::trait_importers::ToSemanticsTrait, ebi_traits::EbiTraitSemantics,
-        semantics::semantics_trait::Semantics,
+        semantics::UnboundedSemantics,
     };
     use ebi_objects::{DeterministicFiniteAutomaton, HasActivityKey};
     use std::fs;

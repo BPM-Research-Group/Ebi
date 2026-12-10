@@ -1,11 +1,8 @@
-use crate::semantics::{
-    labelled_petri_net_semantics::LPNMarking,
-    stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
-};
+use crate::semantics::stochastic_semantics::stochastic_semantics_trait::StochasticSemantics;
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{Fraction, Zero},
-    StochasticLabelledPetriNet,
+    LPNMarking, StochasticLabelledPetriNet,
 };
 
 impl StochasticSemantics for StochasticLabelledPetriNet {
@@ -19,7 +16,7 @@ impl StochasticSemantics for StochasticLabelledPetriNet {
 
     fn get_total_weight_of_enabled_transitions(&self, state: &LPNMarking) -> Result<Fraction> {
         let mut sum = Fraction::zero();
-        for index in state.enabled_transitions.iter_ones() {
+        for index in state.enabled_transitions().iter_ones() {
             sum += &self.weights[index];
         }
         if sum.is_zero() {

@@ -273,7 +273,7 @@ pub mod tests {
         },
         ebi_traits::{EbiTraitEventLog, EbiTraitSemantics},
         multiple_reader::MultipleReader,
-        semantics::semantics_trait::Semantics,
+        semantics::UnboundedSemantics,
         tests::tests::evenly_spaced,
     };
     use ebi_objects::{

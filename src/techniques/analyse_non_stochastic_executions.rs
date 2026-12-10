@@ -1,7 +1,7 @@
 use crate::{
     ebi_framework::{Displayable, EbiCommand},
     ebi_traits::{EbiTraitEventLogEventAttributes, EbiTraitSemantics},
-    semantics::semantics_trait::Semantics,
+    semantics::UnboundedSemantics,
     techniques::{
         conformance_non_stochastic_align::ConformanceNonStochasticAlign,
         resource_utilisation::set_resource_utilisations,
@@ -54,7 +54,7 @@ impl AnalyseNonStochasticFindExecutions for EbiTraitSemantics {
 
 impl<T, State> AnalyseNonStochasticFindExecutions for T
 where
-    T: Semantics<SemState = State, AliState = State> + Send + Sync + ?Sized,
+    T: UnboundedSemantics<SemState = State, AliState = State> + Send + Sync + ?Sized,
     State: Displayable,
 {
     fn find_executions(
@@ -156,7 +156,7 @@ impl C {
         resource_key: &Arc<Mutex<ActivityKey>>,
     ) -> Result<VecDeque<Execution>>
     where
-        T: Semantics<SemState = FS> + Send + Sync + ?Sized,
+        T: UnboundedSemantics<SemState = FS> + Send + Sync + ?Sized,
         FS: Display + Debug + Clone + Hash + Eq,
     {
         let mut state = semantics
@@ -314,7 +314,7 @@ impl C {
      */
     fn get_enabling_move<T, FS>(&self, move_index: usize, semantics: &T) -> Option<usize>
     where
-        T: Semantics<SemState = FS> + Send + Sync + ?Sized,
+        T: UnboundedSemantics<SemState = FS> + Send + Sync + ?Sized,
         FS: Display + Debug + Clone + Hash + Eq,
     {
         let transition_that_may_get_enabled = self.moves[move_index].get_transition().unwrap();
@@ -353,7 +353,7 @@ impl MoveEnabled {
         transition_that_may_get_enabled: TransitionIndex,
     ) -> Option<(Self, FS)>
     where
-        T: Semantics<SemState = FS> + Send + Sync + ?Sized,
+        T: UnboundedSemantics<SemState = FS> + Send + Sync + ?Sized,
         FS: Display + Debug + Clone + Hash + Eq,
     {
         let state = semantics
@@ -378,7 +378,7 @@ impl MoveEnabled {
         transition: TransitionIndex,
         move_index: usize,
     ) where
-        T: Semantics<SemState = FS> + Send + Sync + ?Sized,
+        T: UnboundedSemantics<SemState = FS> + Send + Sync + ?Sized,
         FS: Display + Debug + Clone + Hash + Eq,
     {
         semantics

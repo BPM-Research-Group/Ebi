@@ -3,7 +3,7 @@ use crate::{
         EbiTraitBoundedSemantics, EbiTraitEventLog, EbiTraitEventLogEventAttributes,
         EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage,
     },
-    semantics::semantics_trait::Semantics,
+    semantics::UnboundedSemantics,
 };
 use ebi_objects::{
     ebi_arithmetic::Signed, DeterministicFiniteAutomaton, DirectlyFollowsGraph,

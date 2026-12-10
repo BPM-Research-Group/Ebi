@@ -89,7 +89,7 @@ impl AlignmentAlgorithm {
 
 pub mod validation {
     use crate::{
-        semantics::semantics_trait::Semantics,
+        semantics::UnboundedSemantics,
         techniques::conformance_non_stochastic_align::ValidateAlignment,
     };
     use ebi_objects::{
@@ -111,7 +111,7 @@ pub mod validation {
                             match movee {
                                 Move::LogMove { .. } => {}
                                 Move::ModelMove { transition, .. } | Move::SilentMove { transition } => {
-                                    if !Semantics::get_enabled_transitions(model, &state).contains(transition) {
+                                    if !UnboundedSemantics::get_enabled_transitions(model, &state).contains(transition) {
                                         return Err(anyhow!("Transition {transition} is not enabled in move {move_i} of aligment {alignment_i}."));
                                     }
                                     model.execute_transition(&mut state, *transition)?;
@@ -121,7 +121,7 @@ pub mod validation {
                                     activity,
                                     ..
                                 } => {
-                                    if !Semantics::get_enabled_transitions(model, &state).contains(transition) {
+                                    if !UnboundedSemantics::get_enabled_transitions(model, &state).contains(transition) {
                                         return Err(anyhow!("Transition {transition} is not enabled in move {move_i} of aligment {alignment_i}."));
                                     }
                                     model.execute_transition(&mut state, *transition)?;

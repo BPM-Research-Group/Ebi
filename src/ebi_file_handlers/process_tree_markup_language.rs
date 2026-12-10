@@ -73,7 +73,7 @@ mod tests {
 
     use ebi_objects::ProcessTreeMarkupLanguage;
 
-    use crate::semantics::semantics_trait::Semantics;
+    use crate::semantics::UnboundedSemantics;
 
     #[test]
     fn nested_ptml() {

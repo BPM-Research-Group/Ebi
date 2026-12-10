@@ -1,4 +1,4 @@
-use crate::semantics::semantics_trait::Semantics;
+use crate::semantics::UnboundedSemantics;
 #[cfg(any(test, doctest, feature = "testactivities"))]
 use ebi_objects::ebi_activity_key::TestActivityKey;
 use ebi_objects::{
@@ -11,6 +11,7 @@ use ebi_objects::{
 use fnv::FnvBuildHasher;
 use std::collections::HashMap;
 
+/// Helper struct to keep a stochastic language and provide it with semantics.
 #[derive(Debug, Clone)]
 pub struct FiniteStochasticLanguageSemantics {
     activity_key: ActivityKey,
@@ -117,7 +118,7 @@ impl TranslateActivityKey for FiniteStochasticLanguageSemantics {
     }
 }
 
-impl Semantics for FiniteStochasticLanguageSemantics {
+impl UnboundedSemantics for FiniteStochasticLanguageSemantics {
     type SemState = usize;
 
     fn get_initial_state(&self) -> Option<usize> {
@@ -148,7 +149,7 @@ impl Semantics for FiniteStochasticLanguageSemantics {
     fn is_transition_silent(
         &self,
         transition: TransitionIndex,
-        _state: &<Self as Semantics>::SemState,
+        _state: &<Self as UnboundedSemantics>::SemState,
     ) -> bool {
         transition == 0
     }
@@ -156,7 +157,7 @@ impl Semantics for FiniteStochasticLanguageSemantics {
     fn get_transition_activity(
         &self,
         transition: TransitionIndex,
-        _state: &<Self as Semantics>::SemState,
+        _state: &<Self as UnboundedSemantics>::SemState,
     ) -> Option<Activity> {
         self.transition_index_to_activity(transition)
     }

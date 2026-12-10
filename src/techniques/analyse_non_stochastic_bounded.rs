@@ -1,7 +1,4 @@
-use crate::{
-    ebi_framework::Displayable,
-    semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics},
-};
+use crate::{ebi_framework::Displayable, semantics::UnboundedSemantics};
 use ebi_objects::{
     anyhow::Result,
     ebi_objects::{
@@ -11,10 +8,10 @@ use ebi_objects::{
     },
     DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel, EventLog,
     EventLogPython, EventLogTraceAttributes, EventLogXes, FiniteLanguage, FiniteStochasticLanguage,
-    FiniteStochasticPartiallyOrderedLanguage, LabelledPetriNet, NondeterministicFiniteAutomaton,
-    ProcessTree, StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
-    StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
-    TreeMarking,
+    FiniteStochasticPartiallyOrderedLanguage, LPNMarking, LabelledPetriNet,
+    NondeterministicFiniteAutomaton, ProcessTree, StochasticDeterministicFiniteAutomaton,
+    StochasticDirectlyFollowsModel, StochasticLabelledPetriNet,
+    StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
 };
 use std::collections::{hash_map::Entry, HashMap};
 
@@ -26,7 +23,7 @@ pub trait AnalyseNonStochasticIsBounded {
     fn bounded(&self) -> Result<bool>;
 }
 
-macro_rules! TreeMarking {
+macro_rules! for_TreeMarking {
     ($t:ty) => {
         impl AnalyseNonStochasticIsBounded for $t {
             type LivState = TreeMarking;
@@ -38,10 +35,10 @@ macro_rules! TreeMarking {
     };
 }
 
-macro_rules! LPNMarking {
+macro_rules! for_LPNMarking {
     ($t:ident) => {
         impl AnalyseNonStochasticIsBounded for $t {
-            type LivState = LPNMarking;
+            type LivState = ebi_objects::LPNMarking;
 
             fn bounded(&self) -> Result<bool> {
                 let mut graph = CoverabilityGraph::new();
@@ -173,11 +170,11 @@ usize!(EventLogXes);
 usize!(FiniteStochasticLanguage);
 usize!(DirectlyFollowsGraph);
 usize!(FiniteStochasticPartiallyOrderedLanguage);
-LPNMarking!(LabelledPetriNet);
-LPNMarking!(StochasticLabelledPetriNet);
-TreeMarking!(ProcessTree);
-TreeMarking!(StochasticProcessTree);
-TreeMarking!(PartiallyOrderedWorkflowLanguage);
+for_LPNMarking!(LabelledPetriNet);
+for_LPNMarking!(StochasticLabelledPetriNet);
+for_TreeMarking!(ProcessTree);
+for_TreeMarking!(StochasticProcessTree);
+for_TreeMarking!(PartiallyOrderedWorkflowLanguage);
 
 #[cfg(test)]
 mod tests {

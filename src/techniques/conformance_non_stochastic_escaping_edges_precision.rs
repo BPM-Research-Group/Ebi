@@ -1,6 +1,5 @@
 use crate::{
-    ebi_framework::Displayable, ebi_traits::EbiTraitSemantics,
-    semantics::semantics_trait::Semantics,
+    ebi_framework::Displayable, ebi_traits::EbiTraitSemantics, semantics::UnboundedSemantics,
 };
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
@@ -48,7 +47,7 @@ impl ConformanceNonStochasticEscapingEdgesPrecision for EbiTraitSemantics {
 
 impl<T, State> ConformanceNonStochasticEscapingEdgesPrecision for T
 where
-    T: Semantics<SemState = State> + Send + Sync + ?Sized,
+    T: UnboundedSemantics<SemState = State> + Send + Sync + ?Sized,
     State: Displayable,
 {
     fn escaping_edges_precision(

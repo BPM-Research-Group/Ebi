@@ -1,4 +1,4 @@
-use crate::{ebi_framework::Displayable, semantics::semantics_trait::Semantics};
+use crate::{ebi_framework::Displayable, semantics::UnboundedSemantics};
 use ebi_objects::{
     anyhow::Result, AutomatonSemantics, AutomatonState, DeterministicFiniteAutomaton,
     DirectlyFollowsGraph, DirectlyFollowsModel, NondeterministicFiniteAutomaton,

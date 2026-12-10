@@ -3,7 +3,7 @@ use crate::{
         trait_importers::ToBoundedSemanticsTrait, EbiInput, EbiTraitObject, FromEbiTraitObject,
     },
     ebi_traits::ebi_trait_semantics::trait_definition_finalisation,
-    semantics::bounded_semantics::bounded_semantics_trait::BoundedSemantics,
+    semantics::BoundedSemantics,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

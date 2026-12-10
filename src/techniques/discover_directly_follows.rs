@@ -187,7 +187,7 @@ fn get_edges_to_filter(
 #[cfg(test)]
 mod tests {
     use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage, semantics::semantics_trait::Semantics,
+        ebi_traits::EbiTraitFiniteStochasticLanguage, semantics::UnboundedSemantics,
         techniques::discover_directly_follows::DiscoverDirectlyFollowsFiltering,
     };
     use ebi_objects::{

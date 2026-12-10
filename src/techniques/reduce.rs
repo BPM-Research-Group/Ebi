@@ -556,8 +556,8 @@ mod labelled_petri_net {
                 {
                     if transition_1 != transition_2 && cardinality_1 == cardinality_2 {
                         //transitions need to have the same label
-                        if lpn.get_transition_label(transition_1)
-                            != lpn.get_transition_label(transition_2)
+                        if lpn.transition_to_activity(transition_1)
+                            != lpn.transition_to_activity(transition_2)
                         {
                             break;
                         }

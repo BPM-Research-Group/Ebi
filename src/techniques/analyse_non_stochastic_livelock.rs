@@ -1,9 +1,6 @@
 use crate::{
     ebi_framework::Displayable,
-    semantics::{
-        finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics,
-        labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
-    },
+    semantics::{FiniteStochasticLanguageSemantics, UnboundedSemantics},
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
@@ -76,7 +73,7 @@ dummy!(FiniteStochasticPartiallyOrderedLanguage, FspolangMarking);
 macro_rules! lpn {
     ($t:ident, $u:ident) => {
         impl AnalyseNonStochasticIsPartOfLivelock for $t {
-            type LivState = LPNMarking;
+            type LivState = ebi_objects::LPNMarking;
 
             fn is_state_part_of_livelock(&self, state: &Self::LivState) -> Result<bool> {
                 //for now, the following only works if the model is bounded
@@ -108,7 +105,11 @@ macro_rules! lpn {
             }
         }
 
-        pub struct $u<'a>(&'a $t, HashMap<LPNMarking, bool>, bool);
+        pub struct $u<'a>(
+            &'a $t,
+            HashMap<ebi_objects::LPNMarking, bool, fnv::FnvBuildHasher>,
+            bool,
+        );
 
         impl<'a> $u<'a> {
             pub fn new(net: &'a $t) -> Self {
@@ -118,12 +119,12 @@ macro_rules! lpn {
                     .iter()
                     .any(|input_places| input_places.is_empty());
 
-                Self(net, HashMap::new(), trivial_livelock)
+                Self(net, HashMap::default(), trivial_livelock)
             }
         }
 
         impl<'a> LiveLockCache for $u<'a> {
-            type LivState = LPNMarking;
+            type LivState = ebi_objects::LPNMarking;
 
             fn is_state_part_of_livelock(&mut self, state: &Self::LivState) -> Result<bool> {
                 if self.2 {
@@ -237,7 +238,7 @@ mod tests {
     use std::fs;
 
     use crate::{
-        semantics::semantics_trait::Semantics,
+        semantics::UnboundedSemantics,
         techniques::analyse_non_stochastic_livelock::AnalyseNonStochasticIsPartOfLivelock,
     };
     use ebi_objects::{

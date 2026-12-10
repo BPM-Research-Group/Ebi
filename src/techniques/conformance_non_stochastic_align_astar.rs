@@ -1,10 +1,7 @@
 use crate::{
     ebi_framework::{Displayable, EbiCommand},
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage, EbiTraitSemantics},
-    semantics::{
-        finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics,
-        labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
-    },
+    semantics::{FiniteStochasticLanguageSemantics, UnboundedSemantics},
     techniques::conformance_non_stochastic_align::ConformanceNonStochasticAlign,
 };
 use ebi_objects::{
@@ -15,10 +12,10 @@ use ebi_objects::{
         partially_ordered_workflow_language::PartiallyOrderedWorkflowLanguage,
     },
     Activity, ActivityKeyTranslator, AutomatonState, BusinessProcessModelAndNotation,
-    DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel,
-    FiniteStochasticPartiallyOrderedLanguage, FspolangMarking, LabelledPetriNet,
-    LanguageOfAlignments, NondeterministicFiniteAutomaton, ProcessTree,
-    StochasticBusinessProcessModelAndNotation, StochasticDeterministicFiniteAutomaton,
+    DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel, FiniteLanguage,
+    FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage, FspolangMarking,
+    LPNMarking, LabelledPetriNet, LangState, LanguageOfAlignments, NondeterministicFiniteAutomaton,
+    ProcessTree, StochasticBusinessProcessModelAndNotation, StochasticDeterministicFiniteAutomaton,
     StochasticDirectlyFollowsModel, StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
     StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
 };
@@ -72,7 +69,7 @@ impl ConformanceNonStochasticAlign for EbiTraitSemantics {
 
 impl<T, State> ConformanceNonStochasticAlign for T
 where
-    T: Semantics<SemState = State> + Send + Sync + ?Sized,
+    T: UnboundedSemantics<SemState = State> + Send + Sync + ?Sized,
     State: Displayable,
 {
     fn align_language(
@@ -222,7 +219,7 @@ pub fn align_astar<T, State>(
     trace: &[Activity],
 ) -> Option<(Vec<(usize, State)>, usize)>
 where
-    T: Semantics<SemState = State> + AlignmentHeuristics<AliState = State> + ?Sized,
+    T: UnboundedSemantics<SemState = State> + AlignmentHeuristics<AliState = State> + ?Sized,
     State: Displayable,
 {
     // log::debug!("activity key {:?}", semantics.get_activity_key());
@@ -310,7 +307,7 @@ pub fn transform_alignment<T, State>(
     states: Vec<(usize, State)>,
 ) -> Result<Vec<Move>>
 where
-    T: Semantics<SemState = State> + ?Sized,
+    T: UnboundedSemantics<SemState = State> + ?Sized,
     State: Display + Debug + Clone + Hash + Eq,
 {
     let mut alignment = vec![];
@@ -380,7 +377,7 @@ pub fn is_there_a_silent_transition_enabled<T, FS>(
     to: &FS,
 ) -> Option<TransitionIndex>
 where
-    T: Semantics<SemState = FS> + ?Sized,
+    T: UnboundedSemantics<SemState = FS> + ?Sized,
     FS: Display + Debug + Clone + Hash + Eq,
 {
     // log::debug!("is there a silent transition enabled from {} to {}", from, to);
@@ -406,7 +403,7 @@ pub fn find_transition_with_label<T, FS>(
     label: Activity,
 ) -> Result<TransitionIndex>
 where
-    T: Semantics<SemState = FS> + ?Sized,
+    T: UnboundedSemantics<SemState = FS> + ?Sized,
     FS: Display + Debug + Clone + Hash + Eq,
 {
     // log::debug!("find transition with label {}", label);
@@ -430,7 +427,7 @@ where
 
 pub fn find_labelled_transition<T, FS>(semantics: &T, from: &FS, to: &FS) -> Result<TransitionIndex>
 where
-    T: Semantics<SemState = FS> + ?Sized,
+    T: UnboundedSemantics<SemState = FS> + ?Sized,
     FS: Display + Debug + Clone + Hash + Eq,
 {
     for transition in semantics.get_enabled_transitions(from) {
@@ -637,6 +634,28 @@ macro_rules! treemarking {
     };
 }
 
+macro_rules! langstate {
+    ($t:ident) => {
+        impl AlignmentHeuristics for $t {
+            type AliState = LangState;
+
+            fn initialise_alignment_heuristic_cache(&self) -> Vec<Vec<usize>> {
+                vec![]
+            }
+
+            fn underestimate_cost_to_final_synchronous_state(
+                &self,
+                _: &[Activity],
+                _: &usize,
+                _: &LangState,
+                _: &[Vec<usize>],
+            ) -> usize {
+                0
+            }
+        }
+    };
+}
+
 aut!(StochasticDeterministicFiniteAutomaton);
 aut!(StochasticNondeterministicFiniteAutomaton);
 treemarking!(ProcessTree);
@@ -646,6 +665,8 @@ aut!(DirectlyFollowsGraph);
 aut!(DirectlyFollowsModel);
 aut!(StochasticDirectlyFollowsModel);
 aut!(NondeterministicFiniteAutomaton);
+langstate!(FiniteLanguage);
+langstate!(FiniteStochasticLanguage);
 
 #[cfg(test)]
 mod tests {

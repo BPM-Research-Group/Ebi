@@ -1,5 +1,5 @@
 use ebi_objects::{
-    ebi_bpmn::BPMNMarking, marking::Marking, AutomatonState, FspolangMarking, TreeMarking,
+    AutomatonState, FspolangMarking, LPNMarking, LangState, TreeMarking, ebi_bpmn::BPMNMarking,
 };
 use std::{
     fmt::{Debug, Display},
@@ -13,10 +13,12 @@ impl Displayable for usize {}
 
 impl Displayable for TreeMarking {}
 
-impl Displayable for Marking {}
-
 impl Displayable for BPMNMarking {}
+
+impl Displayable for LPNMarking {}
 
 impl Displayable for AutomatonState {}
 
 impl Displayable for FspolangMarking {}
+
+impl Displayable for LangState {}

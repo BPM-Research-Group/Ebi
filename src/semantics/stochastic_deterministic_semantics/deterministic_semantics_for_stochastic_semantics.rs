@@ -1,18 +1,17 @@
 use crate::{
     ebi_framework::Displayable,
     math::markov_model::MarkovModel,
-    semantics::labelled_petri_net_semantics::LPNMarking,
     semantics::{
-        semantics_trait::Semantics,
-        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
+        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics, UnboundedSemantics,
     },
     techniques::AnalyseNonStochasticIsNonDecreasingLivelock,
 };
 use ebi_objects::{
     anyhow::Result,
     ebi_arithmetic::{Fraction, One, Signed, Zero},
-    Activity, AutomatonState, StochasticDirectlyFollowsModel, StochasticLabelledPetriNet,
-    StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
+    Activity, AutomatonState, LPNMarking, StochasticDirectlyFollowsModel,
+    StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
+    TreeMarking,
 };
 use std::{
     collections::{hash_map::Entry, HashMap},
@@ -45,10 +44,10 @@ macro_rules! default_stochastic_deterministic_semantics {
                     activity_2_p_markings: HashMap::new(),
                     activity_2_probability: HashMap::new(),
                 };
-                let initial_state = <Self as Semantics>::get_initial_state(self)
+                let initial_state = <Self as UnboundedSemantics>::get_initial_state(self)
                     .unwrap()
                     .clone();
-                if <Self as Semantics>::is_final_state(self, &initial_state) {
+                if <Self as UnboundedSemantics>::is_final_state(self, &initial_state) {
                     result.termination_probability = Fraction::one();
                 }
                 result.p_marking.insert(initial_state, Fraction::one());
@@ -288,7 +287,7 @@ macro_rules! default_stochastic_deterministic_semantics {
                         let mut new_marking = marking.clone();
                         self.execute_transition(&mut new_marking, transition)?;
 
-                        if Semantics::is_transition_silent(self, transition, &marking) {
+                        if UnboundedSemantics::is_transition_silent(self, transition, &marking) {
                             //we follow a silent transition
 
                             if self.is_final_state(&new_marking) {

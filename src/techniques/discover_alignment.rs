@@ -8,7 +8,7 @@ use ebi_objects::{
     StochasticLanguageOfAlignments, StochasticProcessTree,
 };
 
-use crate::semantics::semantics_trait::Semantics;
+use crate::semantics::UnboundedSemantics;
 
 /// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
 pub trait DiscoverAlignment {

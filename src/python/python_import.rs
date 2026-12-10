@@ -24,8 +24,7 @@ use crate::{
 use ebi_objects::{
     anyhow::Result,
     ebi_arithmetic::{is_exact_globally, Fraction},
-    marking::Marking,
-    ActivityKey, EbiObject, EbiObjectType, EventLogPython, LabelledPetriNet, ProcessTree,
+    ActivityKey, EbiObject, EbiObjectType, EventLogPython, LabelledPetriNet, Marking, ProcessTree,
 };
 use process_mining::core::event_data::case_centric::{
     to_attributes, AttributeValue, Attributes, Event, EventLogClassifier, Trace,

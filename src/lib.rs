@@ -285,26 +285,12 @@ pub mod python {
 }
 
 /// Semantics provide meaning and interpretation to behaviour.
-/// This module contains code that defines the behaviour of objects, if that is not included in the Ebi_objects crate.
+/// This module contains code that defines the behaviour of objects, if that is not included in the [ebi_objects] crate.
 pub mod semantics {
-    pub mod automaton_semantics;
-    pub mod bounded_semantics {
-        pub mod automaton_bounded_semantics;
-        pub mod bounded_semantics_trait;
-        pub mod finite_stochastic_language_bounded_semantics;
-        pub mod process_tree_bounded_semantics;
-    }
-    pub mod business_process_model_and_notation_semantics;
-    pub mod finite_stochastic_language_semantics;
-    pub mod finite_stochastic_partially_ordered_language_semantics;
+    mod bounded_semantics;
+    mod finite_stochastic_language_semantics;
     pub mod follower_semantics;
-    pub mod labelled_petri_net_semantics;
-    pub mod partially_ordered_workflow_language_semantics;
-    pub mod process_tree_semantics;
-    pub mod semantics_trait;
-    pub mod stochastic_business_process_model_and_notation_semantics;
-    pub mod stochastic_labelled_petri_net_semantics;
-    pub mod stochastic_process_tree_semantics;
+    mod unbounded_semantics;
     pub mod stochastic_deterministic_semantics {
         pub mod deterministic_semantics_for_stochastic_semantics;
         pub mod stochastic_deterministic_finite_automaton_deterministic;
@@ -324,6 +310,10 @@ pub mod semantics {
         pub mod stochastic_process_tree_semantics;
         pub mod stochastic_semantics_trait;
     }
+
+    pub use finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics;
+    pub use unbounded_semantics::UnboundedSemantics;
+    pub use bounded_semantics::BoundedSemantics;
 }
 
 /// Ebi can be used through a surface, such as as a Python or Javascript library.

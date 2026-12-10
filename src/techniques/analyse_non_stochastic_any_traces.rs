@@ -1,6 +1,5 @@
 use crate::{
-    ebi_framework::Displayable,
-    semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics},
+    ebi_framework::Displayable, semantics::UnboundedSemantics,
     techniques::analyse_non_stochastic_livelock::AnalyseNonStochasticIsPartOfLivelock,
 };
 use ebi_objects::{
@@ -80,7 +79,7 @@ macro_rules! lang {
 macro_rules! lpn {
     ($t:ident) => {
         impl HasAnyTraces for $t {
-            type LivState = LPNMarking;
+            type LivState = ebi_objects::LPNMarking;
 
             fn any_traces(&self) -> Result<bool> {
                 if let Some(initial_state) = self.get_initial_state() {

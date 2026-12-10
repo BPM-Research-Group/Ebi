@@ -244,7 +244,7 @@ fn ratio(num: LogPolynomial, denom: LogPolynomial) -> Result<LogPolynomial> {
     test
 ))]
 mod tests {
-    use crate::semantics::semantics_trait::Semantics;
+    use crate::semantics::UnboundedSemantics;
 
     use super::*;
     use ebi_objects::anyhow::Result;

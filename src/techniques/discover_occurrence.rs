@@ -96,7 +96,7 @@ impl DiscoverOccurrence for LabelledPetriNet {
 
         let mut weights: Vec<Fraction> = vec![];
         for transition in 0..self.get_number_of_transitions() {
-            if let Some(model_activity) = self.get_transition_label(transition) {
+            if let Some(model_activity) = self.transition_to_activity(transition) {
                 //labelled transition
                 weights.push(
                     model_activity2frequency

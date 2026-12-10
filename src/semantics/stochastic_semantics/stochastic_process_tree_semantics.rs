@@ -4,7 +4,9 @@ use ebi_objects::{
     ebi_arithmetic::Fraction,
     ebi_objects::{
         labelled_petri_net::TransitionIndex,
-        stochastic_process_tree::{get_total_weight_of_enabled_transitions, get_transition_weight},
+        stochastic_process_tree::semantics::{
+            get_total_weight_of_enabled_transitions, get_transition_weight,
+        },
     },
     StochasticProcessTree, TreeMarking,
 };

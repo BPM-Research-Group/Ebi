@@ -1,6 +1,6 @@
 use crate::{
     ebi_framework::Displayable, ebi_traits::EbiTraitFiniteStochasticLanguage,
-    semantics::semantics_trait::Semantics,
+    semantics::UnboundedSemantics,
 };
 use ebi_objects::anyhow::{anyhow, ensure, Context, Result};
 use ebi_objects::{
@@ -233,7 +233,7 @@ impl EquationSystemConstructor for LabelledPetriNet {
 
 pub fn build_equation_system<T, State>(semantics: &T, trace: &[Activity]) -> Option<LinearSystem>
 where
-    T: Semantics<SemState = State> + ?Sized,
+    T: UnboundedSemantics<SemState = State> + ?Sized,
     State: Displayable + Eq + std::hash::Hash + Clone,
 {
     let initial = semantics.get_initial_state()?;

@@ -10,10 +10,10 @@ use ebi_objects::{
     Activity, FiniteStochasticLanguage,
 };
 use fnv::FnvBuildHasher;
+use indexmap::IndexMap;
 use priority_queue::PriorityQueue;
 use std::{
     cmp::Ordering,
-    collections::HashMap,
     fmt::{Debug, Display},
     ops::{AddAssign, SubAssign},
 };
@@ -486,7 +486,7 @@ impl<DState: Displayable> AnalyseProbabilityQuery
         )?;
         progress_bar.finish_and_clear();
 
-        let map: HashMap<_, _, FnvBuildHasher> = s.into_iter().collect();
+        let map: IndexMap<_, _, FnvBuildHasher> = s.into_iter().collect();
         Ok((self.activity_key().clone(), map).into())
     }
 
@@ -510,13 +510,13 @@ impl<DState: Displayable> AnalyseProbabilityQuery
         )?;
         progress_bar.finish_and_clear();
 
-        let map: HashMap<_, _, FnvBuildHasher> = s.into_iter().collect();
+        let map: IndexMap<_, _, FnvBuildHasher> = s.into_iter().collect();
         Ok((self.activity_key().clone(), map).into())
     }
 
     fn likeliest_traces_that_cover(&self, coverage: &Fraction) -> Result<FiniteStochasticLanguage> {
         if !coverage.is_positive() {
-            return Ok(HashMap::new().into());
+            return Ok(IndexMap::default().into());
         }
         if coverage > &Fraction::one() {
             return Err(anyhow!("A coverage of {} is unattainable.", coverage));
@@ -555,7 +555,7 @@ impl<DState: Displayable> AnalyseProbabilityQuery
         )?;
         progress_bar.finish_and_clear();
 
-        let map: HashMap<_, _, FnvBuildHasher> = s.into_iter().collect();
+        let map: IndexMap<_, _, FnvBuildHasher> = s.into_iter().collect();
         Ok((self.activity_key().clone(), map).into())
     }
 }
@@ -565,18 +565,15 @@ mod tests {
     use crate::{
         ebi_framework::trait_importers::ToStochasticDeterministicSemanticsTrait,
         ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitStochasticDeterministicSemantics},
-        semantics::{
-            labelled_petri_net_semantics::LPNMarking,
-            stochastic_deterministic_semantics::{
-                deterministic_semantics_for_stochastic_semantics::PMarking,
-                stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics,
-            },
+        semantics::stochastic_deterministic_semantics::{
+            deterministic_semantics_for_stochastic_semantics::PMarking,
+            stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics,
         },
         techniques::analyse_probability_query::AnalyseProbabilityQuery,
     };
     use ebi_objects::{
         ebi_arithmetic::{f, Fraction, One, Zero},
-        EventLogXes, FiniteStochasticLanguage, HasActivityKey, NumberOfTraces,
+        EventLogXes, FiniteStochasticLanguage, HasActivityKey, LPNMarking, NumberOfTraces,
         StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,
     };
     use std::fs;

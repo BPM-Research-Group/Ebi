@@ -17,9 +17,9 @@ use ebi_objects::{
     FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage, HasActivityKey,
     StochasticBusinessProcessModelAndNotation,
 };
+use indexmap::map::Entry;
 use rand::RngExt;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
-use std::collections::hash_map::Entry;
 
 /// Sample a stochastic language.
 pub trait Sample {

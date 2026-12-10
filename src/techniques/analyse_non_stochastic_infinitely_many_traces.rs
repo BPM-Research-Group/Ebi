@@ -95,8 +95,8 @@ mod tree {
 
 mod lpn {
     use super::AnalyseNonStochasticHasInfinitelyManyTraces;
-    use crate::semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics};
-    use ebi_objects::{anyhow::Result, LabelledPetriNet, StochasticLabelledPetriNet};
+    use crate::semantics::UnboundedSemantics;
+    use ebi_objects::{anyhow::Result, LPNMarking, LabelledPetriNet, StochasticLabelledPetriNet};
     use fnv::FnvBuildHasher;
     use std::{
         collections::{hash_map::Entry, HashMap},
@@ -266,7 +266,7 @@ mod lpn {
 pub(super) mod automata {
     use super::AnalyseNonStochasticHasInfinitelyManyTraces;
     use crate::{
-        semantics::semantics_trait::Semantics,
+        semantics::UnboundedSemantics,
         techniques::{
             analyse_non_stochastic_livelock::AnalyseNonStochasticIsPartOfLivelock,
             analyse_non_stochastic_reachability::AnalyseNonStochasticIsReachable,
