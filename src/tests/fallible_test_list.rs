@@ -23,7 +23,7 @@ use crate::{
         ebi_command_sample::EBI_SAMPLE_TRACES,
         ebi_command_test::{EBI_TEST_BOOTSTRAP, EBI_TEST_LOG_ATTRIBUTE},
     },
-    ebi_framework::ebi_command::EbiCommand,
+    ebi_framework::EbiCommand,
 };
 
 /// these tests are known, accepted and required to fail

@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::displayable::Displayable, ebi_traits::EbiTraitSemantics,
+    ebi_framework::Displayable, ebi_traits::EbiTraitSemantics,
     semantics::semantics_trait::Semantics,
 };
 use ebi_objects::{
@@ -157,7 +157,7 @@ impl PrefixTreeNode {
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::escaping_edges_precision::ConformanceNonStochasticEscapingEdgesPrecision;
+    use crate::techniques::conformance_non_stochastic_escaping_edges_precision::ConformanceNonStochasticEscapingEdgesPrecision;
     use ebi_objects::{
         ebi_arithmetic::Fraction, StochasticDeterministicFiniteAutomaton,
         StochasticLanguageOfAlignments,

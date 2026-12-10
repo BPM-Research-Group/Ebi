@@ -1,8 +1,7 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::{attempt_parse, EbiInput},
         ebi_output::{self, EbiOutputType},
+        EbiCommand, {EbiInput, EbiInputTypes},
     },
     multiple_reader::MultipleReader,
 };
@@ -110,7 +109,8 @@ pub fn read_inputs(
             };
 
             inputs.push(
-                attempt_parse(input_types, reader)
+                input_types
+                    .attempt_parse(reader)
                     .with_context(|| format!("Reading parameter {}.", input_name))?,
             );
         }

@@ -1,13 +1,9 @@
-use std::{collections::HashSet, fmt::Display};
-
-use ebi_objects::EbiObjectType;
-
 use crate::ebi_framework::{
-    ebi_file_handler::{get_file_handlers, EbiFileHandler, EBI_FILE_HANDLERS},
-    ebi_input::EbiInputType,
-    ebi_output::EbiOutputType,
-    ebi_trait::EbiTrait,
+    ebi_output::EbiOutputType, ebi_trait::EbiTrait, get_file_handlers, EbiFileHandler,
+    EbiInputType, EBI_FILE_HANDLERS,
 };
+use ebi_objects::EbiObjectType;
+use std::{collections::HashSet, fmt::Display};
 
 #[derive(Debug, PartialEq, Eq, Hash, Clone)]
 pub struct JavaObjectHandler {
@@ -188,7 +184,7 @@ pub const JAVA_OBJECT_HANDLERS_BOOL: &[JavaObjectHandler] = &[JavaObjectHandler 
 #[cfg(test)]
 mod test {
     use crate::{
-        ebi_framework::ebi_input::EbiInputType,
+        ebi_framework::EbiInputType,
         surfaces::java::java_object_handler::{get_possible_inputs_with_java, JavaInputTypes},
     };
     use strum::IntoEnumIterator;

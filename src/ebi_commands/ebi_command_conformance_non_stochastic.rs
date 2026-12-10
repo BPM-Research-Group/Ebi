@@ -1,9 +1,8 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::EbiInputType,
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
+        EbiCommand, EbiInputType,
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage, EbiTraitSemantics},
     techniques::{
@@ -16,6 +15,7 @@ use crate::{
 use ebi_objects::{anyhow::Context, EbiObject, EbiObjectType, StochasticLanguageOfAlignments};
 use strum::VariantNames;
 
+// Analyse a language without considering its stochastic perspective.
 pub const EBI_CONFORMANCE_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
     name_short: "confns",
     name_long: Some("conformance-non-stochastic"),

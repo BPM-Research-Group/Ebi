@@ -53,7 +53,6 @@ impl DiscoverAlignment for BusinessProcessModelAndNotation {
                         | Move::SynchronousMove { transition, .. }
                         | Move::SilentMove { transition, .. } => {
                             for token in self.transition_2_produced_tokens(*transition, &marking)? {
-                                // println!("\ttoken {:?}", token);
                                 if let Token::SequenceFlow(sequence_flow_index) = token {
                                     let sequence_flow = self
                                         .global_index_2_sequence_flow_mut(sequence_flow_index)
@@ -201,8 +200,6 @@ mod tests {
         {
             let mut marking = bpmn.get_initial_marking().unwrap().unwrap();
 
-            println!("marking: {}", marking);
-
             assert!(!bpmn.is_final_marking(&marking).unwrap());
             assert_eq!(bpmn.get_enabled_transitions(&marking).unwrap(), vec![0]);
             assert_eq!(
@@ -210,8 +207,6 @@ mod tests {
                 vec![Token::SequenceFlow(GlobalIndex(7))]
             );
             bpmn.execute_transition(&mut marking, 0).unwrap();
-
-            println!("marking: {}", marking);
 
             assert!(!bpmn.is_final_marking(&marking).unwrap());
             assert_eq!(bpmn.get_enabled_transitions(&marking).unwrap(), vec![2]);

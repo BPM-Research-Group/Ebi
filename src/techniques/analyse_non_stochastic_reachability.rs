@@ -1,4 +1,4 @@
-use crate::{ebi_framework::displayable::Displayable, semantics::semantics_trait::Semantics};
+use crate::{ebi_framework::Displayable, semantics::semantics_trait::Semantics};
 use ebi_objects::{
     anyhow::Result, AutomatonSemantics, AutomatonState, DeterministicFiniteAutomaton,
     DirectlyFollowsGraph, DirectlyFollowsModel, NondeterministicFiniteAutomaton,
@@ -9,7 +9,7 @@ use pastey::paste;
 use std::collections::VecDeque;
 
 /// Compute whether a given state is reachable.
-pub trait IsReachable {
+pub trait AnalyseNonStochasticIsReachable {
     type ReaState: Displayable;
 
     /// Returns a cache to compute whether states are reachable from the initial state.
@@ -27,7 +27,7 @@ pub trait ReachabilityCache {
 macro_rules! aut {
     ($t:ty) => {
         paste! {
-        impl IsReachable for $t {
+        impl AnalyseNonStochasticIsReachable for $t {
             type ReaState = AutomatonState;
 
             fn get_reachability_cache(

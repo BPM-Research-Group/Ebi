@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::displayable::Displayable,
+    ebi_framework::Displayable,
     semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics},
 };
 use ebi_objects::{

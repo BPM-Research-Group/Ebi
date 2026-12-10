@@ -1,7 +1,7 @@
 use super::{
     ebi_file_handler::EbiFileHandler,
-    ebi_input::{self, EbiInput, EbiInputType},
     ebi_output::{EbiExporter, EbiOutput, EbiOutputType},
+    EbiInput, EbiInputType,
 };
 use crate::{
     ebi_commands::{
@@ -13,7 +13,10 @@ use crate::{
         ebi_command_probability, ebi_command_reduce, ebi_command_sample, ebi_command_test,
         ebi_command_validate, ebi_command_visualise,
     },
-    ebi_framework::{ebi_importer_parameters, ebi_input::attempt_parse, ebi_output},
+    ebi_framework::{
+        ebi_importer_parameters, ebi_input::EbiInputTypess, ebi_object_type::EbiObjectTypeHelper,
+        ebi_output, read_as_any_object, EbiInputTypes,
+    },
     multiple_reader::MultipleReader,
     text::Joiner,
 };
@@ -35,6 +38,7 @@ use std::{
     time::Duration,
 };
 
+/// The root of the tree of Ebi commands.
 pub const EBI_COMMANDS: EbiCommand = EbiCommand::Group {
     name_short: "Ebi",
     name_long: None,
@@ -67,6 +71,7 @@ pub const ARG_SHORT_APPROX: char = 'a';
 pub const ARG_ID_OUTPUT: &str = "output";
 pub const ARG_ID_OUTPUT_TYPE: &str = "output_type";
 
+/// A tree of Ebi commands: either a command (leaf) or a group of commands.
 pub enum EbiCommand {
     Group {
         name_short: &'static str,
@@ -177,7 +182,7 @@ impl EbiCommand {
                             input_type, " and ",
                         ));
 
-                    if let Some(default) = ebi_input::default(input_type) {
+                    if let Some(default) = input_type.default_value() {
                         arg = arg.required(false).default_value(default);
                     } else {
                         arg = arg.required(true);
@@ -250,8 +255,7 @@ impl EbiCommand {
 
                 //importer parameters
                 for (input_index, inputs) in input_types.iter().enumerate() {
-                    let merged_importer_parameters =
-                        ebi_importer_parameters::merge_importer_parameters(inputs);
+                    let merged_importer_parameters = inputs.union_importer_parameters();
                     command = ebi_importer_parameters::build_cli(
                         command,
                         merged_importer_parameters,
@@ -479,7 +483,8 @@ impl EbiCommand {
                 .zip(string_inputs)
             {
                 //read input
-                let input = attempt_parse(input_types, MultipleReader::String(string_input))
+                let input = input_types
+                    .attempt_parse(MultipleReader::String(string_input))
                     .with_context(|| format!("Reading parameter {}.", input_name))?;
                 inputs.push(input);
             }
@@ -573,7 +578,8 @@ impl EbiCommand {
     ) -> Result<EbiInput> {
         //an input may be of several types; go through each of them
         let mut error = None;
-        let mut reader = match ebi_input::get_reader(cli_matches, cli_id).context("Getting reader.")
+        let mut reader = match MultipleReader::try_new_from_cli(cli_matches, cli_id)
+            .context("Getting reader.")
         {
             Ok(x) => Some(x),
             Err(e) => {
@@ -588,13 +594,9 @@ impl EbiCommand {
                 EbiInputType::Trait(etrait) => {
                     //try to parse a trait
                     if let Some(ref mut reader) = reader {
-                        match ebi_input::read_as_trait(
-                            etrait,
-                            reader,
-                            Some(cli_matches),
-                            input_index,
-                        )
-                        .with_context(|| format!("Parsing as the trait `{}`.", etrait))
+                        match etrait
+                            .try_read(reader, Some(cli_matches), input_index)
+                            .with_context(|| format!("Parsing as the trait `{}`.", etrait))
                         {
                             Ok((object, file_handler)) => {
                                 return Ok(EbiInput::Trait(object, file_handler));
@@ -606,13 +608,9 @@ impl EbiCommand {
                 EbiInputType::Object(etype) => {
                     //try to parse a specific object
                     if let Some(ref mut reader) = reader {
-                        match ebi_input::read_as_object(
-                            etype,
-                            reader,
-                            Some(cli_matches),
-                            input_index,
-                        )
-                        .with_context(|| format!("Parsing as the object type `{}`.", etype))
+                        match etype
+                            .read_as_object(reader, Some(cli_matches), input_index)
+                            .with_context(|| format!("Parsing as the object type `{}`.", etype))
                         {
                             Ok((object, file_handler)) => {
                                 return Ok(EbiInput::Object(object, file_handler));
@@ -623,7 +621,7 @@ impl EbiCommand {
                 }
                 EbiInputType::AnyObject => {
                     if let Some(ref mut reader) = reader {
-                        match ebi_input::read_as_any_object(reader, Some(cli_matches), input_index)
+                        match read_as_any_object(reader, Some(cli_matches), input_index)
                             .context("Parsing as any object.")
                         {
                             Ok((object, file_handler)) => {
@@ -807,7 +805,7 @@ impl EbiCommand {
         } = &self
         {
             //Java gives each argument as one text, which cannot carry a list of texts
-            cli_command.is_none() && !input_types.is_empty() && !takes_a_string_list(input_types)
+            cli_command.is_none() && !input_types.is_empty() && !input_types.takes_a_string_list()
         } else {
             false
         }
@@ -834,18 +832,11 @@ impl EbiCommand {
         } = &self
         {
             //JavascriptInput carries only text or bytes, so it cannot carry a list of texts
-            cli_command.is_none() && !input_types.is_empty() && !takes_a_string_list(input_types)
+            cli_command.is_none() && !input_types.is_empty() && !input_types.takes_a_string_list()
         } else {
             false
         }
     }
-}
-
-/// Whether a command takes a list of texts. A surface that cannot carry a list does not offer such a command.
-fn takes_a_string_list(input_types: &[&[&EbiInputType]]) -> bool {
-    input_types
-        .iter()
-        .any(|alternatives| alternatives.contains(&&EbiInputType::StringList))
 }
 
 impl Ord for EbiCommand {

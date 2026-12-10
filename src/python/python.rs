@@ -1,4 +1,4 @@
-use crate::ebi_framework::ebi_command::EbiCommand;
+use crate::ebi_framework::EbiCommand;
 
 pub const PYTHON_PACKAGE: &str = "ebi-pm";
 

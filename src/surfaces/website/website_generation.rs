@@ -1,10 +1,8 @@
 use crate::{
     ebi_framework::{
-        ebi_command::{EbiCommand, EBI_COMMANDS},
-        ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS},
         ebi_importer_parameters,
-        ebi_input::{self, EbiInputType},
         ebi_output::{EbiExporter, EbiOutput, EbiOutputType},
+        EbiCommand, EbiFileHandler, EbiInputType, EbiInputTypes, EBI_COMMANDS, EBI_FILE_HANDLERS,
     },
     multiple_reader::MultipleReader,
     python::python::pm4py_function_name,
@@ -241,8 +239,7 @@ fn file_handlers(f: &mut Vec<u8>) -> Result<()> {
 
 fn file_handler_importer_parameters(f: &mut Vec<u8>, file_handler: &EbiFileHandler) -> Result<()> {
     Ok({
-        let importer_parameters =
-            ebi_importer_parameters::file_handler_2_importer_parameters(file_handler);
+        let importer_parameters = file_handler.get_importer_parameters();
         if !importer_parameters.is_empty() {
             writeln!(
                 f,
@@ -455,7 +452,7 @@ fn command_standard_parameters(
         )?;
 
         //importer parameters
-        if !ebi_importer_parameters::merge_importer_parameters(input_types).is_empty() {
+        if !input_types.union_importer_parameters().is_empty() {
             writeln!(
                 f,
                 "For some of these files, importer parameters are available.<br>"
@@ -463,7 +460,7 @@ fn command_standard_parameters(
         }
 
         //mandatoryness
-        if let Some(default) = ebi_input::default(input_types) {
+        if let Some(default) = input_types.default_value() {
             writeln!(
                 f,
                 "Mandatory: no. If no value is provided, a default of {} will be used. It can also be provided on STDIN by giving a `-' on the command line.",

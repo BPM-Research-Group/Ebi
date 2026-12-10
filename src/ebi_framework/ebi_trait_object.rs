@@ -62,9 +62,8 @@ mod tests {
 
     use crate::{
         ebi_framework::{
-            ebi_file_handler::get_file_handlers,
-            ebi_input::{EbiInput, TEST_INPUT_TYPE_STRING},
-            ebi_trait::FromEbiTraitObject,
+            ebi_file_handler::get_file_handlers, ebi_input::TEST_INPUT_TYPE_STRING,
+            ebi_trait::FromEbiTraitObject, EbiInput,
         },
         surfaces::java::java_object_handler::{
             JavaObjectHandlerQueryExport, JavaObjectHandlerQueryImport,

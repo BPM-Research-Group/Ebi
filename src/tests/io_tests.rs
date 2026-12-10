@@ -1,8 +1,8 @@
 #[cfg(test)]
 use crate::{
     ebi_framework::{
-        ebi_input::EbiObjectImporter,
         ebi_output::{EbiObjectExporter, EbiOutput},
+        EbiObjectImporter,
     },
     multiple_reader::MultipleReader,
 };
@@ -40,7 +40,7 @@ pub(crate) mod generate {
     use std::{collections::HashMap, fmt::Write, fs};
 
     use crate::{
-        ebi_framework::ebi_file_handler::EBI_FILE_HANDLERS,
+        ebi_framework::EBI_FILE_HANDLERS,
         tests::{
             find_source::search_file_handler_in_source_files,
             tests::{get_all_importers_for_file, ObjectOrTraitImporter},

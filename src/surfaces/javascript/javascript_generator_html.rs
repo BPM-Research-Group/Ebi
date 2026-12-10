@@ -1,8 +1,5 @@
 use crate::{
-    ebi_framework::{
-        ebi_command::{EbiCommand, EBI_COMMANDS},
-        ebi_input::EbiInputType,
-    },
+    ebi_framework::{EbiCommand, EbiInputType, EBI_COMMANDS},
     surfaces::javascript::javascript_link::javascript_function_name,
 };
 use ebi_objects::anyhow::anyhow;

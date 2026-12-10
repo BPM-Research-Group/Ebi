@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::{displayable::Displayable, ebi_command::EbiCommand},
+    ebi_framework::{Displayable, EbiCommand},
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitStochasticDeterministicSemantics},
     semantics::stochastic_deterministic_semantics::stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics,
 };

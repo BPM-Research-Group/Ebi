@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::ebi_command::EbiCommand,
+    ebi_framework::EbiCommand,
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage, EbiTraitStochasticSemantics},
     techniques::{conformance_earth_movers::ConformanceEarthMovers, sample::Sample},
 };

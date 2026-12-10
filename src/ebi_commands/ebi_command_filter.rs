@@ -1,9 +1,8 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::EbiInputType,
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
+        EbiCommand, EbiInputType,
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{
@@ -15,10 +14,11 @@ use crate::{
 use ebi_objects::{EbiObject, EbiObjectType, EventLogXes, HasActivityKey};
 use strum::VariantNames;
 
+/// Filter an object.
 pub const EBI_FILTER: EbiCommand = EbiCommand::Group {
     name_short: "fil",
     name_long: Some("filter"),
-    explanation_short: "Filter.",
+    explanation_short: "Filter an object.",
     explanation_long: None,
     children: &[&EBI_FILTER_LANG, &EBI_FILTER_LOG, &EBI_FILTER_SLANG],
 };

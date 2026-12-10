@@ -3,8 +3,8 @@ use super::{
     ebi_trait_iterable_stochastic_language::EbiTraitIterableStochasticLanguage,
 };
 use crate::ebi_framework::{
-    ebi_input::EbiInput, ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-    trait_importers::ToFiniteStochasticLanguageTrait,
+    ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
+    trait_importers::ToFiniteStochasticLanguageTrait, EbiInput,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

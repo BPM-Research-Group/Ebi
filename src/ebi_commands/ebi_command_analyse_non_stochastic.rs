@@ -1,10 +1,9 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::{EbiInput, EbiInputType},
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
+        EbiCommand, {EbiInput, EbiInputType},
     },
     ebi_traits::{
         EbiTraitActivities, EbiTraitEventLogEventAttributes, EbiTraitFiniteLanguage,
@@ -19,10 +18,11 @@ use crate::{
 use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType};
 use std::io::Write;
 
+/// Analyse a language without considering a stochastic perspective.
 pub const EBI_ANALYSE_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
     name_short: "anans",
     name_long: Some("analyse-non-stochastic"),
-    explanation_short: "Analyse a language without considering its stochastic perspective.",
+    explanation_short: "Analyse a language without considering a stochastic perspective.",
     explanation_long: None,
     children: &[
         &EBI_ANALYSE_NON_STOCHASTIC_ACTIVITIES,

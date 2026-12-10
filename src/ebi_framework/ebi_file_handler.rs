@@ -1,8 +1,7 @@
 use super::{
-    ebi_command::{EbiCommand, EBI_COMMANDS},
-    ebi_input::{EbiInput, EbiObjectImporter, EbiTraitImporter},
     ebi_output::{EbiObjectExporter, EbiOutputType},
     ebi_trait::FromEbiTraitObject,
+    EbiCommand, EBI_COMMANDS, {EbiInput, EbiObjectImporter, EbiTraitImporter},
 };
 use crate::{
     ebi_commands::ebi_command_validate::EBI_VALIDATE,
@@ -21,22 +20,21 @@ use crate::{
         EBI_STOCHASTIC_LABELLED_PETRI_NET, EBI_STOCHASTIC_LANGUAGE_OF_ALIGNMENTS,
         EBI_STOCHASTIC_NONDETERMINISTIC_FINITE_AUTOMATON, EBI_STOCHASTIC_PROCESS_TREE,
     },
-    ebi_framework::{
-        ebi_command::get_applicable_commands, ebi_input::EbiObjectImporterFallible,
-        ebi_trait::EbiTrait,
-    },
+    ebi_framework::{ebi_trait::EbiTrait, get_applicable_commands, EbiObjectImporterFallible},
+    multiple_reader::MultipleReader,
     surfaces::java::java_object_handler::JavaObjectHandler,
 };
 use ebi_objects::{
     anyhow::{anyhow, Error, Result},
+    traits::importable::ImporterParameter,
     EbiObjectType,
 };
 use std::{collections::BTreeSet, fmt::Display, hash::Hash, io::BufRead, str::FromStr};
 
-/**
- * The order of this list is important: for the "any object" input type and for trait importers,
- * they are attempted in order. Thus, the more restrictive formats should come first.
- */
+/// The list of file handlers in Ebi.
+///
+/// The order of this list is important: for the "any object" input type and for trait importers,
+/// they are attempted in order. Thus, the more restrictive formats should come first.
 pub const EBI_FILE_HANDLERS: &[EbiFileHandler] = &[
     EBI_COMPRESSED_EVENT_LOG,
     EBI_DIRECTLY_FOLLOWS_GRAPH,
@@ -72,6 +70,7 @@ pub const EBI_FILE_HANDLERS: &[EbiFileHandler] = &[
     EBI_EVENT_LOG_PYTHON,
 ];
 
+/// A struct with fields that specify how Ebi can import and export a file format.
 #[derive(Clone, Debug)]
 pub struct EbiFileHandler {
     pub name: &'static str,
@@ -184,6 +183,26 @@ impl EbiFileHandler {
             }
         }
         Tri::No
+    }
+
+    pub fn get_importer_parameters(&self) -> BTreeSet<&'static ImporterParameter> {
+        let mut result = BTreeSet::new();
+        for importer in self.object_importers {
+            //found an importer for this trait; copy its parameters
+            for parameter in importer.parameters() {
+                result.insert(parameter);
+            }
+        }
+        result
+    }
+
+    /// Attempts to import from the reader and validate it.
+    pub fn validate_from_reader(&self, reader: &mut MultipleReader) -> Result<()> {
+        if let Some(validator) = self.validator {
+            (validator)(reader.get()?.as_mut())
+        } else {
+            Err(anyhow!("file hanlder {} does not have a validator", self))
+        }
     }
 }
 
@@ -314,7 +333,7 @@ mod tests {
             EBI_STOCHASTIC_LABELLED_PETRI_NET,
         },
         ebi_framework::{
-            ebi_file_handler::EbiFileHandler, ebi_input::EbiInput, ebi_trait::FromEbiTraitObject,
+            ebi_file_handler::EbiFileHandler, ebi_trait::FromEbiTraitObject, EbiInput,
         },
     };
 

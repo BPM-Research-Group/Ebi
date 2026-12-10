@@ -1,8 +1,5 @@
 use crate::{
-    ebi_framework::{
-        ebi_command::{EbiCommand, EBI_COMMANDS},
-        ebi_output::EbiOutput,
-    },
+    ebi_framework::{ebi_output::EbiOutput, EbiCommand, EBI_COMMANDS},
     surfaces::java::java_link::java_function_name,
     tests::find_source::search_command_in_source_files,
 };
@@ -15,7 +12,7 @@ pub fn generate_java_module_rust() -> Result<EbiOutput> {
     let imports = format!(
         "// This file has been automatically generated. Manual changes will be overridden.
 
-use crate::{{ebi_framework::ebi_command::EbiCommand, surfaces::java::{{java_export::ExportableToJava, java_link::import_or_load}}}};
+use crate::{{ebi_framework::EbiCommand, surfaces::java::{{java_export::ExportableToJava, java_link::import_or_load}}}};
 use ebi_objects::anyhow::{{anyhow, Context}};
 use jni::{{
     EnvUnowned, jni_mangle, objects::{{JClass, JString}},

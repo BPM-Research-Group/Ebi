@@ -27,23 +27,58 @@
 
 /// A command makes a technique available to the Ebi framework.
 /// This module contains the command hierarchy.
+///
+/// Implementations of algorithms can be found in the [crate::techniques] module.
 pub mod ebi_commands {
+    /// Analyse a stochastic language.
     pub mod ebi_command_analyse;
+
+    /// Analyse a language without considering its stochastic perspective.
     pub mod ebi_command_analyse_non_stochastic;
+
+    /// Compute associations between a process and other aspects.
     pub mod ebi_command_association;
+
+    /// Check the conformance of two stochastic languages.
     pub mod ebi_command_conformance;
+
+    /// Compute conformance without considering a stochastic perspective.
     pub mod ebi_command_conformance_non_stochastic;
+
+    /// Convert an object into something else.
     pub mod ebi_command_convert;
+
+    /// Discover a stochastic process model.
     pub mod ebi_command_discover;
+
+    /// Discover a non-stochastic process model.
     pub mod ebi_command_discover_non_stochastic;
+
+    /// Filter an object.
     pub mod ebi_command_filter;
+
+    /// Show information about an object.
     pub mod ebi_command_info;
+
+    /// Print things on Ebi.
     pub mod ebi_command_itself;
+
+    /// Compute the probability of a trace or specification on the model.
     pub mod ebi_command_probability;
+
+    /// Reduce a process model language-equivalently.
     pub mod ebi_command_reduce;
+
+    /// Draw traces randomly from a model or an event log.
     pub mod ebi_command_sample;
+
+    /// Test a hypothesis.
     pub mod ebi_command_test;
+
+    /// Attempt to parse any file supported by Ebi.
     pub mod ebi_command_validate;
+
+    /// Visualse an object.
     pub mod ebi_command_visualise;
 }
 
@@ -121,11 +156,12 @@ pub mod ebi_file_handlers {
 
 /// The framework module contains the Ebi framework.
 pub mod ebi_framework {
-    pub mod displayable;
-    pub mod ebi_command;
-    pub mod ebi_file_handler;
-    pub mod ebi_importer_parameters;
-    pub mod ebi_input;
+    mod displayable;
+    mod ebi_command;
+    mod ebi_file_handler;
+    pub(crate) mod ebi_importer_parameters;
+    pub(crate) mod ebi_input;
+    mod ebi_object_type;
     pub mod ebi_output;
     pub mod ebi_trait;
     pub mod ebi_trait_object;
@@ -133,6 +169,19 @@ pub mod ebi_framework {
     pub mod object_importers;
     pub mod trait_importers;
     pub mod validate;
+
+    pub use displayable::Displayable;
+    pub use ebi_command::{get_applicable_commands, EbiCommand, EBI_COMMANDS};
+    pub use ebi_file_handler::{
+        get_file_handlers, get_file_handlers_fallible, EbiFileHandler, EBI_FILE_HANDLERS,
+    };
+    pub use ebi_importer_parameters::extract_parameter_values;
+    pub use ebi_input::{
+        read_as_any_object, EbiInput, EbiInputType, EbiInputTypes, EbiObjectImporter,
+        EbiObjectImporterFallible, EbiTraitImporter, FallibleImporterError,
+    };
+    pub use ebi_object_type::EbiObjectTypeHelper;
+    pub use ebi_trait::EbiTrait;
 }
 
 /// An Ebi trait is a contract or interface on objects.
@@ -327,7 +376,10 @@ pub mod techniques {
     mod analyse_non_stochastic_empty_trace;
     mod analyse_non_stochastic_executions;
     mod analyse_non_stochastic_infinitely_many_traces;
+    mod analyse_non_stochastic_livelock;
     mod analyse_non_stochastic_medoid;
+    mod analyse_non_stochastic_non_decreasing_livelock;
+    mod analyse_non_stochastic_reachability;
     mod analyse_non_stochastic_timestamps_ordered;
     mod analyse_probability_query;
     mod association;
@@ -346,12 +398,17 @@ pub mod techniques {
     #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
     mod conformance_earth_movers_f64;
     mod conformance_entropic_relevance;
+    mod conformance_gain;
+    mod conformance_hellinger;
+    mod conformance_jensen_shannon;
     mod conformance_markovian;
     pub(crate) mod conformance_non_stochastic_align;
     mod conformance_non_stochastic_align_astar;
     mod conformance_non_stochastic_align_process_tree;
+    mod conformance_non_stochastic_escaping_edges_precision;
     mod conformance_non_stochastic_fitness;
     mod conformance_non_stochastic_fitting_traces;
+    mod conformance_partially_ordered_earth_movers;
     mod conformance_unit_earth_movers;
     mod directly_follows_graph_abstractor;
     mod discover_alergia;
@@ -366,18 +423,11 @@ pub mod techniques {
     mod discover_occurrence;
     mod discover_random;
     mod discover_uniform;
-    mod escaping_edges_precision;
-    mod explain_trace;
     mod filter_stochastic_trace;
     pub(crate) mod filter_trace;
-    mod gain_precision_recall;
-    mod hellinger_stochastic_conformance;
-    mod jensen_shannon_stochastic_conformance;
-    mod livelock;
-    mod non_decreasing_livelock;
-    mod partially_ordered_earth_movers_stochastic_conformance;
     mod partially_ordered_trace_distance;
-    mod reachability;
+    mod probability_explain_trace;
+    mod probability_trace;
     mod reduce;
     mod reduce_tau;
     mod resource_utilisation;
@@ -387,7 +437,6 @@ pub mod techniques {
     mod test_bootstrap;
     mod test_permutation;
     mod test_permutation_log_model;
-    mod trace_probability;
 
     pub use analyse_cohorts::CohortAnalysis;
     pub use analyse_completeness::AnalyseCompleteness;
@@ -400,19 +449,29 @@ pub mod techniques {
     pub use analyse_non_stochastic_empty_trace::AnalyseNonStochasticHasEmptyTrace;
     pub use analyse_non_stochastic_executions::AnalyseNonStochasticFindExecutions;
     pub use analyse_non_stochastic_infinitely_many_traces::AnalyseNonStochasticHasInfinitelyManyTraces;
+    pub use analyse_non_stochastic_livelock::{
+        AnalyseNonStochasticIsPartOfLivelock, LiveLockCache,
+    };
     pub use analyse_non_stochastic_medoid::AnalyseNonStochasticMedoidNonStochastic;
+    pub use analyse_non_stochastic_non_decreasing_livelock::AnalyseNonStochasticIsNonDecreasingLivelock;
+    pub use analyse_non_stochastic_reachability::AnalyseNonStochasticIsReachable;
     pub use analyse_non_stochastic_timestamps_ordered::AnalyseNonStochasticAreTimestampsOrdered;
     pub use analyse_probability_query::AnalyseProbabilityQuery;
     pub use association::Associations;
     pub use conformance_chi_square::ChiSquareStochasticConformance;
     pub use conformance_earth_movers::ConformanceEarthMovers;
     pub use conformance_entropic_relevance::ConformanceEntropicRelvance;
+    pub use conformance_gain::ConformanceGain;
+    pub use conformance_hellinger::ConformanceHellinger;
+    pub use conformance_jensen_shannon::ConformanceJensenShannon;
     pub use conformance_markovian::{ConformanceMarkovian, DistanceMeasure};
     pub use conformance_non_stochastic_align::ConformanceNonStochasticAlign;
     pub(crate) use conformance_non_stochastic_align_astar::AlignmentHeuristics;
     pub use conformance_non_stochastic_align_process_tree::ProcessTreeAligner;
+    pub use conformance_non_stochastic_escaping_edges_precision::ConformanceNonStochasticEscapingEdgesPrecision;
     pub use conformance_non_stochastic_fitness::ConformanceNonStochasticFitness;
     pub use conformance_non_stochastic_fitting_traces::ConformanceNonStochasticFittingTraces;
+    pub use conformance_partially_ordered_earth_movers::ConformancePartiallyOrderedEarthMovers;
     pub use conformance_unit_earth_movers::ConformanceUnitEarthMovers;
     pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
     pub use discover_alergia::DiscoverAlergia;
@@ -434,18 +493,10 @@ pub mod techniques {
     pub use discover_occurrence::DiscoverOccurrence;
     pub use discover_random::DiscoverRandom;
     pub use discover_uniform::DiscoverUniform;
-    pub use escaping_edges_precision::ConformanceNonStochasticEscapingEdgesPrecision;
-    pub use explain_trace::ExplainTrace;
     pub use filter_stochastic_trace::FilterStochasticTraces;
     pub use filter_trace::FilterTrace;
-    pub use gain_precision_recall::ConformanceGain;
-    pub use hellinger_stochastic_conformance::ConformanceHellinger;
-    pub use jensen_shannon_stochastic_conformance::ConformanceJensenShannon;
-    pub use livelock::{IsPartOfLivelock, LiveLockCache};
-    pub use non_decreasing_livelock::NonDecreasingLivelock;
-    pub use partially_ordered_earth_movers_stochastic_conformance::ConformancePartiallyOrderedEarthMovers;
     pub use partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
-    pub use reachability::IsReachable;
+    pub use probability_explain_trace::ProbabilityExplainTrace;
     pub use reduce::{ReduceLanguageEquivalently, ReduceLanguageEquivalentlyForPetriNets};
     pub use reduce_tau::ReduceTau;
     pub use resource_utilisation::{ResourceMarking, ResourceModel};
@@ -459,7 +510,7 @@ pub mod techniques {
     pub use test_permutation_log_model::TestPermutationLogModel;
 }
 
-/// Ebi generates its some of its own tests, for which generation code is found in this module.
+/// Ebi generates some of its own tests, for which generation code is found in this module.
 pub mod tests {
     #[cfg(test)]
     pub mod cli_test_support;

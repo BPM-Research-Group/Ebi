@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::ebi_input::{attempt_parse, EbiInput, EbiInputType},
+    ebi_framework::{EbiInput, EbiInputType, EbiInputTypes},
     multiple_reader::MultipleReader,
     python::{
         python_handle::{Log, Model},
@@ -64,7 +64,7 @@ pub fn import_or_load(
         }
 
         // parse the content string
-        attempt_parse(input_types, MultipleReader::String(content)).map_err(|e| {
+        input_types.attempt_parse(MultipleReader::String(content)).map_err(|e| {
             PyValueError::new_err(format!("Failed to parse argument {}, which was given as a string literal. Last attempted parsing gave the error {}. Expected {}.", index, e, EbiInputType::get_possible_inputs(input_types).join_with(", ", " or ")))
         })?
     } else {

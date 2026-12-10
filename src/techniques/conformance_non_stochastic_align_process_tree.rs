@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::ebi_command::EbiCommand,
+    ebi_framework::EbiCommand,
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::conformance_non_stochastic_align::ConformanceNonStochasticAlign,
 };

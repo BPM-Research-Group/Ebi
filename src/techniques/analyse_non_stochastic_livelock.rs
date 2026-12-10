@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::displayable::Displayable,
+    ebi_framework::Displayable,
     semantics::{
         finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics,
         labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics,
@@ -18,7 +18,7 @@ use pastey::paste;
 use std::collections::{hash_map::Entry, HashMap, HashSet};
 
 /// Compute whether a given state is part of a livelock.
-pub trait IsPartOfLivelock {
+pub trait AnalyseNonStochasticIsPartOfLivelock {
     type LivState: Displayable;
 
     /// Returns whether a state is part of a livelock.
@@ -43,7 +43,7 @@ pub trait LiveLockCache {
 macro_rules! dummy {
     ($t:ty, $m:ty) => {
         paste! {
-            impl IsPartOfLivelock for $t {
+            impl AnalyseNonStochasticIsPartOfLivelock for $t {
                 type LivState = $m;
 
                 fn is_state_part_of_livelock(&self, _state: &Self::LivState) -> Result<bool> {
@@ -75,7 +75,7 @@ dummy!(FiniteStochasticPartiallyOrderedLanguage, FspolangMarking);
 
 macro_rules! lpn {
     ($t:ident, $u:ident) => {
-        impl IsPartOfLivelock for $t {
+        impl AnalyseNonStochasticIsPartOfLivelock for $t {
             type LivState = LPNMarking;
 
             fn is_state_part_of_livelock(&self, state: &Self::LivState) -> Result<bool> {
@@ -151,7 +151,7 @@ lpn!(
 macro_rules! aut {
     ($t:ident) => {
         paste! {
-        impl IsPartOfLivelock for $t {
+        impl AnalyseNonStochasticIsPartOfLivelock for $t {
             type LivState = AutomatonState;
 
             fn is_state_part_of_livelock(&self, state: &Self::LivState) -> Result<bool> {
@@ -236,7 +236,10 @@ aut!(NondeterministicFiniteAutomaton);
 mod tests {
     use std::fs;
 
-    use crate::{semantics::semantics_trait::Semantics, techniques::livelock::IsPartOfLivelock};
+    use crate::{
+        semantics::semantics_trait::Semantics,
+        techniques::analyse_non_stochastic_livelock::AnalyseNonStochasticIsPartOfLivelock,
+    };
     use ebi_objects::{
         DeterministicFiniteAutomaton, DirectlyFollowsModel, LabelledPetriNet,
         StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,

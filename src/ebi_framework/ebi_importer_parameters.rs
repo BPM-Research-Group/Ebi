@@ -1,10 +1,4 @@
-use crate::{
-    ebi_framework::{
-        ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS},
-        ebi_input::EbiInputType,
-    },
-    text::Joiner,
-};
+use crate::text::Joiner;
 use clap::{builder::ValueParser, value_parser, Arg, ArgAction, ArgMatches, Command};
 use ebi_objects::{
     anyhow::{anyhow, Result},
@@ -12,76 +6,6 @@ use ebi_objects::{
     traits::importable::{ImporterParameter, ImporterParameterValue, ImporterParameterValues},
 };
 use std::collections::BTreeSet;
-
-pub fn merge_importer_parameters(
-    input_types: &[&EbiInputType],
-) -> BTreeSet<&'static ImporterParameter> {
-    let mut result = BTreeSet::new();
-    for input_type in input_types {
-        match input_type {
-            EbiInputType::Trait(ebi_trait) => {
-                //look for file handlers that can import this trait
-                for file_handler in EBI_FILE_HANDLERS {
-                    for importer in file_handler.trait_importers {
-                        if &importer.get_trait() == ebi_trait {
-                            //found an importer for this trait; copy its parameters
-                            for parameter in importer.parameters() {
-                                result.insert(parameter);
-                            }
-                        }
-                    }
-                }
-            }
-            EbiInputType::Object(ebi_object_type) => {
-                //look for file handlers that cn import this object
-                for file_handler in EBI_FILE_HANDLERS {
-                    for importer in file_handler.object_importers {
-                        if &importer.get_type() == ebi_object_type {
-                            //found an importer for this trait; copy its parameters
-                            for parameter in importer.parameters() {
-                                result.insert(parameter);
-                            }
-                        }
-                    }
-                    for importer in file_handler.object_importers_fallible {
-                        if &importer.get_type() == ebi_object_type {
-                            //found an importer for this trait; copy its parameters
-                            for parameter in importer.parameters() {
-                                result.insert(parameter);
-                            }
-                        }
-                    }
-                }
-            }
-            EbiInputType::AnyObject => {
-                //look for any object importer
-                for file_handler in EBI_FILE_HANDLERS {
-                    for importer in file_handler.object_importers {
-                        //found an importer; copy its parameters
-                        for parameter in importer.parameters() {
-                            result.insert(parameter);
-                        }
-                    }
-                }
-            }
-            _ => {}
-        }
-    }
-    result
-}
-
-pub fn file_handler_2_importer_parameters(
-    file_handler: &EbiFileHandler,
-) -> BTreeSet<&'static ImporterParameter> {
-    let mut result = BTreeSet::new();
-    for importer in file_handler.object_importers {
-        //found an importer for this trait; copy its parameters
-        for parameter in importer.parameters() {
-            result.insert(parameter);
-        }
-    }
-    result
-}
 
 pub fn build_cli(
     mut command: Command,

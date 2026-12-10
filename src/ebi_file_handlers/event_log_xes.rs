@@ -1,7 +1,5 @@
 use crate::{
     ebi_framework::{
-        ebi_file_handler::EbiFileHandler,
-        ebi_input::{self, EbiInput, EbiObjectImporter, EbiTraitImporter},
         ebi_output::EbiObjectExporter,
         ebi_trait::FromEbiTraitObject,
         object_importers::{
@@ -19,6 +17,7 @@ use crate::{
             ImportAsStochasticDeterministicSemanticsTrait, ImportAsStochasticSemanticsTrait,
         },
         validate::Validate,
+        EbiFileHandler, {EbiInput, EbiObjectImporter, EbiTraitImporter},
     },
     surfaces::java::java_object_handler::JavaObjectHandler,
 };
@@ -150,7 +149,7 @@ pub const EBI_EVENT_LOG_XES: EbiFileHandler = EbiFileHandler {
 };
 
 impl FromEbiTraitObject for EventLog {
-    fn from_trait_object(object: ebi_input::EbiInput) -> Result<Box<Self>> {
+    fn from_trait_object(object: EbiInput) -> Result<Box<Self>> {
         match object {
             EbiInput::Object(EbiObject::EventLog(e), _) => Ok(Box::new(e)),
             _ => Err(anyhow!(
@@ -189,7 +188,7 @@ impl FromEbiTraitObject for EventLogEventAttributes {
 }
 
 impl FromEbiTraitObject for EventLogXes {
-    fn from_trait_object(object: ebi_input::EbiInput) -> Result<Box<Self>> {
+    fn from_trait_object(object: EbiInput) -> Result<Box<Self>> {
         match object {
             EbiInput::Object(EbiObject::EventLogXes(e), _) => Ok(Box::new(e)),
             _ => Err(anyhow!(

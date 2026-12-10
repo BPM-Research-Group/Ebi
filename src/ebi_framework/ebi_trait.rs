@@ -1,17 +1,21 @@
 use super::{
-    ebi_command::{EbiCommand, EBI_COMMANDS},
-    ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS},
-    ebi_input::{EbiInput, EbiInputType},
+    EbiCommand, EbiFileHandler, EBI_COMMANDS, EBI_FILE_HANDLERS, {EbiInput, EbiInputType},
 };
-use crate::ebi_traits::{
-    EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
-    EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
-    EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
-    EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
-    EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
+use crate::{
+    ebi_commands::ebi_command_validate::ebi_validate,
+    ebi_framework::{ebi_trait_object::EbiTraitObject, extract_parameter_values},
+    ebi_traits::{
+        EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
+        EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
+        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
+        EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
+        EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
+    },
+    multiple_reader::MultipleReader,
 };
+use clap::ArgMatches;
 use ebi_objects::{
-    anyhow::{anyhow, Result},
+    anyhow::{anyhow, Context, Result},
     ebi_arithmetic::Fraction,
 };
 use std::{
@@ -144,6 +148,35 @@ impl EbiTrait {
             EbiTrait::Activities => <ebi_objects::EventLog as EbiTraitActivities>::trait_explanation(),
         }
     }
+
+    pub fn try_read(
+        &self,
+        reader: &mut MultipleReader,
+        cli_matches: Option<&ArgMatches>,
+        input_index: usize,
+    ) -> Result<(EbiTraitObject, &'static EbiFileHandler)> {
+        let mut error = None;
+        for file_handler in EBI_FILE_HANDLERS {
+            for importer in file_handler.trait_importers {
+                if &importer.get_trait() == self {
+                    //attempt to import
+                    match extract_parameter_values(cli_matches, importer.parameters(), input_index)
+                    {
+                        Ok(importer_parameter_values) => {
+                            match importer.import(reader.get().with_context(|| "Obtaining reader.")?.as_mut(), &importer_parameter_values)
+                            .with_context(|| {format!("The last attempted importer was: {}.", file_handler)})
+                            .with_context(|| format!("Attempting to parse file as either {}.\nIf you know the type of your file, use `Ebi {}` to check it.", EbiInputType::show_file_handlers(self.get_file_handlers()).join(", "), ebi_validate!())) {
+                            Ok(object) => {return Ok((object, file_handler));}, //object parsed, return it
+                            Err(err) => {error = Some(err);}
+                        }
+                        }
+                        Err(e) => error = Some(e),
+                    }
+                }
+            }
+        }
+        Err(error.unwrap())
+    }
 }
 
 impl Ord for EbiTrait {
@@ -224,14 +257,15 @@ impl FromEbiTraitObject for Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use strum::IntoEnumIterator;
-
+    use super::{EbiTrait, FromEbiTraitObject};
     use crate::{
-        ebi_framework::ebi_input::{EbiInput, TEST_INPUT_TYPE_STRING, TEST_INPUT_TYPE_USIZE},
+        ebi_framework::{
+            ebi_input::{TEST_INPUT_TYPE_STRING, TEST_INPUT_TYPE_USIZE},
+            EbiInput,
+        },
         surfaces::java::java_object_handler::JavaObjectHandlerQueryImport,
     };
-
-    use super::{EbiTrait, FromEbiTraitObject};
+    use strum::IntoEnumIterator;
 
     #[test]
     fn traits() {

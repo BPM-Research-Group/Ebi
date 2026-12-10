@@ -1,11 +1,10 @@
 use crate::{
     ebi_commands::ebi_command_info::ebi_info,
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_file_handler::EbiFileHandler,
-        ebi_input::{self, EbiInputType},
         ebi_output::{EbiOutput, EbiOutputType},
+        EbiCommand, EbiFileHandler, EbiInputType,
     },
+    multiple_reader::MultipleReader,
 };
 use clap::{value_parser, Arg, ArgAction};
 use ebi_objects::anyhow::{anyhow, Context, Ok};
@@ -18,6 +17,7 @@ macro_rules! ebi_validate {
 }
 pub(crate) use ebi_validate;
 
+/// Attempt to parse any file supported by Ebi.
 pub const EBI_VALIDATE: EbiCommand = EbiCommand::Command {
     name_short: "vali",
     name_long: Some(ebi_validate!()),
@@ -48,8 +48,9 @@ pub const EBI_VALIDATE: EbiCommand = EbiCommand::Command {
 
         if let Some(file) = cli_matches.unwrap().get_one::<PathBuf>("file") {
             let mut reader =
-                ebi_input::get_reader_file(file).context("Could not get reader for file.")?;
-            ebi_input::validate_object_of(&mut reader, &file_handler)
+                MultipleReader::try_new(file).context("Could not get reader for file.")?;
+            file_handler
+                .validate_from_reader(&mut reader)
                 .with_context(|| "validating the file")?;
             Ok(EbiOutput::String(format!(
                 "Object is a valid {}.",

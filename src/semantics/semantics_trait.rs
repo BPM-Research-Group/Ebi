@@ -1,4 +1,4 @@
-use crate::{ebi_framework::displayable::Displayable, techniques::AlignmentHeuristics};
+use crate::{ebi_framework::Displayable, techniques::AlignmentHeuristics};
 use ebi_objects::{
     anyhow::Result, ebi_objects::labelled_petri_net::TransitionIndex, Activity, HasActivityKey,
 };

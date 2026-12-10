@@ -1,8 +1,7 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::{EbiInput, EbiInputType},
         ebi_output::{EbiOutput, EbiOutputType},
+        EbiCommand, {EbiInput, EbiInputType},
     },
     techniques::stochastic_markovian_abstraction::build_embedded_snfa,
 };
@@ -12,6 +11,7 @@ use ebi_objects::{
     StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,
 };
 
+/// Convert an object into something else.
 pub const EBI_CONVERT: EbiCommand = EbiCommand::Group {
     name_short: "conv",
     name_long: Some("convert"),

@@ -1,6 +1,6 @@
 use crate::ebi_framework::{
-    ebi_input::EbiInput, ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-    trait_importers::ToEventLogTrait,
+    ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
+    trait_importers::ToEventLogTrait, EbiInput,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

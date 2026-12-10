@@ -1,12 +1,11 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_file_handler::{get_file_handlers, EbiFileHandler},
-        ebi_input::{attempt_parse, read_as_any_object, EbiInput, EbiInputType},
         ebi_output::{self, EbiOutput},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
+        get_file_handlers, read_as_any_object,
         trait_importers::ToQueriableStochasticLanguageTrait,
+        EbiCommand, EbiFileHandler, EbiInput, EbiInputType, EbiInputTypes,
     },
     multiple_reader::MultipleReader,
     python::python_import::ImportableFromPM4Py,
@@ -148,7 +147,7 @@ pub(crate) fn object_into_input(
         ));
     }
 
-    let input = attempt_parse(wanted, MultipleReader::String(object_to_text(&object)?))?;
+    let input = wanted.attempt_parse(MultipleReader::String(object_to_text(&object)?))?;
     Ok((input, Conversion::ViaText))
 }
 
@@ -201,8 +200,8 @@ mod tests {
     use super::{object_into_input, Conversion};
     use crate::{
         ebi_framework::{
-            ebi_input::{read_as_any_object, EbiInput, EbiInputType},
             ebi_trait::EbiTrait,
+            {read_as_any_object, EbiInput, EbiInputType},
         },
         multiple_reader::MultipleReader,
     };

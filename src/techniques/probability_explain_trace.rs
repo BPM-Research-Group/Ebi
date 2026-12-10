@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::displayable::Displayable, ebi_traits::EbiTraitStochasticSemantics,
+    ebi_framework::Displayable, ebi_traits::EbiTraitStochasticSemantics,
     semantics::stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
     techniques::conformance_non_stochastic_align_astar::transform_alignment,
 };
@@ -76,13 +76,13 @@ impl PartialEq for StochasticWeightedCost {
 impl Eq for StochasticWeightedCost {}
 
 /// Find the most-likely explanation for a trace, using (Li, Polyvyanyy, Leemans, 2025).
-pub trait ExplainTrace {
+pub trait ProbabilityExplainTrace {
     /// Find the most-likely explanation for a trace, using (Li, Polyvyanyy, Leemans, 2025).
     fn explain_trace(&self, trace: &[Activity], balance: &Fraction)
         -> Result<LanguageOfAlignments>;
 }
 
-impl ExplainTrace for EbiTraitStochasticSemantics {
+impl ProbabilityExplainTrace for EbiTraitStochasticSemantics {
     fn explain_trace(
         &self,
         trace: &[Activity],

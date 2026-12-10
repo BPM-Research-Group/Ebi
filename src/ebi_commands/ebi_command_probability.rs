@@ -1,15 +1,14 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::EbiInputType,
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
+        EbiCommand, EbiInputType,
     },
     ebi_traits::{
         EbiTraitFiniteLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitStochasticSemantics,
     },
     semantics::follower_semantics::FollowerSemantics,
-    techniques::ExplainTrace,
+    techniques::ProbabilityExplainTrace,
 };
 use ebi_objects::{
     anyhow::Context,
@@ -17,6 +16,7 @@ use ebi_objects::{
     EbiObject, EbiObjectType, HasActivityKey,
 };
 
+/// Compute the probability of a trace or specification on the model.
 pub const EBI_PROBABILITY: EbiCommand = EbiCommand::Group {
     name_short: "prob",
     name_long: Some("probability"),

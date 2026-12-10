@@ -1,10 +1,9 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::{EbiInput, EbiInputType},
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
+        EbiCommand, {EbiInput, EbiInputType},
     },
     ebi_traits::EbiTraitFiniteStochasticLanguage,
     techniques::{Sample, SamplePartiallyOrdered, SplitFolds},
@@ -64,6 +63,7 @@ pub fn get_sampled_object_if_necessary(
     })
 }
 
+/// Draw traces randomly from a model or an event log.
 pub const EBI_SAMPLE: EbiCommand = EbiCommand::Group {
     name_short: "sam",
     name_long: Some("sample"),

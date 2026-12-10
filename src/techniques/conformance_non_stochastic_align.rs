@@ -1,7 +1,5 @@
 use crate::{
-    ebi_framework::{
-        ebi_input::EbiInput, ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-    },
+    ebi_framework::{ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject, EbiInput},
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::conformance_non_stochastic_align_process_tree::ProcessTreeAligner,
 };

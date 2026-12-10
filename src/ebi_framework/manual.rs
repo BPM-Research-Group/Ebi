@@ -1,11 +1,10 @@
 use crate::{
     ebi_framework::{
-        ebi_command::{get_applicable_commands, EbiCommand, EBI_COMMANDS},
         ebi_file_handler::{get_file_handlers, EBI_FILE_HANDLERS},
         ebi_importer_parameters,
-        ebi_input::{self, EbiInputType},
         ebi_output::{EbiExporter, EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
+        get_applicable_commands, EbiCommand, EbiInputType, EbiInputTypes, EBI_COMMANDS,
     },
     python::python::{pm4py_function_name, PYTHON_PACKAGE},
     surfaces::java::java_object_handler::{
@@ -433,7 +432,7 @@ fn write_command(f: &mut Vec<u8>, path: Vec<&EbiCommand>) -> Result<()> {
             writeln!(f, "&{}\\\\", input_help)?;
 
             //mandatoryness
-            if let Some(default) = ebi_input::default(input_types) {
+            if let Some(default) = input_types.default_value() {
                 writeln!(f, "&\\textit{{Mandatory:}} \\quad no: if no value is provided, a default of {} will be used. It can also be provided on STDIN by giving a `-' on the command line.\\\\", default)?;
             } else {
                 writeln!(f, "&\\textit{{Mandatory:}} \\quad yes, though it can be given on STDIN by giving a `-' on the command line.\\\\")?;
@@ -541,7 +540,7 @@ fn write_command(f: &mut Vec<u8>, path: Vec<&EbiCommand>) -> Result<()> {
         for (input_index, (input_types, input_name)) in
             input_typess.iter().zip(input_names.iter()).enumerate()
         {
-            for parameter in ebi_importer_parameters::merge_importer_parameters(input_types) {
+            for parameter in input_types.union_importer_parameters() {
                 writeln!(f, "\\texttt{{--{}}} & {}. This parameter applies to some of the importers of the {} input {}. {}\\\\", ebi_importer_parameters::name_to_id(parameter.name(), input_index).escape_latex(), parameter.explanation().escape_latex(), input_index.rank(), input_name.escape_latex(), ebi_importer_parameters::explanation_with_values(parameter).escape_latex())?;
                 writeln!(f, "&\\textit{{Mandatory:}}\\quad no\\\\")?;
                 if ebi_importer_parameters::has_accepted_values(parameter) {

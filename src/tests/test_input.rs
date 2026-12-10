@@ -1,10 +1,9 @@
 #[cfg(feature = "python")]
-use crate::ebi_framework::ebi_input::EbiInput;
+use crate::ebi_framework::EbiInput;
 use crate::{
     ebi_framework::{
-        ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS},
-        ebi_input::{self, EbiInputType},
-        ebi_trait::EbiTrait,
+        ebi_input::read_as_any_object, ebi_trait::EbiTrait, EbiFileHandler, EbiInputType,
+        EbiObjectTypeHelper, EBI_FILE_HANDLERS,
     },
     multiple_reader::MultipleReader,
 };
@@ -34,13 +33,13 @@ impl TestInput {
         match self {
             TestInput::Trait(etrait, file) => {
                 use crate::{
-                    ebi_framework::ebi_input::{self, EbiInput},
+                    ebi_framework::{self, EbiInput},
                     multiple_reader::MultipleReader,
                 };
                 use std::fs::File;
 
                 let mut reader = MultipleReader::from_file(File::open(file).unwrap());
-                match ebi_input::read_as_trait(&etrait, &mut reader, None, 0) {
+                match etrait.try_read(&mut reader, None, 0) {
                     Ok((object, file_handler)) => EbiInput::Trait(object, file_handler),
                     Err(_) => panic!(),
                 }
@@ -198,7 +197,7 @@ impl TestInput {
                                 EbiInputType::Trait(etrait) => {
                                     //try to parse a trait
 
-                                    match ebi_input::read_as_trait(etrait, &mut reader, None, 0) {
+                                    match etrait.try_read(&mut reader, None, 0) {
                                         Ok((_, _)) => {
                                             result.push(TestInput::Trait(*etrait, path));
                                         }
@@ -207,7 +206,7 @@ impl TestInput {
                                 }
                                 EbiInputType::Object(etype) => {
                                     //try to parse a specific object
-                                    match ebi_input::read_as_object(etype, &mut reader, None, 0) {
+                                    match etype.read_as_object(&mut reader, None, 0) {
                                         Ok((object, file_handler)) => {
                                             result.push(TestInput::Object(
                                                 object.get_type(),
@@ -219,7 +218,7 @@ impl TestInput {
                                     }
                                 }
                                 EbiInputType::AnyObject => {
-                                    match ebi_input::read_as_any_object(&mut reader, None, 0) {
+                                    match read_as_any_object(&mut reader, None, 0) {
                                         Ok((object, file_handler)) => {
                                             result.push(TestInput::Object(
                                                 object.get_type(),

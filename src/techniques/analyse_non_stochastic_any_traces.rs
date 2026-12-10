@@ -1,7 +1,7 @@
 use crate::{
-    ebi_framework::displayable::Displayable,
+    ebi_framework::Displayable,
     semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics},
-    techniques::livelock::IsPartOfLivelock,
+    techniques::analyse_non_stochastic_livelock::AnalyseNonStochasticIsPartOfLivelock,
 };
 use ebi_objects::{
     anyhow::Result,

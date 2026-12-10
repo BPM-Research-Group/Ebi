@@ -1,8 +1,5 @@
 use crate::{
-    ebi_framework::{
-        ebi_command::{EbiCommand, EBI_COMMANDS},
-        ebi_output::EbiOutput,
-    },
+    ebi_framework::{ebi_output::EbiOutput, EbiCommand, EBI_COMMANDS},
     python::python::pm4py_function_name,
     tests::find_source::search_command_in_source_files,
 };
@@ -18,7 +15,7 @@ pub fn generate_pm4py_module() -> Result<EbiOutput> {
 use pyo3::prelude::*;
 use pyo3::types::PyAny;
 use super::{{python_link::import_or_load, python_export::ExportableToPM4Py}};
-use crate::ebi_framework::ebi_command::EbiCommand;"
+use crate::ebi_framework::EbiCommand;"
     );
     let mut functions = String::new();
     let mut module = format!(

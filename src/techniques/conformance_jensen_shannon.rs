@@ -103,7 +103,7 @@ mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
         math::{log_div::LogDiv, root_log_div::RootLogDiv},
-        techniques::jensen_shannon_stochastic_conformance::ConformanceJensenShannon,
+        techniques::conformance_jensen_shannon::ConformanceJensenShannon,
     };
     use ebi_objects::{
         ebi_arithmetic::{ebi_number::Zero, f, Fraction},

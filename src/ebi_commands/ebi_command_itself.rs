@@ -1,7 +1,7 @@
 use crate::ebi_framework::{
-    ebi_command::EbiCommand,
     ebi_output::{EbiOutput, EbiOutputType},
     manual::{graph, manual},
+    EbiCommand,
 };
 #[cfg(feature = "surface_generation")]
 use crate::surfaces::{
@@ -31,6 +31,7 @@ pub const LOGO: &str = r"□ □ □ □ □ □ □ □ □ □ □ □ □ □
 □ □ □ □ \___|_.__/|_| □ □ □ □
  □ □ □ □ □ □ □ □ □ □ □ □ □ □ ";
 
+/// Print things on Ebi.
 pub const EBI_ITSELF: EbiCommand = EbiCommand::Group {
     name_short: "it",
     name_long: Some("itself"),

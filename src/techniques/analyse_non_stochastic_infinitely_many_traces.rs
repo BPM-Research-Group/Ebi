@@ -267,7 +267,10 @@ pub(super) mod automata {
     use super::AnalyseNonStochasticHasInfinitelyManyTraces;
     use crate::{
         semantics::semantics_trait::Semantics,
-        techniques::{livelock::IsPartOfLivelock, reachability::IsReachable},
+        techniques::{
+            analyse_non_stochastic_livelock::AnalyseNonStochasticIsPartOfLivelock,
+            analyse_non_stochastic_reachability::AnalyseNonStochasticIsReachable,
+        },
     };
     use ebi_objects::{
         anyhow::Result, strongly_connected_components::StronglyConnectedComponents,

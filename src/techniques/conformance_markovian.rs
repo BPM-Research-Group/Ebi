@@ -1,11 +1,9 @@
 use crate::{
-    ebi_framework::{ebi_input::EbiInput, ebi_trait::FromEbiTraitObject},
+    ebi_framework::{ebi_trait::FromEbiTraitObject, EbiInput},
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
-        conformance_chi_square::ChiSquareStochasticConformance,
-        conformance_unit_earth_movers::ConformanceUnitEarthMovers,
-        hellinger_stochastic_conformance::ConformanceHellinger,
-        stochastic_markovian_abstraction::StochasticMarkovianAbstract,
+        ChiSquareStochasticConformance, ConformanceHellinger, ConformanceUnitEarthMovers,
+        StochasticMarkovianAbstract,
     },
 };
 use ebi_objects::{

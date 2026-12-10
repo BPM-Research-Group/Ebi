@@ -1,6 +1,6 @@
 use crate::ebi_framework::{
-    ebi_command::EbiCommand,
     ebi_output::{self, EbiOutput},
+    EbiCommand,
 };
 use core::result::Result;
 use jni::objects::JString;

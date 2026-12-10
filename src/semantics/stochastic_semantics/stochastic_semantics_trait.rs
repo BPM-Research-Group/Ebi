@@ -1,11 +1,13 @@
-use crate::{semantics::semantics_trait::Semantics, techniques::IsPartOfLivelock};
+use crate::{
+    semantics::semantics_trait::Semantics, techniques::AnalyseNonStochasticIsPartOfLivelock,
+};
 use ebi_objects::{
     anyhow::Result, ebi_arithmetic::Fraction, ebi_objects::labelled_petri_net::TransitionIndex,
 };
 
 pub trait StochasticSemantics:
     Semantics<SemState = <Self as StochasticSemantics>::StoSemState>
-    + IsPartOfLivelock<LivState = <Self as StochasticSemantics>::StoSemState>
+    + AnalyseNonStochasticIsPartOfLivelock<LivState = <Self as StochasticSemantics>::StoSemState>
 {
     type StoSemState;
 

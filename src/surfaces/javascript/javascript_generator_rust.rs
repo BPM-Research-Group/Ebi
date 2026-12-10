@@ -1,8 +1,5 @@
 use crate::{
-    ebi_framework::{
-        ebi_command::{EbiCommand, EBI_COMMANDS},
-        ebi_output::EbiOutput,
-    },
+    ebi_framework::{ebi_output::EbiOutput, EbiCommand, EBI_COMMANDS},
     surfaces::javascript::javascript_link::javascript_function_name,
     tests::find_source::search_command_in_source_files,
 };
@@ -22,7 +19,7 @@ pub fn generate_javascript_rust() -> Result<EbiOutput> {
             "// This file has been automatically generated. Manual changes will be overridden.
 
 use crate::{{
-    ebi_framework::ebi_command::EbiCommand, surfaces::javascript::javascript_runner::{{execute_javascript_command, JavascriptInput}}
+    ebi_framework::EbiCommand, surfaces::javascript::javascript_runner::{{execute_javascript_command, JavascriptInput}}
 }};
 use wasm_bindgen::prelude::*;
 

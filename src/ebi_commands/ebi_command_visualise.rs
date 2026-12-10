@@ -4,14 +4,14 @@ use ebi_objects::{
 
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::{EbiInput, EbiInputType},
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
+        EbiCommand, {EbiInput, EbiInputType},
     },
     ebi_traits::EbiTraitGraphable,
 };
 
+/// Visualse an object.
 pub const EBI_VISUALISE: EbiCommand = EbiCommand::Group {
     name_short: "vis",
     name_long: Some("visualise"),
@@ -145,11 +145,9 @@ mod tests {
         ebi_commands::ebi_command_visualise::EBI_VISUALISE_TEXT,
         ebi_file_handlers::EBI_STOCHASTIC_LABELLED_PETRI_NET,
         ebi_framework::{
-            ebi_command::EbiCommand,
-            ebi_input::{
-                EbiInput, TEST_INPUT_TYPE_FRACTION, TEST_INPUT_TYPE_STRING, TEST_INPUT_TYPE_USIZE,
-            },
+            ebi_input::{TEST_INPUT_TYPE_FRACTION, TEST_INPUT_TYPE_STRING, TEST_INPUT_TYPE_USIZE},
             ebi_trait_object::EbiTraitObject,
+            EbiCommand, EbiInput,
         },
     };
     use ebi_objects::{

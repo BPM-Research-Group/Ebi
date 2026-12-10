@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::displayable::Displayable,
+    ebi_framework::Displayable,
     semantics::{labelled_petri_net_semantics::LPNMarking, semantics_trait::Semantics},
 };
 use ebi_objects::{
@@ -10,7 +10,7 @@ use ebi_objects::{
 };
 
 /// Detects livelocks in which there is no choice: at each step, only one transition is enabled.
-pub trait NonDecreasingLivelock {
+pub trait AnalyseNonStochasticIsNonDecreasingLivelock {
     type LivState: Displayable;
 
     /// Returns whether the state is a livelock in which there is no choice: at each step, only one transition is enabled.
@@ -19,7 +19,7 @@ pub trait NonDecreasingLivelock {
 
 macro_rules! tree {
     ($t:ident) => {
-        impl NonDecreasingLivelock for $t {
+        impl AnalyseNonStochasticIsNonDecreasingLivelock for $t {
             type LivState = TreeMarking;
 
             fn is_part_of_non_decreasing_livelock(
@@ -36,7 +36,7 @@ tree!(StochasticProcessTree);
 
 macro_rules! lpn {
     ($t:ident, $v:expr) => {
-        impl NonDecreasingLivelock for $t {
+        impl AnalyseNonStochasticIsNonDecreasingLivelock for $t {
             type LivState = LPNMarking;
 
             fn is_part_of_non_decreasing_livelock(
@@ -108,7 +108,7 @@ macro_rules! lpn {
 
 macro_rules! is_non_decreasing_livelock_dfm {
     ($t:ident) => {
-        impl NonDecreasingLivelock for $t {
+        impl AnalyseNonStochasticIsNonDecreasingLivelock for $t {
             type LivState = AutomatonState;
 
             fn is_part_of_non_decreasing_livelock(

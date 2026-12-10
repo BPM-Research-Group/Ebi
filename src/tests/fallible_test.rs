@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::ebi_command::EbiCommand,
+    ebi_framework::EbiCommand,
     tests::{fallible_test_list::FALLIBLE_TESTS, test_input::TestInput},
 };
 

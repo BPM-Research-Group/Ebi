@@ -1,10 +1,9 @@
 use crate::{
     ebi_commands::ebi_command_info::ebi_info,
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::EbiInputType,
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
+        EbiCommand, EbiInputType,
     },
     ebi_traits::EbiTraitEventLogTraceAttributes,
     techniques::Associations,
@@ -14,6 +13,7 @@ use std::io::Write;
 
 pub const DEFAULT_NUMBER_OF_SAMPLES: usize = 500;
 
+/// Compute associations between a process and other aspects.
 pub const EBI_ASSOCIATION: EbiCommand = EbiCommand::Group {
     name_short: "asso",
     name_long: Some("association"),

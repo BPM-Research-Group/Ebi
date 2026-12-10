@@ -1,7 +1,7 @@
 #[cfg(feature = "test_generation")]
 pub(crate) mod generate {
     use crate::{
-        ebi_framework::ebi_command::{EbiCommand, EBI_COMMANDS},
+        ebi_framework::{EbiCommand, EBI_COMMANDS},
         tests::{test_input::TestInput, tests::evenly_spaced},
     };
     use ebi_objects::anyhow::{anyhow, Result};

@@ -68,7 +68,7 @@ impl ConformanceHellinger for dyn EbiTraitFiniteStochasticLanguage {
 mod tests {
     use crate::{
         ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::hellinger_stochastic_conformance::ConformanceHellinger,
+        techniques::conformance_hellinger::ConformanceHellinger,
     };
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One},

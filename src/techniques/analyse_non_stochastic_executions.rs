@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::{displayable::Displayable, ebi_command::EbiCommand},
+    ebi_framework::{Displayable, EbiCommand},
     ebi_traits::{EbiTraitEventLogEventAttributes, EbiTraitSemantics},
     semantics::semantics_trait::Semantics,
     techniques::{

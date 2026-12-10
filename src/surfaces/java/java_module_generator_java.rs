@@ -1,8 +1,5 @@
 use crate::{
-    ebi_framework::{
-        ebi_command::{EbiCommand, EBI_COMMANDS},
-        ebi_output::EbiOutput,
-    },
+    ebi_framework::{ebi_output::EbiOutput, EbiCommand, EBI_COMMANDS},
     surfaces::java::java_link::java_function_name,
 };
 use ebi_objects::anyhow::Result;

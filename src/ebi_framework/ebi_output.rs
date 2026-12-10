@@ -1,7 +1,4 @@
-use super::{
-    ebi_command::{EbiCommand, EBI_COMMANDS},
-    ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS},
-};
+use super::{EbiCommand, EbiFileHandler, EBI_COMMANDS, EBI_FILE_HANDLERS};
 use crate::{
     ebi_file_handlers::{
         EBI_BUSINESS_PROCESS_MODEL_AND_NOTATION, EBI_COMPRESSED_EVENT_LOG,
@@ -756,7 +753,7 @@ pub fn export_to_bytes(object: EbiOutput, exporter: &EbiExporter) -> Result<Vec<
 mod tests {
     use super::EbiExporter;
     use crate::ebi_framework::{
-        ebi_file_handler::EBI_FILE_HANDLERS, ebi_input::EbiInput, ebi_output::EbiOutput,
+        ebi_file_handler::EBI_FILE_HANDLERS, ebi_output::EbiOutput, EbiInput,
     };
     use std::io::Cursor;
 

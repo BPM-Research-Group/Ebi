@@ -1,4 +1,4 @@
-use crate::ebi_framework::ebi_input::FallibleImporterError;
+use crate::ebi_framework::FallibleImporterError;
 use ebi_objects::{
     anyhow::{Error, Result},
     ebi_objects::{

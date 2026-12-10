@@ -52,8 +52,7 @@
 
 use crate::{
     ebi_framework::{
-        ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS},
-        ebi_input::{EbiInput, EbiObjectImporter, EbiTraitImporter},
+        EbiFileHandler, EBI_FILE_HANDLERS, {EbiInput, EbiObjectImporter, EbiTraitImporter},
     },
     multiple_reader::MultipleReader,
 };
@@ -269,8 +268,8 @@ pub mod tests {
 
     use crate::{
         ebi_framework::{
-            ebi_input::EbiInput,
             trait_importers::{ImportAsSemanticsTrait, ToSemanticsTrait},
+            EbiInput,
         },
         ebi_traits::{EbiTraitEventLog, EbiTraitSemantics},
         multiple_reader::MultipleReader,

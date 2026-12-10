@@ -1,7 +1,4 @@
-use crate::{
-    ebi_framework::displayable::Displayable,
-    techniques::AnalyseNonStochasticHasInfinitelyManyTraces,
-};
+use crate::{ebi_framework::Displayable, techniques::AnalyseNonStochasticHasInfinitelyManyTraces};
 use ebi_objects::{anyhow::Result, ebi_arithmetic::Fraction, Activity, HasActivityKey};
 
 pub trait StochasticDeterministicSemantics:

@@ -1,6 +1,6 @@
 use crate::ebi_framework::{
-    ebi_input::EbiInput, ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
-    trait_importers::ToGraphableTrait,
+    ebi_trait::FromEbiTraitObject, ebi_trait_object::EbiTraitObject,
+    trait_importers::ToGraphableTrait, EbiInput,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
@@ -61,7 +61,7 @@ where
 #[cfg(test)]
 pub mod tests {
 
-    use crate::ebi_framework::{ebi_input::EbiInput, ebi_trait_object::EbiTraitObject};
+    use crate::ebi_framework::{ebi_trait_object::EbiTraitObject, EbiInput};
 
     #[test]
     fn all_graphable() {

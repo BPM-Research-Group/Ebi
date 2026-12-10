@@ -1,6 +1,4 @@
 use crate::ebi_framework::{
-    ebi_file_handler::EbiFileHandler,
-    ebi_input::{EbiObjectImporter, EbiTraitImporter},
     ebi_output::EbiObjectExporter,
     object_importers::{
         ImportAsBusinessProcessModelAndNotationObject, ImportAsDeterministicFiniteAutomatonObject,
@@ -11,6 +9,7 @@ use crate::ebi_framework::{
         ImportAsSemanticsTrait,
     },
     validate::Validate,
+    EbiFileHandler, {EbiObjectImporter, EbiTraitImporter},
 };
 use ebi_objects::{Exportable, Importable, ProcessTreeMarkupLanguage};
 

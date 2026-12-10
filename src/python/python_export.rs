@@ -1,6 +1,6 @@
 use crate::ebi_framework::{
-    ebi_command::EbiCommand,
     ebi_output::{self, EbiOutput},
+    EbiCommand,
 };
 use ebi_objects::{
     ebi_arithmetic::{malachite::Natural, Fraction, MaybeExact, Signed},

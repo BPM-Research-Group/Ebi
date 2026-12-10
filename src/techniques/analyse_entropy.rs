@@ -1,4 +1,7 @@
-use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::livelock::IsPartOfLivelock};
+use crate::{
+    ebi_traits::EbiTraitFiniteStochasticLanguage,
+    techniques::analyse_non_stochastic_livelock::AnalyseNonStochasticIsPartOfLivelock,
+};
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::{

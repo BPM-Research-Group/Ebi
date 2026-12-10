@@ -1,8 +1,6 @@
 use crate::{
     ebi_file_handlers::{EBI_EVENT_LOG_PYTHON, EBI_LABELLED_PETRI_NET, EBI_PROCESS_TREE},
     ebi_framework::{
-        ebi_file_handler::EbiFileHandler,
-        ebi_input::{EbiInput, EbiInputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
         object_importers::{
@@ -20,6 +18,7 @@ use crate::{
             ToQueriableStochasticLanguageTrait, ToSemanticsTrait,
             ToStochasticDeterministicSemanticsTrait, ToStochasticSemanticsTrait,
         },
+        EbiFileHandler, {EbiInput, EbiInputType},
     },
     ebi_traits::EbiTraitSemantics,
     text::Joiner,
@@ -739,9 +738,7 @@ fn translate_pm4py_process_tree(s: &str) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{
-        ebi_framework::ebi_input::EbiInputType, python::python_import::ImportableFromPM4Py,
-    };
+    use crate::{ebi_framework::EbiInputType, python::python_import::ImportableFromPM4Py};
     use ebi_objects::{EventLogPython, EventLogXes, LabelledPetriNet, ProcessTree};
     use std::fs;
 

@@ -1,10 +1,9 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::{EbiInput, EbiInputType},
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
+        EbiCommand, {EbiInput, EbiInputType},
     },
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage},
     semantics::semantics_trait::Semantics,
@@ -21,6 +20,7 @@ use ebi_objects::{
     ProcessTree, StochasticLabelledPetriNet, StochasticProcessTree, TranslateActivityKey,
 };
 
+/// Discover a stochastic process model.
 pub const EBI_DISCOVER: EbiCommand = EbiCommand::Group {
     name_short: "disc",
     name_long: Some("discover"),

@@ -1,6 +1,6 @@
 #[cfg(test)]
 mod tests {
-    use crate::ebi_framework::ebi_command::EbiCommand;
+    use crate::ebi_framework::EbiCommand;
     use std::fs;
 
     #[test]

@@ -1,10 +1,9 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::{EbiInput, EbiInputType},
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
+        EbiCommand, {EbiInput, EbiInputType},
     },
     ebi_traits::{
         EbiTraitEventLog, EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage,
@@ -21,6 +20,7 @@ use ebi_objects::{
     DirectlyFollowsGraph, EbiObject, EbiObjectType,
 };
 
+/// Analyse a stochastic language.
 pub const EBI_ANALYSE: EbiCommand = EbiCommand::Group {
     name_short: "ana",
     name_long: Some("analyse"),

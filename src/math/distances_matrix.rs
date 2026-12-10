@@ -33,7 +33,7 @@ use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 use ebi_objects::ebi_arithmetic::exact::MaybeExact;
 
 use crate::{
-    ebi_framework::ebi_command::EbiCommand,
+    ebi_framework::EbiCommand,
     ebi_traits::EbiTraitFiniteStochasticLanguage,
     math::{distances::WeightedDistances, levenshtein},
     techniques::TraceDistancePartiallyOrdered,

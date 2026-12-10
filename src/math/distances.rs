@@ -1,4 +1,4 @@
-use crate::ebi_framework::ebi_command::EbiCommand;
+use crate::ebi_framework::EbiCommand;
 use crate::ebi_traits::EbiTraitFiniteStochasticLanguage;
 use crate::math::levenshtein;
 #[cfg(any(

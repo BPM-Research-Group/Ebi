@@ -3,10 +3,9 @@ use crate::{
         ebi_command_association::DEFAULT_NUMBER_OF_SAMPLES, ebi_command_info::ebi_info,
     },
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::EbiInputType,
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
+        EbiCommand, EbiInputType,
     },
     ebi_traits::{
         EbiTraitEventLog, EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage,
@@ -24,6 +23,7 @@ use std::io::Write;
 
 pub const DEFAULT_P_VALUE: ConstFraction = ConstFraction::of(1, 20);
 
+/// Test a hypothesis.
 pub const EBI_TEST: EbiCommand = EbiCommand::Group {
     name_short: "tst",
     name_long: Some("test"),

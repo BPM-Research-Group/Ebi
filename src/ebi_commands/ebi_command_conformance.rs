@@ -1,11 +1,10 @@
 use super::ebi_command_sample::{self, SAMPLED_OBJECT_INPUTS};
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::{EbiInput, EbiInputType},
         ebi_output::{EbiOutput, EbiOutputType},
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
+        EbiCommand, {EbiInput, EbiInputType},
     },
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     techniques::{
@@ -24,6 +23,7 @@ use ebi_objects::{
 };
 use strum::VariantNames;
 
+/// Check the conformance of two stochastic languages.
 pub const EBI_CONFORMANCE: EbiCommand = EbiCommand::Group {
     name_short: "conf",
     name_long: Some("conformance"),

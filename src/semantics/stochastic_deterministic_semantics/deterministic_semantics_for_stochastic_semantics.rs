@@ -1,12 +1,12 @@
 use crate::{
-    ebi_framework::displayable::Displayable,
+    ebi_framework::Displayable,
     math::markov_model::MarkovModel,
     semantics::labelled_petri_net_semantics::LPNMarking,
     semantics::{
         semantics_trait::Semantics,
         stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
     },
-    techniques::NonDecreasingLivelock,
+    techniques::AnalyseNonStochasticIsNonDecreasingLivelock,
 };
 use ebi_objects::{
     anyhow::Result,

@@ -1,13 +1,12 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::{EbiInput, EbiInputType},
         ebi_output::{
             EbiOutput,
             EbiOutputType::{self},
         },
         ebi_trait::EbiTrait,
         ebi_trait_object::EbiTraitObject,
+        EbiCommand, {EbiInput, EbiInputType},
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{
@@ -23,6 +22,7 @@ use ebi_objects::{
     EbiObject, EbiObjectType, HasActivityKey,
 };
 
+/// Discover a non-stochastic process model.
 pub const EBI_DISCOVER_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
     name_short: "dins",
     name_long: Some("discover-non-stochastic"),

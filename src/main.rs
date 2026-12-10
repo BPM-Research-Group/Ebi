@@ -1,5 +1,5 @@
 use clap::crate_version;
-use ebi::ebi_framework::ebi_command::EBI_COMMANDS;
+use ebi::ebi_framework::EBI_COMMANDS;
 use ebi_objects::anyhow::{Context, Result};
 use env_logger::Builder;
 use log::LevelFilter;

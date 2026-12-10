@@ -1,10 +1,9 @@
 use crate::ebi_framework::{
-    ebi_file_handler::EbiFileHandler,
-    ebi_input::{EbiObjectImporter, EbiObjectImporterFallible, EbiTraitImporter},
     ebi_output::EbiObjectExporter,
     object_importers::TryToBusinessProcessModelAndNotationObject,
     trait_importers::{ImportAsActivitiesTrait, ImportAsGraphableTrait, ImportAsSemanticsTrait},
     validate::Validate,
+    EbiFileHandler, {EbiObjectImporter, EbiObjectImporterFallible, EbiTraitImporter},
 };
 use ebi_objects::{Exportable, Importable, PetriNetMarkupLanguage};
 

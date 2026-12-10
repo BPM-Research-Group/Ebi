@@ -2,7 +2,7 @@ use crate::{
     semantics::semantics_trait::Semantics,
     techniques::{
         AlignmentHeuristics, AnalyseNonStochasticHasEmptyTrace,
-        AnalyseNonStochasticHasInfinitelyManyTraces, IsPartOfLivelock,
+        AnalyseNonStochasticHasInfinitelyManyTraces, AnalyseNonStochasticIsPartOfLivelock,
     },
 };
 use ebi_objects::{HasActivityKey, NondeterministicFiniteAutomaton};
@@ -18,7 +18,7 @@ pub trait BoundedSemantics:
     + HasActivityKey
     + AnalyseNonStochasticHasInfinitelyManyTraces
     + AnalyseNonStochasticHasEmptyTrace
-    + IsPartOfLivelock<LivState = Self::SemState>
+    + AnalyseNonStochasticIsPartOfLivelock<LivState = Self::SemState>
 {
     fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton;
 }

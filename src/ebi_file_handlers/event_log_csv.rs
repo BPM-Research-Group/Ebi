@@ -1,6 +1,4 @@
 use crate::ebi_framework::{
-    ebi_file_handler::EbiFileHandler,
-    ebi_input::{EbiObjectImporter, EbiObjectImporterFallible, EbiTraitImporter},
     ebi_output::EbiObjectExporter,
     object_importers::{
         ImportAsDeterministicFiniteAutomatonObject, ImportAsEventLogEventAttributesObject,
@@ -17,6 +15,7 @@ use crate::ebi_framework::{
         ImportAsStochasticDeterministicSemanticsTrait, ImportAsStochasticSemanticsTrait,
     },
     validate::Validate,
+    EbiFileHandler, {EbiObjectImporter, EbiObjectImporterFallible, EbiTraitImporter},
 };
 use ebi_objects::{ebi_objects::event_log_csv::EventLogCsv, Exportable, Importable};
 

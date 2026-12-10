@@ -6,6 +6,7 @@ use std::{
     hash::Hash,
 };
 
+/// Summarising type that encompasses a.o.t. cloning, hashing and displaying.
 pub trait Displayable: Hash + Clone + Eq + Display + Debug + Send + Sync {}
 
 impl Displayable for usize {}

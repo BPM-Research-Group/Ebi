@@ -1,19 +1,26 @@
 use crate::{
     ebi_framework::{
-        ebi_command::EbiCommand,
-        ebi_input::EbiInputType,
         ebi_output::{EbiOutput, EbiOutputType},
+        EbiCommand, EbiInputType,
     },
-    techniques::ReduceLanguageEquivalently,
+    techniques::{ReduceLanguageEquivalently, ReduceTau},
 };
-use ebi_objects::{EbiObject, EbiObjectType, LabelledPetriNet, ProcessTree};
+use ebi_objects::{
+    EbiObject, EbiObjectType, LabelledPetriNet, ProcessTree,
+    StochasticNondeterministicFiniteAutomaton,
+};
 
+/// Reduce a process model language-equivalently.
 pub const EBI_REDUCE: EbiCommand = EbiCommand::Group {
     name_short: "red",
     name_long: Some("reduce"),
     explanation_short: "Reduce a process model language-equivalently.",
     explanation_long: None,
-    children: &[&EBI_REDUCE_PETRI_NET, &EBI_REDUCE_PROCESS_TREE],
+    children: &[
+        &EBI_REDUCE_PETRI_NET,
+        &EBI_REDUCE_SILENT_TRANSITIONS,
+        &EBI_REDUCE_PROCESS_TREE,
+    ],
 };
 
 pub const EBI_REDUCE_PETRI_NET: EbiCommand = EbiCommand::Command {
@@ -37,6 +44,35 @@ pub const EBI_REDUCE_PETRI_NET: EbiCommand = EbiCommand::Command {
         Ok(EbiOutput::Object(EbiObject::LabelledPetriNet(*tree)))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::LabelledPetriNet),
+};
+
+pub const EBI_REDUCE_SILENT_TRANSITIONS: EbiCommand = EbiCommand::Command {
+    name_short: "tau",
+    name_long: Some("silent-transitions"),
+    explanation_short: "Reduce silent transitions.",
+    explanation_long: Some("Reduce a model language-equivalently, by removing silent transitions."),
+    latex_link: None,
+    cli_command: None,
+    exact_arithmetic: true,
+    input_types: &[&[&EbiInputType::Object(
+        EbiObjectType::StochasticNondeterministicFiniteAutomaton,
+    )]],
+    input_names: &["LPN"],
+    input_helps: &["A labelled Petri net."],
+    execute: |mut inputs, _| {
+        let mut snfa = inputs
+            .remove(0)
+            .to_type::<StochasticNondeterministicFiniteAutomaton>()?;
+
+        snfa.remove_tau_transitions()?;
+
+        Ok(EbiOutput::Object(
+            EbiObject::StochasticNondeterministicFiniteAutomaton(*snfa),
+        ))
+    },
+    output_type: &EbiOutputType::ObjectType(
+        EbiObjectType::StochasticNondeterministicFiniteAutomaton,
+    ),
 };
 
 pub const EBI_REDUCE_PROCESS_TREE: EbiCommand = EbiCommand::Command {

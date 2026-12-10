@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::{displayable::Displayable, ebi_command::EbiCommand},
+    ebi_framework::{Displayable, EbiCommand},
     ebi_traits::{
         EbiTraitFiniteStochasticLanguage, EbiTraitStochasticPartiallyOrderedSemantics,
         EbiTraitStochasticSemantics,
@@ -8,7 +8,7 @@ use crate::{
         stochastic_partially_ordered_semantics::stochastic_partially_ordered_semantics_trait::StochasticPartiallyOrderedSemantics,
         stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
     },
-    techniques::livelock::LiveLockCache,
+    techniques::analyse_non_stochastic_livelock::LiveLockCache,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

@@ -1,7 +1,6 @@
 use crate::ebi_framework::{
-    ebi_command::EbiCommand,
-    ebi_input::{EbiInput, EbiInputType},
     ebi_output::{EbiOutput, EbiOutputType},
+    EbiCommand, {EbiInput, EbiInputType},
 };
 use ebi_objects::{anyhow::anyhow, Infoable};
 use inflector::Inflector;
@@ -14,10 +13,11 @@ macro_rules! ebi_info {
 }
 pub(crate) use ebi_info;
 
+/// Show information about an object.
 pub const EBI_INFO: EbiCommand = EbiCommand::Command {
     name_short: "info",
     name_long: Some("information"),
-    explanation_short: "Show information about a file.",
+    explanation_short: "Show information about an object.",
     explanation_long: None,
     latex_link: None,
     cli_command: None,

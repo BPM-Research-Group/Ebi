@@ -1,4 +1,4 @@
-use crate::ebi_framework::ebi_command::EbiCommand;
+use crate::ebi_framework::EbiCommand;
 
 pub fn javascript_function_name(path: &Vec<&EbiCommand>) -> String {
     let raw_name = EbiCommand::path_to_string(path);

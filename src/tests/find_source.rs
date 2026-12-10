@@ -1,7 +1,7 @@
 #[cfg(any(feature = "surface_generation", feature = "test_generation"))]
-use crate::ebi_framework::ebi_command::EbiCommand;
+use crate::ebi_framework::EbiCommand;
 #[cfg(feature = "test_generation")]
-use crate::ebi_framework::ebi_file_handler::EbiFileHandler;
+use crate::ebi_framework::EbiFileHandler;
 #[cfg(any(feature = "surface_generation", feature = "test_generation"))]
 use ebi_objects::anyhow::{anyhow, Result};
 #[cfg(any(feature = "surface_generation", feature = "test_generation"))]

@@ -1,7 +1,7 @@
-use crate::{ebi_framework::ebi_command::EbiCommand, text::JavaEscaper};
+use crate::{ebi_framework::EbiCommand, text::JavaEscaper};
 #[cfg(feature = "java")]
 use crate::{
-    ebi_framework::ebi_input::{attempt_parse, EbiInput, EbiInputType},
+    ebi_framework::{EbiInput, EbiInputType, EbiInputTypes},
     multiple_reader::MultipleReader,
     text::Joiner,
 };
@@ -35,7 +35,7 @@ pub fn import_or_load<'caller>(
     // 1) try all in‑memory importers
 
     // parse the content string
-    attempt_parse(input_types, MultipleReader::String(to_import.to_string())).map_err(|e| {
+    input_types.attempt_parse(MultipleReader::String(to_import.to_string())).map_err(|e| {
             anyhow!("Failed to parse argument {}, which was given as a string literal. Last attempted parsing gave the error {}. Expected {}.", index, e, EbiInputType::get_possible_inputs(input_types).join_with(", ", " or "))
         })
 }
@@ -125,9 +125,9 @@ pub fn call_ebi<'caller>(
 mod tests {
     use crate::{
         ebi_framework::{
-            ebi_file_handler::get_file_handlers,
-            ebi_input::{EbiInput, TEST_INPUT_TYPE_STRING},
             ebi_trait::FromEbiTraitObject,
+            get_file_handlers,
+            {ebi_input::TEST_INPUT_TYPE_STRING, EbiInput},
         },
         surfaces::java::java_object_handler::{
             JavaObjectHandlerQueryExport, JavaObjectHandlerQueryImport,

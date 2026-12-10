@@ -1,4 +1,4 @@
-use crate::ebi_framework::ebi_command::EBI_COMMANDS;
+use crate::ebi_framework::EBI_COMMANDS;
 
 /// Checks that a command line is accepted by the command line interface, and
 /// that the inputs on it are read.
