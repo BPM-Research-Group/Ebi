@@ -1,5 +1,6 @@
 use ebi_objects::Activity;
 
+/// Expresses a limited, passive semantics.
 #[derive(Clone, Debug)]
 pub enum FollowerSemantics<'a> {
     Trace(&'a Vec<Activity>),

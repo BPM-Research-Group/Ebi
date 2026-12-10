@@ -1616,6 +1616,7 @@ pub fn read_as_any_object(
 
 #[cfg(test)]
 pub const TEST_INPUT_TYPE_FRACTION: EbiInputType = EbiInputType::Fraction(None, None, None);
+#[allow(unused)]
 #[cfg(test)]
 pub const TEST_INPUT_TYPE_STRING_LIST: EbiInputType = EbiInputType::StringList;
 #[cfg(test)]

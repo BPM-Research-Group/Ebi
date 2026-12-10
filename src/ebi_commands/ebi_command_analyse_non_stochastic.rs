@@ -34,6 +34,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Shows the activities that are declared in the object.
 pub const EBI_ANALYSE_NON_STOCHASTIC_ACTIVITIES: EbiCommand = EbiCommand::Command {
     name_short: "act",
     name_long: Some("activities"),
@@ -56,6 +57,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_ACTIVITIES: EbiCommand = EbiCommand::Comman
     output_type: &EbiOutputType::String,
 };
 
+/// Compute whether the model has a bounded state space.
 pub const EBI_ANALYSE_NON_STOCHASTIC_BOUNDED: EbiCommand = EbiCommand::Command {
     name_short: "bnd",
     name_long: Some("bounded"),
@@ -177,6 +179,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_BOUNDED: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Bool,
 };
 
+/// Apply k-medoid clustering on a finite set of traces, without considering the stochastic perspective.
 pub const EBI_ANALYSE_NON_STOCHASTIC_CLUSTER: EbiCommand = EbiCommand::Command {
     name_short: "clus",
     name_long: Some("cluster"),
@@ -202,6 +205,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_CLUSTER: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteLanguage),
 };
 
+/// Returns wheter the log or model contains empty traces.
 pub const EBI_ANALYSE_NON_STOCHASTIC_EMPTY_TRACES: EbiCommand = EbiCommand::Command {
     name_short: "et",
     name_long: Some("empty-traces"),
@@ -222,6 +226,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_EMPTY_TRACES: EbiCommand = EbiCommand::Comm
     output_type: &EbiOutputType::Bool,
 };
 
+/// Compute the executions of each transition of the model in the log.
 pub const EBI_ANALYSE_NON_STOCHASTIC_EXECUTIONS: EbiCommand = EbiCommand::Command {
     name_short: "exs",
     name_long: Some("executions"),
@@ -249,6 +254,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_EXECUTIONS: EbiCommand = EbiCommand::Comman
     output_type: &EbiOutputType::ObjectType(EbiObjectType::Executions),
 };
 
+/// Compute whether the model has any traces.
 pub const EBI_ANALYSE_NON_STOCHASTIC_ANY_TRACES: EbiCommand = EbiCommand::Command {
     name_short: "at",
     name_long: Some("any-traces"),
@@ -371,6 +377,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_ANY_TRACES: EbiCommand = EbiCommand::Comman
     output_type: &EbiOutputType::Bool,
 };
 
+/// Compute whether the model has infinitely many traces.
 pub const EBI_ANALYSE_NON_STOCHASTIC_INFINITELY_MANY_TRACES: EbiCommand = EbiCommand::Command {
     name_short: "inft",
     name_long: Some("infinitely-many-traces"),
@@ -422,6 +429,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_INFINITELY_MANY_TRACES: EbiCommand = EbiCom
     output_type: &EbiOutputType::Bool,
 };
 
+/// Find the traces with the least distance to the other traces, without considering the stochastic perspective.
 pub const EBI_ANALYSE_NON_STOCHASTIC_MEDOID: EbiCommand = EbiCommand::Command {
     name_short: "med",
     name_long: Some("medoid"),
@@ -451,6 +459,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_MEDOID: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteLanguage),
 };
 
+/// Check whether all timestamps are in a correct order.
 pub const EBI_ANALYSE_NON_STOCHASTIC_TIMESTAMPS_ORDERED: EbiCommand = EbiCommand::Command {
     name_short: "to",
     name_long: Some("timestamps-ordered"),

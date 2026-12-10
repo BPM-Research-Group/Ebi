@@ -4,7 +4,7 @@ use crate::{
         trait_importers::ToQueriableStochasticLanguageTrait, EbiCommand, EbiInput, EbiTraitObject,
         FromEbiTraitObject,
     },
-    semantics::follower_semantics::FollowerSemantics,
+    semantics::FollowerSemantics,
 };
 use ebi_objects::{
     anyhow::{anyhow, Context, Error, Result},

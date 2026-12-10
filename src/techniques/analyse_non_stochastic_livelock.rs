@@ -1,13 +1,11 @@
-use crate::{
-    ebi_framework::Displayable,
-    semantics::{FiniteStochasticLanguageSemantics, UnboundedSemantics},
-};
+use crate::{ebi_framework::Displayable, semantics::UnboundedSemantics};
 use ebi_objects::{
     anyhow::{anyhow, Result},
     AutomatonSemantics, AutomatonState, DeterministicFiniteAutomaton, DirectlyFollowsGraph,
-    DirectlyFollowsModel, FiniteStochasticPartiallyOrderedLanguage, FspolangMarking,
-    LabelledPetriNet, NondeterministicFiniteAutomaton, PartiallyOrderedWorkflowLanguage,
-    ProcessTree, StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+    DirectlyFollowsModel, FiniteLanguage, FiniteStochasticLanguage,
+    FiniteStochasticPartiallyOrderedLanguage, FspolangMarking, LabelledPetriNet, LangState,
+    NondeterministicFiniteAutomaton, PartiallyOrderedWorkflowLanguage, ProcessTree,
+    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
     StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
     TreeMarking,
 };
@@ -66,7 +64,8 @@ macro_rules! dummy {
 }
 dummy!(ProcessTree, TreeMarking);
 dummy!(StochasticProcessTree, TreeMarking);
-dummy!(FiniteStochasticLanguageSemantics, usize);
+dummy!(FiniteLanguage, LangState);
+dummy!(FiniteStochasticLanguage, LangState);
 dummy!(PartiallyOrderedWorkflowLanguage, TreeMarking);
 dummy!(FiniteStochasticPartiallyOrderedLanguage, FspolangMarking);
 

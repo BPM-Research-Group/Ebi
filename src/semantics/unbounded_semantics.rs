@@ -1,4 +1,7 @@
-use crate::{ebi_framework::Displayable, techniques::AlignmentHeuristics};
+use crate::{
+    ebi_framework::Displayable,
+    techniques::{AlignmentHeuristics, ValidateAlignments},
+};
 use ebi_objects::{
     anyhow::Result, ebi_objects::labelled_petri_net::TransitionIndex, Activity, HasActivityKey,
 };
@@ -10,7 +13,12 @@ use std::fmt::Debug;
 ///
 /// Implementations are to be found in the [ebi_objects] crate; this trait is a mere harmonisation layer.
 pub trait UnboundedSemantics:
-    Debug + Send + Sync + AlignmentHeuristics<AliState = Self::SemState> + HasActivityKey
+    Debug
+    + Send
+    + Sync
+    + AlignmentHeuristics<AliState = Self::SemState>
+    + HasActivityKey
+    + ValidateAlignments
 {
     type SemState: Displayable;
 
@@ -484,9 +492,7 @@ mod lang {
 
 #[cfg(test)]
 mod test {
-    use crate::semantics::{
-        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics, UnboundedSemantics,
-    };
+    use crate::semantics::{StochasticSemantics, UnboundedSemantics};
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One},
         DirectlyFollowsGraph, HasActivityKey, LabelledPetriNet, PartiallyOrderedWorkflowLanguage,

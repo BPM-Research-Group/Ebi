@@ -1,8 +1,6 @@
 use crate::{
     ebi_traits::EbiTraitFiniteStochasticLanguage,
-    semantics::{
-        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics, UnboundedSemantics,
-    },
+    semantics::{StochasticSemantics, UnboundedSemantics},
     techniques::ReduceTau,
 };
 use ebi_objects::{

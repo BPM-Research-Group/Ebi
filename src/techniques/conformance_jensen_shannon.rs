@@ -1,7 +1,7 @@
 use crate::{
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
     math::{log_div::LogDiv, root_log_div::RootLogDiv},
-    semantics::follower_semantics::FollowerSemantics,
+    semantics::FollowerSemantics,
 };
 use ebi_objects::{
     anyhow::Result,

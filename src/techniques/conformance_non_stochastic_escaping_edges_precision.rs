@@ -41,6 +41,9 @@ impl ConformanceNonStochasticEscapingEdgesPrecision for EbiTraitSemantics {
             EbiTraitSemantics::FspolangMarking(semantics) => {
                 semantics.escaping_edges_precision(alignments)
             }
+            EbiTraitSemantics::LangState(semantics) => {
+                semantics.escaping_edges_precision(alignments)
+            }
         }
     }
 }

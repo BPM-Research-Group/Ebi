@@ -1,19 +1,22 @@
 use crate::{
     ebi_framework::{
-        EbiCommand, EbiInputType, EbiTrait, {EbiOutput, EbiOutputType},
+        EbiCommand, EbiInput, EbiInputType, EbiOutput, EbiOutputType, EbiTrait, EbiTraitObject,
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage, EbiTraitSemantics},
     techniques::{
-        conformance_non_stochastic_align::AlignmentAlgorithm, ConformanceNonStochasticAlign,
-        ConformanceNonStochasticEscapingEdgesPrecision, ConformanceNonStochasticFitness,
-        ConformanceNonStochasticFittingTraces,
+        conformance_non_stochastic_align::{AlignmentAlgorithm, ValidateAlignments},
+        ConformanceNonStochasticAlign, ConformanceNonStochasticEscapingEdgesPrecision,
+        ConformanceNonStochasticFitness, ConformanceNonStochasticFittingTraces,
     },
     EbiInputTypeEnumDefault,
 };
-use ebi_objects::{anyhow::Context, EbiObject, EbiObjectType, StochasticLanguageOfAlignments};
+use ebi_objects::{
+    anyhow::{anyhow, Context},
+    EbiObject, EbiObjectType, HasActivityKey, StochasticLanguageOfAlignments, TranslateActivityKey,
+};
 use strum::VariantNames;
 
-// Analyse a language without considering its stochastic perspective.
+/// Analyse a language without considering its stochastic perspective.
 pub const EBI_CONFORMANCE_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
     name_short: "confns",
     name_long: Some("conformance-non-stochastic"),
@@ -28,6 +31,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Compute alignments.
 pub const EBI_CONFORMANCE_NON_STOCHASTIC_ALIGNMENTS: EbiCommand = EbiCommand::Command {
     name_short: "ali",
     name_long: Some("alignments"),
@@ -70,6 +74,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_ALIGNMENTS: EbiCommand = EbiCommand::Co
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLanguageOfAlignments),
 };
 
+/// Computes the alignment-based escaping-edges-precision of an alignment and a model.
 pub const EBI_CONFORMANCE_NON_STOCHASTIC_ESCAPING_EDGES_PRECISION: EbiCommand =
     EbiCommand::Command {
         name_short: "eep",
@@ -84,30 +89,44 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_ESCAPING_EDGES_PRECISION: EbiCommand =
         cli_command: None,
         exact_arithmetic: true,
         input_types: &[
-            &[&EbiInputType::Object(
-                EbiObjectType::StochasticLanguageOfAlignments,
-            )],
+            &[
+                &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments),
+                &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage)
+            ],
             &[&EbiInputType::Trait(EbiTrait::Semantics)],
         ],
-        input_names: &["ALIGNMENTS", "MODEL"],
+        input_names: &["SALI", "MODEL"],
         input_helps: &[
-            "The alignments.",
+            "A finite stochastic language (log) or stochastic language of alignments.",
             "The model from which the alignments were computed.",
         ],
-        execute: |mut objects, _| {
-            let log = objects
-                .remove(0)
-                .to_type::<StochasticLanguageOfAlignments>()?;
-            let model = objects.remove(0).to_type::<EbiTraitSemantics>()?;
+        execute: |mut inputs, _| {
+            let sali_or_slang = inputs.remove(0);
+            let mut model = inputs.remove(0).to_type::<EbiTraitSemantics>()?;
+
+            //obtain alignments
+            let sali = match sali_or_slang{
+                EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
+                    model.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
+                },
+                EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
+                    model.translate_using_activity_key(sali.activity_key_mut());
+                    model.validate_stochastic_alignments(&sali).with_context(|| anyhow!("Validate that the alignments belong to this net."))?;
+                    sali
+                },
+                _ => return Err(anyhow!("Unrecognised input."))
+            };
+
             Ok(EbiOutput::Fraction(
                 model
-                    .escaping_edges_precision(*log)
-                    .with_context(|| "computing escaping-edges precision")?,
+                    .escaping_edges_precision(sali)
+                    .with_context(|| "Computing escaping-edges precision.")?,
             ))
         },
         output_type: &EbiOutputType::Fraction,
     };
 
+/// Compute the fraction of fitting traces in a stochastic language of alignments.
 pub const EBI_CONFORMANCE_NON_STOCHASTIC_FITTING_TRACES: EbiCommand = EbiCommand::Command {
     name_short: "fitt",
     name_long: Some("fitting-traces"),
@@ -121,7 +140,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_FITTING_TRACES: EbiCommand = EbiCommand
     input_types: &[&[&EbiInputType::Object(
         EbiObjectType::StochasticLanguageOfAlignments,
     )]],
-    input_names: &["ALIGNMENTS"],
+    input_names: &["SALI"],
     input_helps: &["The stochastic language of alignments."],
     execute: |mut objects, _| {
         let alignments = objects
@@ -133,6 +152,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_FITTING_TRACES: EbiCommand = EbiCommand
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute alignments as a set.
 pub const EBI_CONFORMANCE_NON_STOCHASTIC_SET_ALIGNMENTS: EbiCommand = EbiCommand::Command {
     name_short: "setali",
     name_long: Some("set-alignments"),
@@ -162,6 +182,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_SET_ALIGNMENTS: EbiCommand = EbiCommand
     output_type: &EbiOutputType::ObjectType(EbiObjectType::LanguageOfAlignments),
 };
 
+/// Compute the trace-fitness of a stochastic language of alignments.
 pub const EBI_CONFORMANCE_NON_STOCHASTIC_TRACE_FITNESS: EbiCommand = EbiCommand::Command {
     name_short: "tfit",
     name_long: Some("trace-fitness"),
@@ -175,7 +196,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_TRACE_FITNESS: EbiCommand = EbiCommand:
     input_types: &[&[&EbiInputType::Object(
         EbiObjectType::StochasticLanguageOfAlignments,
     )]],
-    input_names: &["ALIGNMENTS"],
+    input_names: &["SALI"],
     input_helps: &["The stochastic language of alignments."],
     execute: |mut objects, _| {
         let alignments = objects

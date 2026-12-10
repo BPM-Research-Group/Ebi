@@ -1,9 +1,7 @@
 use crate::{
     ebi_traits::EbiTraitQueriableStochasticLanguage,
-    semantics::follower_semantics::FollowerSemantics,
-    semantics::{
-        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics, UnboundedSemantics,
-    },
+    semantics::FollowerSemantics,
+    semantics::{StochasticSemantics, UnboundedSemantics},
 };
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
@@ -463,10 +461,7 @@ struct Y {
 
 #[cfg(test)]
 mod tests {
-    use crate::{
-        ebi_traits::EbiTraitQueriableStochasticLanguage,
-        semantics::follower_semantics::FollowerSemantics,
-    };
+    use crate::{ebi_traits::EbiTraitQueriableStochasticLanguage, semantics::FollowerSemantics};
     use ebi_objects::{
         ebi_arithmetic::{Fraction, Zero},
         FiniteLanguage, HasActivityKey, StochasticDeterministicFiniteAutomaton,

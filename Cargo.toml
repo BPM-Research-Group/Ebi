@@ -18,7 +18,7 @@ crate-type = ["cdylib", "lib"]
 
 
 [features]
-default = []
+default = [ ]
 
 #! ## Arithmetic features
 #! By default, Ebi is compiled into mixed arithmetic mode, which allows the user to choose the arithmetic mode at run time.

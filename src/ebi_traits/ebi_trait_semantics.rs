@@ -2,7 +2,7 @@ use crate::{
     ebi_framework::{
         trait_importers::ToSemanticsTrait, EbiInput, EbiTraitObject, FromEbiTraitObject,
     },
-    semantics::{FiniteStochasticLanguageSemantics, UnboundedSemantics},
+    semantics::UnboundedSemantics,
 };
 #[cfg(any(test, doctest, feature = "testactivities"))]
 use ebi_objects::ebi_activity_key::TestActivityKey;
@@ -19,7 +19,7 @@ use ebi_objects::{
     DirectlyFollowsGraph, DirectlyFollowsModel, EventLog, EventLogPython, EventLogTraceAttributes,
     EventLogXes, FiniteLanguage, FiniteStochasticLanguage,
     FiniteStochasticPartiallyOrderedLanguage, FspolangMarking, HasActivityKey, LPNMarking,
-    LabelledPetriNet, LolaNet, NondeterministicFiniteAutomaton, PetriNetMarkupLanguage,
+    LabelledPetriNet, LangState, LolaNet, NondeterministicFiniteAutomaton, PetriNetMarkupLanguage,
     ProcessTree, ProcessTreeMarkupLanguage, StochasticBusinessProcessModelAndNotation,
     StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
     StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
@@ -63,6 +63,7 @@ pub enum EbiTraitSemantics {
     FspolangMarking(
         Box<dyn UnboundedSemantics<SemState = FspolangMarking, AliState = FspolangMarking>>,
     ),
+    LangState(Box<dyn UnboundedSemantics<SemState = LangState, AliState = LangState>>),
 }
 
 impl EbiTraitSemantics {
@@ -86,6 +87,7 @@ impl HasActivityKey for EbiTraitSemantics {
             EbiTraitSemantics::TreeMarking(semantics) => semantics.activity_key(),
             EbiTraitSemantics::BPMNMarking(semantics) => semantics.activity_key(),
             EbiTraitSemantics::FspolangMarking(semantics) => semantics.activity_key(),
+            EbiTraitSemantics::LangState(semantics) => semantics.activity_key(),
         }
     }
 
@@ -97,6 +99,7 @@ impl HasActivityKey for EbiTraitSemantics {
             EbiTraitSemantics::TreeMarking(semantics) => semantics.activity_key_mut(),
             EbiTraitSemantics::BPMNMarking(semantics) => semantics.activity_key_mut(),
             EbiTraitSemantics::FspolangMarking(semantics) => semantics.activity_key_mut(),
+            EbiTraitSemantics::LangState(semantics) => semantics.activity_key_mut(),
         }
     }
 }
@@ -120,6 +123,9 @@ impl TranslateActivityKey for EbiTraitSemantics {
                 semantics.translate_using_activity_key(to_activity_key)
             }
             EbiTraitSemantics::FspolangMarking(semantics) => {
+                semantics.translate_using_activity_key(to_activity_key)
+            }
+            EbiTraitSemantics::LangState(semantics) => {
                 semantics.translate_using_activity_key(to_activity_key)
             }
         }
@@ -149,6 +155,7 @@ impl TestActivityKey for EbiTraitSemantics {
             EbiTraitSemantics::TreeMarking(semantics) => semantics.test_activity_key(),
             EbiTraitSemantics::BPMNMarking(semantics) => semantics.test_activity_key(),
             EbiTraitSemantics::FspolangMarking(semantics) => semantics.test_activity_key(),
+            EbiTraitSemantics::LangState(semantics) => semantics.test_activity_key(),
         }
     }
 }
@@ -157,7 +164,7 @@ macro_rules! via_lang {
     ($t:ident) => {
         impl ToSemanticsTrait for $t {
             fn to_semantics_trait(self) -> EbiTraitSemantics {
-                Into::<FiniteLanguage>::into(self).to_semantics_trait()
+                FiniteLanguage::from(self).to_semantics_trait()
             }
         }
     };
@@ -263,15 +270,13 @@ impl ToSemanticsTrait for StochasticNondeterministicFiniteAutomaton {
 
 impl ToSemanticsTrait for FiniteLanguage {
     fn to_semantics_trait(self) -> EbiTraitSemantics {
-        Into::<DeterministicFiniteAutomaton>::into(self).to_semantics_trait()
+        EbiTraitSemantics::LangState(Box::new(self))
     }
 }
 
 impl ToSemanticsTrait for FiniteStochasticLanguage {
     fn to_semantics_trait(self) -> EbiTraitSemantics {
-        EbiTraitSemantics::Usize(Box::new(FiniteStochasticLanguageSemantics::from_language(
-            &self,
-        )))
+        EbiTraitSemantics::LangState(Box::new(self))
     }
 }
 

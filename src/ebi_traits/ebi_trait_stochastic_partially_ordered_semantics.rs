@@ -1,5 +1,7 @@
 use crate::{
-    ebi_framework::trait_importers::ToStochasticPartiallyOrderedSemanticsTrait, ebi_traits::ebi_trait_semantics::trait_definition_finalisation, semantics::stochastic_partially_ordered_semantics::stochastic_partially_ordered_semantics_trait::StochasticPartiallyOrderedSemantics,
+    ebi_framework::trait_importers::ToStochasticPartiallyOrderedSemanticsTrait,
+    ebi_traits::ebi_trait_semantics::trait_definition_finalisation,
+    semantics::StochasticPartiallyOrderedSemantics,
 };
 use ebi_objects::{ebi_bpmn::BPMNMarking, StochasticBusinessProcessModelAndNotation};
 

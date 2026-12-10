@@ -1,11 +1,9 @@
 use crate::{
-    ebi_framework::{
-        EbiCommand, EbiInputType, EbiTrait, {EbiOutput, EbiOutputType},
-    },
+    ebi_framework::{EbiCommand, EbiInputType, EbiOutput, EbiOutputType, EbiTrait},
     ebi_traits::{
         EbiTraitFiniteLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitStochasticSemantics,
     },
-    semantics::follower_semantics::FollowerSemantics,
+    semantics::FollowerSemantics,
     techniques::ProbabilityExplainTrace,
 };
 use ebi_objects::{

@@ -4,10 +4,7 @@ use crate::{
         FromEbiTraitObject,
     },
     ebi_traits::ebi_trait_semantics::trait_definition_finalisation,
-    semantics::stochastic_deterministic_semantics::{
-        deterministic_semantics_for_stochastic_semantics::PMarking,
-        stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics,
-    },
+    semantics::{PMarking, StochasticDeterministicSemantics},
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

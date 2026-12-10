@@ -1,6 +1,6 @@
 use crate::{
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
-    semantics::follower_semantics::FollowerSemantics,
+    semantics::FollowerSemantics,
     techniques::analyse_entropy::{number_of_average_visits_per_state_approximate, AnalyseEntropy},
 };
 use ebi_objects::{

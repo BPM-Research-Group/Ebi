@@ -1,7 +1,7 @@
 use crate::{
     ebi_framework::{Displayable, EbiCommand},
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitStochasticDeterministicSemantics},
-    semantics::stochastic_deterministic_semantics::stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics,
+    semantics::StochasticDeterministicSemantics,
 };
 use core::hash::Hash;
 use ebi_objects::{
@@ -565,10 +565,7 @@ mod tests {
     use crate::{
         ebi_framework::trait_importers::ToStochasticDeterministicSemanticsTrait,
         ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitStochasticDeterministicSemantics},
-        semantics::stochastic_deterministic_semantics::{
-            deterministic_semantics_for_stochastic_semantics::PMarking,
-            stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics,
-        },
+        semantics::{PMarking, StochasticDeterministicSemantics},
         techniques::analyse_probability_query::AnalyseProbabilityQuery,
     };
     use ebi_objects::{

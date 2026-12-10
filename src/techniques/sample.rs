@@ -4,10 +4,7 @@ use crate::{
         EbiTraitFiniteStochasticLanguage, EbiTraitStochasticPartiallyOrderedSemantics,
         EbiTraitStochasticSemantics,
     },
-    semantics::{
-        stochastic_partially_ordered_semantics::stochastic_partially_ordered_semantics_trait::StochasticPartiallyOrderedSemantics,
-        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
-    },
+    semantics::{StochasticPartiallyOrderedSemantics, StochasticSemantics},
     techniques::analyse_non_stochastic_livelock::LiveLockCache,
 };
 use ebi_objects::{
@@ -48,6 +45,7 @@ impl Sample for EbiTraitStochasticSemantics {
             EbiTraitStochasticSemantics::Usize(s) => s.sample(number_of_traces),
             EbiTraitStochasticSemantics::AutomatonState(s) => s.sample(number_of_traces),
             EbiTraitStochasticSemantics::TreeMarking(s) => s.sample(number_of_traces),
+            EbiTraitStochasticSemantics::LangState(s) => s.sample(number_of_traces),
         }
     }
 }

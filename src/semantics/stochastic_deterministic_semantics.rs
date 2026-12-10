@@ -1,48 +1,263 @@
-use crate::{
-    ebi_framework::Displayable,
-    math::markov_model::MarkovModel,
-    semantics::{
-        stochastic_semantics::stochastic_semantics_trait::StochasticSemantics, UnboundedSemantics,
-    },
-    techniques::AnalyseNonStochasticIsNonDecreasingLivelock,
-};
-use ebi_objects::{
-    anyhow::Result,
-    ebi_arithmetic::{Fraction, One, Signed, Zero},
-    Activity, AutomatonState, LPNMarking, StochasticDirectlyFollowsModel,
-    StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
-    TreeMarking,
-};
-use std::{
-    collections::{hash_map::Entry, HashMap},
-    fmt::{self, Debug},
-    hash::{DefaultHasher, Hash, Hasher},
-};
-use strum_macros::Display;
+use crate::{ebi_framework::Displayable, techniques::AnalyseNonStochasticHasInfinitelyManyTraces};
+use ebi_objects::{anyhow::Result, ebi_arithmetic::Fraction, Activity, HasActivityKey};
 
-trait Helper<S: Displayable> {
-    fn compute_next(&self, q_state: &mut PMarking<S>) -> Result<()>;
+/// Semantics for models, in which the next state is deterministic given an [Activity] and no silent transitions exist.
+/// An unbounded number of states may be reachable.
+pub trait StochasticDeterministicSemantics:
+    HasActivityKey + AnalyseNonStochasticHasInfinitelyManyTraces
+{
+    type DetState: Displayable;
 
-    fn get_progress_states<X: Displayable>(
-        markov_model: &MarkovModel<MarkovMarking<X>>,
-    ) -> Vec<usize>;
+    /// Returns a deterministic initial state, if it exists (`Ok(None)`).
+    fn get_deterministic_initial_state(&self) -> Result<Option<Self::DetState>>;
 
-    fn create_markov_model(&self, q_state: &PMarking<S>) -> Result<MarkovModel<MarkovMarking<S>>>;
+    /// Get the state that results from executing the activity.
+    ///
+    /// Returns whether the execution was successful.
+    fn execute_deterministic_activity(
+        &self,
+        state: &Self::DetState,
+        activity: Activity,
+    ) -> Result<Self::DetState>;
+
+    /// Returns the probability of terminating in this state.
+    ///
+    /// Note that the sum of termination and the probability of all enabled activities may be smaller than 1. The reminder is a silent livelock.
+    fn get_deterministic_termination_probability(&self, state: &Self::DetState) -> Fraction;
+
+    /// Returns the probability of executing the activity in the given state.
+    ///
+    /// Note that the sum of termination and the probability of all enabled activities may be smaller than 1. The remainder is a silent livelock.
+    fn get_deterministic_activity_probability(
+        &self,
+        state: &Self::DetState,
+        activity: Activity,
+    ) -> Fraction;
+
+    /// Returns the activities that are enabled in `state`.
+    fn get_deterministic_enabled_activities(&self, state: &Self::DetState) -> Vec<Activity>;
+
+    /// The probability that from the given state, the model will never leave a livelock of silent activities.
+    fn get_deterministic_silent_livelock_probability(&self, state: &Self::DetState) -> Fraction;
+
+    /// The probability that from the given state, the model will never leave a livelock. Note that this is not the probability to -end up- in a livelock, but the probability that the state is -in- a livelock.
+    fn get_deterministic_non_decreasing_livelock_probability(
+        &self,
+        state: &mut Self::DetState,
+    ) -> Result<Fraction>;
 }
 
-macro_rules! default_stochastic_deterministic_semantics {
+pub(crate) mod pmarking {
+    use crate::ebi_framework::Displayable;
+    use ebi_objects::{ebi_arithmetic::Fraction, Activity};
+    use fnv::FnvBuildHasher;
+    use std::{
+        collections::HashMap,
+        fmt::{Debug, Display, Formatter, Result},
+        hash::{DefaultHasher, Hash, Hasher},
+    };
+
+    /// A [PMarking] is a distribution over states.
+    ///
+    /// Idea: as the computation of next p-states is expensive, it is performed once, and stored in this p-marking struct.
+    /// That is, this struct also contains the -next- p-markings.
+    #[derive(Clone)]
+    pub struct PMarking<S>
+    where
+        S: Displayable,
+    {
+        pub hash: u64,
+        pub p_marking: HashMap<S, Fraction, FnvBuildHasher>,
+        pub termination_probability: Fraction,
+        pub silent_livelock_probability: Fraction,
+        pub activity_2_p_markings:
+            HashMap<Activity, HashMap<S, Fraction, FnvBuildHasher>, FnvBuildHasher>, //next-activity cache
+        pub activity_2_probability: HashMap<Activity, Fraction, FnvBuildHasher>, //next-activity cache
+    }
+
+    impl<S: Displayable> PMarking<S> {
+        pub fn compute_hash(&mut self) {
+            let mut pairs: Vec<_> = self.p_marking.iter().collect();
+            pairs.sort_by_key(|i| i.1);
+
+            let mut h = DefaultHasher::new();
+            for (state, probability) in pairs {
+                state.hash(&mut h);
+                probability.hash(&mut h);
+            }
+            self.hash = h.finish();
+        }
+    }
+
+    impl<S: Displayable> Hash for PMarking<S> {
+        fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+            self.hash.hash(state);
+        }
+    }
+
+    impl<S: Displayable> Eq for PMarking<S> {}
+
+    impl<S: Displayable> PartialEq for PMarking<S> {
+        fn eq(&self, other: &Self) -> bool {
+            self.hash == other.hash && self.p_marking == other.p_marking
+        }
+    }
+
+    impl<S: Displayable> Display for PMarking<S> {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(f, "p-marking of size {}", self.p_marking.len())
+        }
+    }
+
+    impl<S: Displayable> Debug for PMarking<S> {
+        fn fmt(&self, f: &mut Formatter<'_>) -> Result {
+            for (i, (marking, probability)) in self.p_marking.iter().enumerate() {
+                //code for convergence test (not for production)
+                // if !marking.debug().is_empty() {
+                //     write!(f, "{:.8}", probability)?;
+                // }
+
+                write!(f, "{} p={}", marking, probability)?;
+                if i < self.p_marking.len() - 1 {
+                    write!(f, ", ")?;
+                }
+            }
+            write!(f, "")
+        }
+    }
+
+    impl<S: Displayable> Displayable for PMarking<S> {}
+}
+
+mod sdfa {
+    use crate::{
+        semantics::StochasticDeterministicSemantics,
+        techniques::AnalyseNonStochasticIsNonDecreasingLivelock,
+    };
+    use ebi_objects::{
+        anyhow::{anyhow, Result},
+        ebi_arithmetic::{Fraction, One, Zero},
+        Activity, AutomatonSemantics, AutomatonState, HasActivityKey,
+        StochasticDeterministicFiniteAutomaton,
+    };
+
+    impl StochasticDeterministicSemantics for StochasticDeterministicFiniteAutomaton {
+        type DetState = AutomatonState;
+
+        fn get_deterministic_initial_state(&self) -> Result<Option<AutomatonState>> {
+            Ok(self.initial_state())
+        }
+
+        fn execute_deterministic_activity(
+            &self,
+            state: &AutomatonState,
+            activity: Activity,
+        ) -> Result<AutomatonState> {
+            let (found, i) =
+                self.binary_search(*state, self.activity_key().activity_to_id(activity));
+            if found {
+                Ok(self.targets[i])
+            } else {
+                Err(anyhow!("activity not enabled"))
+            }
+        }
+
+        fn get_deterministic_termination_probability(&self, state: &AutomatonState) -> Fraction {
+            self.terminating_probabilities[*state].clone()
+        }
+
+        fn get_deterministic_activity_probability(
+            &self,
+            state: &AutomatonState,
+            activity: Activity,
+        ) -> Fraction {
+            let (found, i) =
+                self.binary_search(*state, self.activity_key().activity_to_id(activity));
+            match found {
+                true => self.probabilities[i].clone(),
+                false => Fraction::zero(),
+            }
+        }
+
+        fn get_deterministic_enabled_activities(&self, state: &AutomatonState) -> Vec<Activity> {
+            let mut result = vec![];
+
+            let (_, mut i) = self.binary_search(*state, 0);
+            while i < self.sources.len() && self.sources[i] == *state {
+                result.push(self.activities[i]);
+                i += 1;
+            }
+
+            result
+        }
+
+        fn get_deterministic_silent_livelock_probability(
+            &self,
+            _state: &Self::DetState,
+        ) -> Fraction {
+            Fraction::zero()
+        }
+
+        fn get_deterministic_non_decreasing_livelock_probability(
+            &self,
+            state: &mut Self::DetState,
+        ) -> Result<Fraction> {
+            if self.is_part_of_non_decreasing_livelock(state)? {
+                Ok(Fraction::one())
+            } else {
+                Ok(Fraction::zero())
+            }
+        }
+    }
+}
+
+mod impls {
+    use crate::{
+        ebi_framework::Displayable,
+        math::markov_model::MarkovModel,
+        semantics::{PMarking, StochasticSemantics, UnboundedSemantics},
+        techniques::AnalyseNonStochasticIsNonDecreasingLivelock,
+    };
+    use ebi_objects::{
+        anyhow::Result,
+        ebi_arithmetic::{Fraction, One, Signed, Zero},
+        Activity, AutomatonState, LPNMarking, StochasticDirectlyFollowsModel,
+        StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton,
+        StochasticProcessTree, TreeMarking,
+    };
+    use std::{
+        collections::{hash_map::Entry, HashMap},
+        fmt::Debug,
+        hash::Hash,
+    };
+    use strum_macros::Display;
+
+    trait Helper<S: Displayable> {
+        fn compute_next(&self, q_state: &mut PMarking<S>) -> Result<()>;
+
+        fn get_progress_states<X: Displayable>(
+            markov_model: &MarkovModel<MarkovMarking<X>>,
+        ) -> Vec<usize>;
+
+        fn create_markov_model(
+            &self,
+            q_state: &PMarking<S>,
+        ) -> Result<MarkovModel<MarkovMarking<S>>>;
+    }
+
+    macro_rules! default_stochastic_deterministic_semantics {
     ($t:ident, $s:ident) => {
-        impl $crate::semantics::stochastic_deterministic_semantics::stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics for $t {
+        impl $crate::semantics::StochasticDeterministicSemantics for $t {
             type DetState = PMarking<$s>;
 
             fn get_deterministic_initial_state(&self) -> Result<Option<Self::DetState>> {
                 let mut result = Self::DetState {
                     hash: 0,
-                    p_marking: HashMap::new(),
+                    p_marking: HashMap::default(),
                     termination_probability: Fraction::zero(),
                     silent_livelock_probability: Fraction::zero(),
-                    activity_2_p_markings: HashMap::new(),
-                    activity_2_probability: HashMap::new(),
+                    activity_2_p_markings: HashMap::default(),
+                    activity_2_probability: HashMap::default(),
                 };
                 let initial_state = <Self as UnboundedSemantics>::get_initial_state(self)
                     .unwrap()
@@ -68,8 +283,8 @@ macro_rules! default_stochastic_deterministic_semantics {
                     p_marking: state.activity_2_p_markings.get(&activity).unwrap().clone(),
                     termination_probability: Fraction::zero(),
                     silent_livelock_probability: Fraction::zero(),
-                    activity_2_p_markings: HashMap::new(),
-                    activity_2_probability: HashMap::new(),
+                    activity_2_p_markings: HashMap::default(),
+                    activity_2_probability: HashMap::default(),
                 };
 
                 self.compute_next(&mut result)?;
@@ -193,7 +408,7 @@ macro_rules! default_stochastic_deterministic_semantics {
                                         x.get_mut().insert(marking, probability);
                                     }
                                     Entry::Vacant(x) => {
-                                        let mut map = HashMap::new();
+                                        let mut map = HashMap::default();
                                         map.insert(marking, probability);
                                         x.insert(map);
                                     }
@@ -329,102 +544,33 @@ macro_rules! default_stochastic_deterministic_semantics {
     };
 }
 
-default_stochastic_deterministic_semantics!(StochasticLabelledPetriNet, LPNMarking);
-default_stochastic_deterministic_semantics!(StochasticProcessTree, TreeMarking);
-default_stochastic_deterministic_semantics!(StochasticDirectlyFollowsModel, AutomatonState);
-default_stochastic_deterministic_semantics!(
-    StochasticNondeterministicFiniteAutomaton,
-    AutomatonState
-);
+    default_stochastic_deterministic_semantics!(StochasticLabelledPetriNet, LPNMarking);
+    default_stochastic_deterministic_semantics!(StochasticProcessTree, TreeMarking);
+    default_stochastic_deterministic_semantics!(StochasticDirectlyFollowsModel, AutomatonState);
+    default_stochastic_deterministic_semantics!(
+        StochasticNondeterministicFiniteAutomaton,
+        AutomatonState
+    );
 
-/**
- * Idea: as the computation of next p-states is expensive, it is performed once, and stored in this p-marking struct.
- * That is, this struct also contains the -next- p-markings.
- */
-#[derive(Clone)]
-pub struct PMarking<S>
-where
-    S: Displayable,
-{
-    hash: u64,
-    pub p_marking: HashMap<S, Fraction>,
-    pub termination_probability: Fraction,
-    pub silent_livelock_probability: Fraction,
-    pub activity_2_p_markings: HashMap<Activity, HashMap<S, Fraction>>, //next-activity cache
-    pub activity_2_probability: HashMap<Activity, Fraction>,            //next-activity cache
-}
-
-impl<S: Displayable> PMarking<S> {
-    pub fn compute_hash(&mut self) {
-        let mut pairs: Vec<_> = self.p_marking.iter().collect();
-        pairs.sort_by_key(|i| i.1);
-
-        let mut h = DefaultHasher::new();
-        for (state, probability) in pairs {
-            state.hash(&mut h);
-            probability.hash(&mut h);
-        }
-        self.hash = h.finish();
+    #[derive(Clone, Hash, Eq, PartialEq, Debug, Display)]
+    enum MarkovMarking<S: Displayable> {
+        ReachableWithSilentTransitions(S),
+        AfterExecutingActivity(S, Activity),
+        Final(S),
+        SilentLiveLock(),
     }
+
+    impl<S: Displayable> Displayable for MarkovMarking<S> {}
 }
-
-impl<S: Displayable> Hash for PMarking<S> {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        self.hash.hash(state);
-    }
-}
-
-impl<S: Displayable> Eq for PMarking<S> {}
-
-impl<S: Displayable> PartialEq for PMarking<S> {
-    fn eq(&self, other: &Self) -> bool {
-        self.hash == other.hash && self.p_marking == other.p_marking
-    }
-}
-
-impl<S: Displayable> fmt::Display for PMarking<S> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "p-marking of size {}", self.p_marking.len())
-    }
-}
-
-impl<S: Displayable> Debug for PMarking<S> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        for (i, (marking, probability)) in self.p_marking.iter().enumerate() {
-            //code for convergence test (not for production)
-            // if !marking.debug().is_empty() {
-            //     write!(f, "{:.8}", probability)?;
-            // }
-
-            write!(f, "{} p={}", marking, probability)?;
-            if i < self.p_marking.len() - 1 {
-                write!(f, ", ")?;
-            }
-        }
-        write!(f, "")
-    }
-}
-
-impl<S: Displayable> Displayable for PMarking<S> {}
-
-#[derive(Clone, Hash, Eq, PartialEq, Debug, Display)]
-enum MarkovMarking<S: Displayable> {
-    ReachableWithSilentTransitions(S),
-    AfterExecutingActivity(S, Activity),
-    Final(S),
-    SilentLiveLock(),
-}
-
-impl<S: Displayable> Displayable for MarkovMarking<S> {}
 
 #[cfg(test)]
 mod tests {
+    use crate::semantics::StochasticDeterministicSemantics;
     use ebi_objects::{
         ebi_arithmetic::{Fraction, Zero},
         HasActivityKey, StochasticLabelledPetriNet,
     };
     use std::fs;
-use crate::semantics::stochastic_deterministic_semantics::stochastic_deterministic_semantics_trait::StochasticDeterministicSemantics;
 
     #[test]
     fn deterministic_semantics() {

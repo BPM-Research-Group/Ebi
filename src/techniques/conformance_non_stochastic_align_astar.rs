@@ -1,7 +1,7 @@
 use crate::{
     ebi_framework::{Displayable, EbiCommand},
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage, EbiTraitSemantics},
-    semantics::{FiniteStochasticLanguageSemantics, UnboundedSemantics},
+    semantics::UnboundedSemantics,
     techniques::conformance_non_stochastic_align::ConformanceNonStochasticAlign,
 };
 use ebi_objects::{
@@ -38,6 +38,7 @@ impl ConformanceNonStochasticAlign for EbiTraitSemantics {
             EbiTraitSemantics::TreeMarking(sem) => sem.align_language(log),
             EbiTraitSemantics::BPMNMarking(sem) => sem.align_language(log),
             EbiTraitSemantics::FspolangMarking(sem) => sem.align_language(log),
+            EbiTraitSemantics::LangState(sem) => sem.align_language(log),
         }
     }
 
@@ -52,6 +53,7 @@ impl ConformanceNonStochasticAlign for EbiTraitSemantics {
             EbiTraitSemantics::TreeMarking(sem) => sem.align_stochastic_language(log),
             EbiTraitSemantics::BPMNMarking(sem) => sem.align_stochastic_language(log),
             EbiTraitSemantics::FspolangMarking(sem) => sem.align_stochastic_language(log),
+            EbiTraitSemantics::LangState(sem) => sem.align_stochastic_language(log),
         }
     }
 
@@ -63,6 +65,7 @@ impl ConformanceNonStochasticAlign for EbiTraitSemantics {
             EbiTraitSemantics::TreeMarking(sem) => sem.align_trace(trace),
             EbiTraitSemantics::BPMNMarking(sem) => sem.align_trace(trace),
             EbiTraitSemantics::FspolangMarking(sem) => sem.align_trace(trace),
+            EbiTraitSemantics::LangState(sem) => sem.align_trace(trace),
         }
     }
 }
@@ -518,24 +521,6 @@ impl AlignmentHeuristics for DeterministicFiniteAutomaton {
     }
 }
 
-impl AlignmentHeuristics for FiniteStochasticLanguageSemantics {
-    type AliState = usize;
-
-    fn initialise_alignment_heuristic_cache(&self) -> Vec<Vec<usize>> {
-        vec![]
-    }
-
-    fn underestimate_cost_to_final_synchronous_state(
-        &self,
-        _: &[Activity],
-        _: &usize,
-        _: &usize,
-        _: &[Vec<usize>],
-    ) -> usize {
-        0
-    }
-}
-
 impl AlignmentHeuristics for FiniteStochasticPartiallyOrderedLanguage {
     type AliState = FspolangMarking;
 
@@ -790,15 +775,15 @@ mod tests {
         let alignment = semantics.align_language(lang).unwrap();
 
         let correct_1 = vec![
-            Move::ModelMove {
-                activity: a,
-                transition: 1,
-            },
+            Move::SilentMove { transition: 2 },
             Move::SynchronousMove {
                 activity: b,
-                transition: 2,
+                transition: 0,
             },
-            Move::SilentMove { transition: 0 },
+            Move::ModelMove {
+                activity: a,
+                transition: 0,
+            },
             Move::LogMove { activity: b },
         ]; //other options may be valid, please check semantically when this fails
         let correct_2 = vec![
@@ -813,33 +798,37 @@ mod tests {
             Move::SilentMove { transition: 0 },
             Move::LogMove { activity: b },
         ]; //other options may be valid, please check semantically when this fails
-        assert!(*alignment.get(0).unwrap() == correct_1 || *alignment.get(0).unwrap() == correct_2);
+        assert!(
+            *alignment.get(0).unwrap() == correct_1 || *alignment.get(0).unwrap() == correct_2,
+            "{:?}",
+            alignment.get(0).unwrap()
+        );
     }
 
     #[test]
     fn align_lang_lang() {
         let fin1 = fs::read_to_string("testfiles/aa-ab-ba.lang").unwrap();
-        let sdfa = fin1.parse::<FiniteLanguage>().unwrap();
-        let mut semantics = sdfa.to_semantics_trait();
+        let lang1 = fin1.parse::<FiniteLanguage>().unwrap();
+        let mut semantics = lang1.to_semantics_trait();
 
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
-        let lang = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
+        let lang2 = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
 
         let a = semantics.activity_key_mut().label_to_activity("a");
         let b = semantics.activity_key_mut().label_to_activity("b");
 
-        let alignment = semantics.align_language(lang).unwrap();
+        let alignment = semantics.align_language(lang2).unwrap();
 
         let correct_1 = vec![
+            Move::SilentMove { transition: 2 },
             Move::SynchronousMove {
                 activity: b,
-                transition: 1,
+                transition: 0,
             },
             Move::ModelMove {
                 activity: a,
-                transition: 2,
+                transition: 0,
             },
-            Move::SilentMove { transition: 5 },
             Move::LogMove { activity: b },
         ]; //other options may be valid, please check semantically when this fails
 

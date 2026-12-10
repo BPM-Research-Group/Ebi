@@ -29,56 +29,92 @@
 /// This module contains the command hierarchy.
 ///
 /// Implementations of algorithms can be found in the [crate::techniques] module.
+///
+/// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
 pub mod ebi_commands {
     /// Analyse a stochastic language.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_analyse;
 
     /// Analyse a language without considering its stochastic perspective.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_analyse_non_stochastic;
 
     /// Compute associations between a process and other aspects.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_association;
 
     /// Check the conformance of two stochastic languages.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_conformance;
 
     /// Compute conformance without considering a stochastic perspective.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_conformance_non_stochastic;
 
     /// Convert an object into something else.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_convert;
 
     /// Discover a stochastic process model.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_discover;
 
     /// Discover a non-stochastic process model.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_discover_non_stochastic;
 
     /// Filter an object.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_filter;
 
     /// Show information about an object.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_info;
 
     /// Print things on Ebi.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_itself;
 
     /// Compute the probability of a trace or specification on the model.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_probability;
 
     /// Reduce a process model language-equivalently.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_reduce;
 
     /// Draw traces randomly from a model or an event log.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_sample;
 
     /// Test a hypothesis.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_test;
 
     /// Attempt to parse any file supported by Ebi.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_validate;
 
     /// Visualse an object.
+    ///
+    /// If you're looking for a way to call algorithms from Rust, check [crate::techniques].
     pub mod ebi_command_visualise;
 }
 
@@ -288,31 +324,19 @@ pub mod python {
 /// This module contains code that defines the behaviour of objects, if that is not included in the [ebi_objects] crate.
 pub mod semantics {
     mod bounded_semantics;
-    mod finite_stochastic_language_semantics;
-    pub mod follower_semantics;
+    mod follower_semantics;
+    mod stochastic_deterministic_semantics;
+    mod stochastic_partially_ordered_semantics;
+    mod stochastic_semantics;
     mod unbounded_semantics;
-    pub mod stochastic_deterministic_semantics {
-        pub mod deterministic_semantics_for_stochastic_semantics;
-        pub mod stochastic_deterministic_finite_automaton_deterministic;
-        pub mod stochastic_deterministic_semantics_trait;
-    }
-    pub mod stochastic_partially_ordered_semantics {
-        pub mod stochastic_partially_ordered_semantics_trait;
-        pub mod stochastic_process_tree_stochastic_partially_ordered_semantics;
-    }
-    pub mod stochastic_semantics {
-        pub mod directly_follows_graph_stochastic_semantics;
-        pub mod finite_stochastic_language_semantics;
-        pub mod stochastic_deterministic_finite_automaton_semantics;
-        pub mod stochastic_directly_follows_model_semantics;
-        pub mod stochastic_labelled_petri_net_semantics;
-        pub mod stochastic_nondeterministic_finite_automaton_semantics;
-        pub mod stochastic_process_tree_semantics;
-        pub mod stochastic_semantics_trait;
-    }
 
     pub use bounded_semantics::BoundedSemantics;
-    pub use finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics;
+    pub use follower_semantics::FollowerSemantics;
+    pub use stochastic_deterministic_semantics::{
+        pmarking::PMarking, StochasticDeterministicSemantics,
+    };
+    pub use stochastic_partially_ordered_semantics::StochasticPartiallyOrderedSemantics;
+    pub use stochastic_semantics::StochasticSemantics;
     pub use unbounded_semantics::UnboundedSemantics;
 }
 
@@ -461,6 +485,7 @@ pub mod techniques {
     pub use conformance_jensen_shannon::ConformanceJensenShannon;
     pub use conformance_markovian::{ConformanceMarkovian, DistanceMeasure};
     pub use conformance_non_stochastic_align::ConformanceNonStochasticAlign;
+    pub use conformance_non_stochastic_align::ValidateAlignments;
     pub(crate) use conformance_non_stochastic_align_astar::AlignmentHeuristics;
     pub use conformance_non_stochastic_align_process_tree::ProcessTreeAligner;
     pub use conformance_non_stochastic_escaping_edges_precision::ConformanceNonStochasticEscapingEdgesPrecision;

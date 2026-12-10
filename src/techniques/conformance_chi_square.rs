@@ -1,6 +1,6 @@
 use crate::{
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
-    semantics::follower_semantics::FollowerSemantics,
+    semantics::FollowerSemantics,
 };
 use ebi_objects::{
     anyhow::Result,

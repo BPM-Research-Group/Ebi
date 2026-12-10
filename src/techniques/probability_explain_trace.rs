@@ -1,6 +1,6 @@
 use crate::{
     ebi_framework::Displayable, ebi_traits::EbiTraitStochasticSemantics,
-    semantics::stochastic_semantics::stochastic_semantics_trait::StochasticSemantics,
+    semantics::StochasticSemantics,
     techniques::conformance_non_stochastic_align_astar::transform_alignment,
 };
 use ebi_objects::{
@@ -93,6 +93,7 @@ impl ProbabilityExplainTrace for EbiTraitStochasticSemantics {
             EbiTraitStochasticSemantics::AutomatonState(sem) => sem.explain_trace(trace, balance),
             EbiTraitStochasticSemantics::Marking(sem) => sem.explain_trace(trace, balance),
             EbiTraitStochasticSemantics::TreeMarking(sem) => sem.explain_trace(trace, balance),
+            EbiTraitStochasticSemantics::LangState(sem) => sem.explain_trace(trace, balance),
         }
     }
 }

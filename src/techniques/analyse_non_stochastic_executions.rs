@@ -48,6 +48,7 @@ impl AnalyseNonStochasticFindExecutions for EbiTraitSemantics {
             EbiTraitSemantics::TreeMarking(sem) => sem.find_executions(log),
             EbiTraitSemantics::BPMNMarking(sem) => sem.find_executions(log),
             EbiTraitSemantics::FspolangMarking(sem) => sem.find_executions(log),
+            EbiTraitSemantics::LangState(sem) => sem.find_executions(log),
         }
     }
 }

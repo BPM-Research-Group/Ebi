@@ -39,6 +39,7 @@ pub const EBI_ANALYSE: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Find all traces of a stochastic model.
 pub const EBI_ANALYSE_ALL: EbiCommand = EbiCommand::Command {
     name_short: "all",
     name_long: Some("all-traces"),
@@ -80,6 +81,7 @@ pub const EBI_ANALYSE_ALL: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage),
 };
 
+/// Returns which trace attribute values correspond with the largest behavioural differences.
 pub const EBI_ANALYSE_COHORT_ANALYSIS: EbiCommand = EbiCommand::Command {
     name_short: "ca",
     name_long: Some("cohort-analysis"),
@@ -116,6 +118,7 @@ pub const EBI_ANALYSE_COHORT_ANALYSIS: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::String,
 };
 
+/// Estimate the completeness of an event log using species discovery.
 pub const EBI_ANALYSE_COMPLETENESS: EbiCommand = EbiCommand::Command {
     name_short: "comp",
     name_long: Some("completeness"),
@@ -137,6 +140,7 @@ pub const EBI_ANALYSE_COMPLETENESS: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Find the most-likely traces that together cover a minimum probability.
 pub const EBI_ANALYSE_COVERAGE: EbiCommand = EbiCommand::Command {
     name_short: "cov", 
     name_long: Some("coverage"), 
@@ -171,6 +175,7 @@ The computation may not terminate if the model has non-decreasing livelocks, or 
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage)
 };
 
+/// The number of edges that differ between two directly follows graphs.
 pub const EBI_ANALYSE_DIRECTLY_FOLLOWS_EDGE_DIFFERENCE: EbiCommand = EbiCommand::Command {
     name_short: "dfgedi",
     name_long: Some("directly-follows-edge-difference"),
@@ -196,6 +201,7 @@ pub const EBI_ANALYSE_DIRECTLY_FOLLOWS_EDGE_DIFFERENCE: EbiCommand = EbiCommand:
     output_type: &EbiOutputType::Fraction,
 };
 
+/// The number of edges that differ between two directly follows graphs, ignoring frequencies.
 pub const EBI_ANALYSE_DIRECTLY_FOLLOWS_EDGE_DIFFERENCE_NO_FREQUENCIES: EbiCommand =
     EbiCommand::Command {
         name_short: "dfgedi-nf",
@@ -222,6 +228,7 @@ pub const EBI_ANALYSE_DIRECTLY_FOLLOWS_EDGE_DIFFERENCE_NO_FREQUENCIES: EbiComman
         output_type: &EbiOutputType::Fraction,
     };
 
+/// Computes the entropy of the object.
 pub const EBI_ANALYSE_ENTROPY: EbiCommand = EbiCommand::Command {
     name_short: "en",
     name_long: Some("entropy"),
@@ -262,6 +269,7 @@ pub const EBI_ANALYSE_ENTROPY: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::LogPolynomial,
 };
 
+/// Find all traces that have a given minimum probability.
 pub const EBI_ANALYSE_MINPROB: EbiCommand = EbiCommand::Command {
     name_short: "minprob", 
     name_long: Some("minimum-probability-traces"), 
@@ -288,6 +296,7 @@ The computation may not terminate if the model is unbounded and this unboundedne
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage)
 };
 
+/// Find the traces with the highest probabilities.
 pub const EBI_ANALYSE_MOSTLIKELY: EbiCommand = EbiCommand::Command {
     name_short: "mostlikely", 
     name_long: Some("most-likely-traces"), 
@@ -322,6 +331,7 @@ Computation is more efficient for an object with a finite stochastic language.")
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage)
 };
 
+/// Find the traces with the least distance to the other traces.
 pub const EBI_ANALYSE_MEDOID: EbiCommand = EbiCommand::Command {
     name_short: "med", 
     name_long: Some("medoid"),
@@ -346,6 +356,7 @@ If there are more than one such trace, an arbitrary one is returned."),
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteLanguage)
 };
 
+/// Find a trace with the highest probability in a stochastic model.
 pub const EBI_ANALYSE_MODE: EbiCommand = EbiCommand::Command {
     name_short: "mode", 
     name_long: None,
@@ -379,6 +390,7 @@ Computation is more efficient for a model with a finite stochastic language."),
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage)
 };
 
+/// Compute the diversity of a stochastic language. That is, the average distance between two arbitrary traces in the language.
 pub const EBI_ANALYSE_VARIETY: EbiCommand = EbiCommand::Command {
     name_short: "div",
     name_long: Some("diversity"),

@@ -9,6 +9,7 @@ use crate::{
 use ebi_objects::anyhow::{anyhow, Context};
 use std::io::Write;
 
+/// The default number of samples.
 pub const DEFAULT_NUMBER_OF_SAMPLES: usize = 500;
 
 /// Compute associations between a process and other aspects.
@@ -20,6 +21,7 @@ pub const EBI_ASSOCIATION: EbiCommand = EbiCommand::Group {
     children: &[&EBI_ASSOCIATION_ATTRIBUTE, &EBI_ASSOCIATION_ATTRIBUTES],
 };
 
+/// Compute the association between the process and a trace attribute.
 pub const EBI_ASSOCIATION_ATTRIBUTE: EbiCommand = EbiCommand::Command {
     name_short: "att",
     name_long: Some("trace-attribute"),
@@ -70,6 +72,7 @@ pub const EBI_ASSOCIATION_ATTRIBUTE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ContainsRoot,
 };
 
+/// Compute the association between the process and trace attributes.
 pub const EBI_ASSOCIATION_ATTRIBUTES: EbiCommand = EbiCommand::Command {
     name_short: "atts",
     name_long: Some("all-trace-attributes"),

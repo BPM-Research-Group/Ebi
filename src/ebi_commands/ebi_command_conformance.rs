@@ -44,6 +44,7 @@ pub const EBI_CONFORMANCE: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Compute unit-earth movers' stochastic conformance.
 pub const EBI_CONFORMANCE_UEMSC: EbiCommand = EbiCommand::Command {
     name_short: "uemsc",
     name_long: Some("unit-earth-movers"),

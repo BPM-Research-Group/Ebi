@@ -301,7 +301,7 @@ impl PartialEq for TestInput {
 #[cfg(test)]
 mod tests {
     use super::{test_file_path, TestInput, TEST_FILES_DIRECTORY};
-    use crate::ebi_framework::ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS};
+    use crate::ebi_framework::{EbiFileHandler, EBI_FILE_HANDLERS};
     use std::{
         fs::{self, File},
         str::FromStr,
