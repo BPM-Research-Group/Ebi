@@ -1,5 +1,5 @@
 use ebi_objects::{
-    AutomatonState, FspolangMarking, LPNMarking, LangState, TreeMarking, ebi_bpmn::BPMNMarking,
+    ebi_bpmn::BPMNMarking, AutomatonState, FspolangMarking, LPNMarking, LangState, TreeMarking,
 };
 use std::{
     fmt::{Debug, Display},

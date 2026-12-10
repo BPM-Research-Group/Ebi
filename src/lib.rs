@@ -311,9 +311,9 @@ pub mod semantics {
         pub mod stochastic_semantics_trait;
     }
 
+    pub use bounded_semantics::BoundedSemantics;
     pub use finite_stochastic_language_semantics::FiniteStochasticLanguageSemantics;
     pub use unbounded_semantics::UnboundedSemantics;
-    pub use bounded_semantics::BoundedSemantics;
 }
 
 /// Ebi can be used through a surface, such as as a Python or Javascript library.
