@@ -5,7 +5,11 @@
 #
 name: Release PyPi
 
-on: workflow_dispatch
+on: 
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: read
