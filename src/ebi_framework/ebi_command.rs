@@ -109,7 +109,7 @@ pub enum EbiCommand {
         /// If set to true, Ebi will use exact arithmetic by default, but allow the user to disable it. If false, the command will only be available in approximate mode.
         exact_arithmetic: bool,
 
-        /// For each input parameter, the [EbiInputType]s that are accepted. 
+        /// For each input parameter, the [EbiInputType]s that are accepted.
         input_types: &'static [&'static [&'static EbiInputType]],
 
         /// The names (e.g. `<SALI>`) of the inputs.
@@ -119,12 +119,12 @@ pub enum EbiCommand {
         input_helps: &'static [&'static str],
 
         /// The actual command.
-        /// 
+        ///
         /// `cli_matches` is `None`, unless `cli_command` is set to Some(_).
         execute: fn(inputs: Vec<EbiInput>, cli_matches: Option<&ArgMatches>) -> Result<EbiOutput>,
 
         /// The output type that will be returned.
-        /// 
+        ///
         /// Ebi performs checks whether the declared output type is returned and may throw an error if a different output is returned.
         output_type: &'static EbiOutputType,
     },

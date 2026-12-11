@@ -26,7 +26,7 @@ pub const EBI_STOCHASTIC_DETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = EbiFil
     article: "a",
     file_extension: "sdfa",
     is_binary: false,
-    format_specification: StochasticDeterministicFiniteAutomaton::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: StochasticDeterministicFiniteAutomaton::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(StochasticDeterministicFiniteAutomaton::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

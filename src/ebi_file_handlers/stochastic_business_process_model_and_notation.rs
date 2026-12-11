@@ -20,7 +20,7 @@ pub const EBI_STOCHASTIC_BUSINESS_PROCESS_MODEL_AND_NOTATION: EbiFileHandler = E
     article: "a",
     file_extension: "sbpmn",
     is_binary: false,
-    format_specification:
+    format_specification_latex:
         StochasticBusinessProcessModelAndNotation::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(StochasticBusinessProcessModelAndNotation::validate),
     trait_importers: &[

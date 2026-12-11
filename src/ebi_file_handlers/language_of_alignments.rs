@@ -12,7 +12,7 @@ pub const EBI_LANGUAGE_OF_ALIGNMENTS: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "ali",
     is_binary: false,
-    format_specification: LanguageOfAlignments::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: LanguageOfAlignments::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(LanguageOfAlignments::validate),
     trait_importers: &[EbiTraitImporter::Activities(
         LanguageOfAlignments::import_as_activities_trait,

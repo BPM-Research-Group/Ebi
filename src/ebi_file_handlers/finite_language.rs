@@ -22,7 +22,7 @@ pub const EBI_FINITE_LANGUAGE: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "lang",
     is_binary: false,
-    format_specification: FiniteLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: FiniteLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(FiniteLanguage::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

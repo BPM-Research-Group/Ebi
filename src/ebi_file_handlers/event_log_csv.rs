@@ -26,7 +26,7 @@ pub const EBI_EVENT_LOG_CSV: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "csv",
     is_binary: false,
-    format_specification: EventLogCsv::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: EventLogCsv::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(EventLogCsv::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

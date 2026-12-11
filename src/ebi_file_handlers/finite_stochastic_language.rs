@@ -27,7 +27,7 @@ pub const EBI_FINITE_STOCHASTIC_LANGUAGE: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "slang",
     is_binary: false,
-    format_specification: FiniteStochasticLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: FiniteStochasticLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(FiniteStochasticLanguage::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

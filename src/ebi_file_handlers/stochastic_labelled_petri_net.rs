@@ -26,7 +26,7 @@ pub const EBI_STOCHASTIC_LABELLED_PETRI_NET: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "slpn",
     is_binary: false,
-    format_specification: StochasticLabelledPetriNet::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: StochasticLabelledPetriNet::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(StochasticLabelledPetriNet::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

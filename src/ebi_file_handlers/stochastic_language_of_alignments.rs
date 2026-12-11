@@ -17,7 +17,7 @@ pub const EBI_STOCHASTIC_LANGUAGE_OF_ALIGNMENTS: EbiFileHandler = EbiFileHandler
     article: "a",
     file_extension: "sali",
     is_binary: false,
-    format_specification: StochasticLanguageOfAlignments::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: StochasticLanguageOfAlignments::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(StochasticLanguageOfAlignments::validate),
     trait_importers: &[EbiTraitImporter::Activities(
         StochasticLanguageOfAlignments::import_as_activities_trait,

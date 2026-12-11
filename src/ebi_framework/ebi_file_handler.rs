@@ -72,14 +72,22 @@ pub const EBI_FILE_HANDLERS: &[EbiFileHandler] = &[
 /// A struct with fields that specify how Ebi can import and export a file format.
 #[derive(Clone, Debug)]
 pub struct EbiFileHandler {
+    /// The name of the file type.
     pub name: &'static str,
-    pub article: &'static str, //a or an
+
+    /// The article with the name of the file type (`a` or `an`).
+    pub article: &'static str,
+
+    /// The file extension of the file format (without period).
     pub file_extension: &'static str,
 
-    /// Indicates whether the file format is binary.
+    /// Indicates whether the file format is to be written as a binary (`true`) or as a [String] (`false`).
     pub is_binary: bool,
 
-    pub format_specification: &'static str,
+    /// A human-readable format specification in Latex format.
+    pub format_specification_latex: &'static str,
+
+    /// A function that attempts to parse the format.
     pub validator: Option<fn(&mut dyn BufRead) -> Result<()>>,
 
     /// This file format can be imported as the given traits.
@@ -103,11 +111,14 @@ pub struct EbiFileHandler {
     /// This file format can be exported to from the given objects.
     /// The order matters, because if multiple file handlers can export an object, the one that mentions the object earliest is preferred.
     pub object_exporters_fallible: &'static [EbiObjectExporter],
+
+    /// Java importers and exporters.
     pub java_object_handlers: &'static [JavaObjectHandler],
 }
 
 impl EbiFileHandler {
-    pub fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
+    /// Returns commands to which this file type can be an input (fallible importers excluded).
+    pub fn get_consuming_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
         let mut result = BTreeSet::new();
 
         for importer in self.trait_importers {
@@ -123,6 +134,7 @@ impl EbiFileHandler {
         result
     }
 
+    /// Returns commands of which this file type can be the output.
     pub fn get_producing_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
         //get objects that can export to this file handler
         let mut objects = vec![];
@@ -147,6 +159,7 @@ impl EbiFileHandler {
         result
     }
 
+    /// Returns whether the `object_type` could result from importing this file type.
     pub fn can_import_as_object(&self, object_type: &EbiObjectType) -> Tri {
         for importer in self.object_importers {
             if importer.get_type() == *object_type {
@@ -161,6 +174,7 @@ impl EbiFileHandler {
         Tri::No
     }
 
+    /// Returns whether the trait could result from importing this file type.
     pub fn can_import_as_trait(&self, trait_type: &EbiTrait) -> bool {
         for importer in self.trait_importers {
             if importer.get_trait() == *trait_type {
@@ -170,6 +184,7 @@ impl EbiFileHandler {
         false
     }
 
+    /// Returns whether the `object_type` could be exported as this file type.
     pub fn can_export_as_object(&self, object_type: &EbiObjectType) -> Tri {
         for exporter in self.object_exporters {
             if exporter.get_type() == *object_type {
@@ -184,6 +199,7 @@ impl EbiFileHandler {
         Tri::No
     }
 
+    /// Returns all [ImporterParameter]s that this file type may need.
     pub fn get_importer_parameters(&self) -> BTreeSet<&'static ImporterParameter> {
         let mut result = BTreeSet::new();
         for importer in self.object_importers {
@@ -200,7 +216,7 @@ impl EbiFileHandler {
         if let Some(validator) = self.validator {
             (validator)(reader.get()?.as_mut())
         } else {
-            Err(anyhow!("file hanlder {} does not have a validator", self))
+            Err(anyhow!("File hanlder {} does not have a validator.", self))
         }
     }
 }

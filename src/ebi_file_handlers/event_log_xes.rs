@@ -33,7 +33,7 @@ pub const EBI_EVENT_LOG_XES: EbiFileHandler = EbiFileHandler {
     article: "an",
     file_extension: "xes",
     is_binary: false,
-    format_specification: EventLogXes::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: EventLogXes::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(EventLog::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

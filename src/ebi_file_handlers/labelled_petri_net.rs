@@ -22,7 +22,7 @@ pub const EBI_LABELLED_PETRI_NET: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "lpn",
     is_binary: false,
-    format_specification: LabelledPetriNet::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: LabelledPetriNet::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(LabelledPetriNet::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

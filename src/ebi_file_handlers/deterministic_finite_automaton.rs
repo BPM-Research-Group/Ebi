@@ -20,7 +20,7 @@ pub const EBI_DETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "dfa",
     is_binary: false,
-    format_specification: DeterministicFiniteAutomaton::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: DeterministicFiniteAutomaton::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(DeterministicFiniteAutomaton::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

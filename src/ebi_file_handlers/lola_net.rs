@@ -12,7 +12,7 @@ pub const EBI_LOLA_NET: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "lola",
     is_binary: false,
-    format_specification: LolaNet::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: LolaNet::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(LolaNet::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

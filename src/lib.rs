@@ -8,7 +8,7 @@
 #![deny(rustdoc::private_intra_doc_links)]
 #![deny(rustdoc::invalid_html_tags)]
 #![deny(rustdoc::bare_urls)]
-#![warn(missing_docs)]
+// #![warn(missing_docs)]
 #![cfg_attr(not(doctest), doc = include_str!("../README.md"))]
 
 //! ## Sister crates

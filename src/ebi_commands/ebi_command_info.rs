@@ -40,7 +40,7 @@ pub const EBI_INFO: EbiCommand = EbiCommand::Command {
             object.info(&mut f)?;
 
             //show applicable commands
-            let commands = file_handler.get_applicable_commands();
+            let commands = file_handler.get_consuming_commands();
             let mut paths = if commands.len() > 31 {
                 commands
                     .iter()

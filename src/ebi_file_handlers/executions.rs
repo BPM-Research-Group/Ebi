@@ -13,7 +13,7 @@ pub const EBI_EXECUTIONS: EbiFileHandler = EbiFileHandler {
     article: "an",
     file_extension: "exs",
     is_binary: false,
-    format_specification: Executions::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: Executions::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(Executions::validate),
     trait_importers: &[EbiTraitImporter::Activities(
         Executions::import_as_activities_trait,

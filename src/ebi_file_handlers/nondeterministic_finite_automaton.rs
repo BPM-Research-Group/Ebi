@@ -19,7 +19,7 @@ pub const EBI_NONDETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = EbiFileHandler
     article: "a",
     file_extension: "nfa",
     is_binary: false,
-    format_specification: NondeterministicFiniteAutomaton::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: NondeterministicFiniteAutomaton::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(NondeterministicFiniteAutomaton::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

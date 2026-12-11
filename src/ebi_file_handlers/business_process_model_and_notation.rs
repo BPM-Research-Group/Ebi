@@ -16,7 +16,7 @@ pub const EBI_BUSINESS_PROCESS_MODEL_AND_NOTATION: EbiFileHandler = EbiFileHandl
     article: "a",
     file_extension: "bpmn",
     is_binary: false,
-    format_specification: BusinessProcessModelAndNotation::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: BusinessProcessModelAndNotation::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(BusinessProcessModelAndNotation::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

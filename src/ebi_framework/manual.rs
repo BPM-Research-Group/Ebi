@@ -105,7 +105,7 @@ pub(crate) fn manual() -> Result<EbiOutput> {
                     .join(", ")
             )
         )?;
-        writeln!(f, "\\subsection*{{Input to commands}} {}", or_none(&file_handler.get_applicable_commands().iter().map(
+        writeln!(f, "\\subsection*{{Input to commands}} {}", or_none(&file_handler.get_consuming_commands().iter().map(
             |path| format!("\\null\\qquad\\hyperref[command:{}]{{\\texttt{{{}}}}} (\\cref{{command:{}}})", EbiCommand::path_to_string(path), EbiCommand::path_to_string(path), EbiCommand::path_to_string(path)))
             .collect::<Vec<_>>().join("\\\\")))?;
 
@@ -159,7 +159,7 @@ pub(crate) fn manual() -> Result<EbiOutput> {
         writeln!(
             f,
             "\\subsection*{{File format specification}}{}",
-            file_handler.format_specification
+            file_handler.format_specification_latex
         )?;
     }
     writeln!(f, "}}")?;

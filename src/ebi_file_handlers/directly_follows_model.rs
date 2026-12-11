@@ -20,7 +20,7 @@ pub const EBI_DIRECTLY_FOLLOWS_MODEL: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "dfm",
     is_binary: false,
-    format_specification: DirectlyFollowsModel::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: DirectlyFollowsModel::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(DirectlyFollowsModel::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

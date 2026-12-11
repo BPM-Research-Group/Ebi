@@ -25,7 +25,7 @@ pub const EBI_EVENT_LOG_PYTHON: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "pel",
     is_binary: true,
-    format_specification: EventLogPython::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: EventLogPython::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: None,
     trait_importers: &[
         EbiTraitImporter::Activities(

@@ -27,7 +27,7 @@ pub const EBI_STOCHASTIC_DIRECTLY_FOLLOWS_MODEL: EbiFileHandler = EbiFileHandler
     article: "a",
     file_extension: "sdfm",
     is_binary: false,
-    format_specification: StochasticDirectlyFollowsModel::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: StochasticDirectlyFollowsModel::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(StochasticDirectlyFollowsModel::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

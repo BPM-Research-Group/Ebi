@@ -27,7 +27,7 @@ pub const EBI_EVENT_LOG_OCEL: EbiFileHandler = EbiFileHandler {
     article: "an",
     file_extension: "ocel",
     is_binary: false,
-    format_specification: EventLogOcel::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: EventLogOcel::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(EventLogOcel::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

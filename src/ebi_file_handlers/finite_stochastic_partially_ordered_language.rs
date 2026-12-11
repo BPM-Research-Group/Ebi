@@ -16,7 +16,7 @@ pub const EBI_FINITE_STOCHASTIC_PARTIALLY_ORDERED_LANGUAGE: EbiFileHandler = Ebi
     article: "a",
     file_extension: "spolang",
     is_binary: false,
-    format_specification: FiniteStochasticPartiallyOrderedLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: FiniteStochasticPartiallyOrderedLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(FiniteStochasticPartiallyOrderedLanguage::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

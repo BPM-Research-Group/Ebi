@@ -24,7 +24,7 @@ pub const EBI_STOCHASTIC_NONDETERMINISTIC_FINITE_AUTOMATON: EbiFileHandler = Ebi
     article: "a",
     file_extension: "snfa",
     is_binary: false,
-    format_specification:
+    format_specification_latex:
         StochasticNondeterministicFiniteAutomaton::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(StochasticNondeterministicFiniteAutomaton::validate),
     trait_importers: &[

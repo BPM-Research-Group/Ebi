@@ -14,7 +14,7 @@ pub const EBI_PETRI_NET_MARKUP_LANGUAGE: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "pnml",
     is_binary: false,
-    format_specification: PetriNetMarkupLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: PetriNetMarkupLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(PetriNetMarkupLanguage::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

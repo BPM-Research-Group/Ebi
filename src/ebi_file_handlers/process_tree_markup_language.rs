@@ -19,7 +19,7 @@ pub const EBI_PROCESS_TREE_MARKUP_LANGUAGE: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "ptml",
     is_binary: false,
-    format_specification: ProcessTreeMarkupLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: ProcessTreeMarkupLanguage::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(ProcessTreeMarkupLanguage::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(

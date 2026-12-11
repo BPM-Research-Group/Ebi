@@ -28,7 +28,7 @@ pub const EBI_PROCESS_TREE: EbiFileHandler = EbiFileHandler {
     article: "a",
     file_extension: "ptree",
     is_binary: false,
-    format_specification: ProcessTree::FILE_FORMAT_SPECIFICATION_LATEX,
+    format_specification_latex: ProcessTree::FILE_FORMAT_SPECIFICATION_LATEX,
     validator: Some(<ProcessTree as Validate>::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(
