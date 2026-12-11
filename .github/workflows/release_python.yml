@@ -87,7 +87,7 @@ jobs:
         id: version
         run: |
           cargo install cargo-edit
-          VERS=${{ github.ref_name }}
+          VERS=${{ github.event_name == 'workflow_dispatch' && 'v0.0.0' || github.ref_name }}
           VERS="${VERS:1}"
           cargo set-version "$VERS"
           echo "version=$(echo $VERS)" >> $GITHUB_OUTPUT
@@ -130,7 +130,7 @@ jobs:
         id: version
         run: |
           cargo install cargo-edit
-          SET VERS=${{ github.ref_name }}
+          VERS=${{ github.event_name == 'workflow_dispatch' && 'v0.0.0' || github.ref_name }}
           SET VERS=%VERS:~1%
           cargo set-version %VERS%
       - name: autogen Ebi python files
@@ -175,7 +175,7 @@ jobs:
         id: version
         run: |
           cargo install cargo-edit
-          VERS=${{ github.ref_name }}
+          VERS=${{ github.event_name == 'workflow_dispatch' && 'v0.0.0' || github.ref_name }}
           VERS="${VERS:1}"
           cargo set-version "$VERS"
           echo "version=$(echo $VERS)" >> $GITHUB_OUTPUT
@@ -209,7 +209,7 @@ jobs:
         id: version
         run: |
           cargo install cargo-edit
-          VERS=${{ github.ref_name }}
+          VERS=${{ github.event_name == 'workflow_dispatch' && 'v0.0.0' || github.ref_name }}
           VERS="${VERS:1}"
           cargo set-version "$VERS"
           echo "version=$(echo $VERS)" >> $GITHUB_OUTPUT 
