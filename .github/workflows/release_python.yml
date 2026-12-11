@@ -128,11 +128,13 @@ jobs:
           architecture: ${{ matrix.platform.target }}
       - name: Update version number
         id: version
+        shell: bash
+        env:
+          REF_NAME: ${{ github.event_name == 'workflow_dispatch' && 'v0.0.0' || github.ref_name }}
         run: |
           cargo install cargo-edit
-          VERS=${{ github.event_name == 'workflow_dispatch' && 'v0.0.0' || github.ref_name }}
-          SET VERS=%VERS:~1%
-          cargo set-version %VERS%
+          VERS="${REF_NAME#v}"
+          cargo set-version "$VERS"
       - name: autogen Ebi python files
         run: cargo run --features surface_generation -- itself surface python -o src/python/python_module_autogen.rs  
       - name: Build wheels
