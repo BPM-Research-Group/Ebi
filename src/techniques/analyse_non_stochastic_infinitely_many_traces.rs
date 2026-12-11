@@ -107,6 +107,8 @@ mod lpn {
         ($t:ident) => {
             /// This implementation is incomplete: livelock checks, unbounded models and silent loops may cause issues.
             impl AnalyseNonStochasticHasInfinitelyManyTraces for $t {
+
+                /// This implementation is incomplete: livelock checks, unbounded models and silent loops may cause issues.
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     let mut graph = CycleGraphLPN::new();
                     let mut queue;

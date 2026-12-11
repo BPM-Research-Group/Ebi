@@ -75,6 +75,7 @@ macro_rules! lpn {
         impl AnalyseNonStochasticIsPartOfLivelock for $t {
             type LivState = ebi_objects::LPNMarking;
 
+            /// This implementation is incomplete.
             fn is_state_part_of_livelock(&self, state: &Self::LivState) -> Result<bool> {
                 //for now, the following only works if the model is bounded
                 let mut queue = vec![];

@@ -82,6 +82,7 @@ macro_rules! lpn {
         impl HasAnyTraces for $t {
             type LivState = ebi_objects::LPNMarking;
 
+            /// This implementation is incomplete.
             fn any_traces(&self) -> Result<bool> {
                 if let Some(initial_state) = self.get_initial_state() {
                     //If the initial state is not a livelock, the model has traces
