@@ -38,7 +38,7 @@ jobs:
         id: version
         run: |
           cargo install cargo-edit
-          VERS=${{ github.event_name == 'workflow_dispatch' && '0.3.38' || github.ref_name }}
+          VERS=${{ github.event_name == 'workflow_dispatch' && 'v0.0.0' || github.ref_name }}
           VERS="${VERS:1}"
           cargo set-version "$VERS"
           echo "version=$(echo $VERS)" >> $GITHUB_OUTPUT
