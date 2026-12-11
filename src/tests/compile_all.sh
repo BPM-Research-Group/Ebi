@@ -11,6 +11,7 @@ cargo check --features python
 cargo check --features java
 cargo check --features test_generation
 cargo check --features surface_generation
+cargo check --features surface_generation
 cargo check --features exactarithmetic
 cargo check --features approximatearithmetic
 

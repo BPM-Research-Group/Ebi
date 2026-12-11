@@ -130,7 +130,7 @@ fn file_handlers(f: &mut Vec<u8>) -> Result<()> {
         )?;
 
         //input
-        if file_handler.get_applicable_commands().is_empty() {
+        if file_handler.get_consuming_commands().is_empty() {
             writeln!(
                 f,
                 "<div>{} {} file cannot serve as input to any command.</div>",
@@ -144,7 +144,7 @@ fn file_handlers(f: &mut Vec<u8>) -> Result<()> {
                 file_handler.article.to_sentence_case(),
                 file_handler.name,
                 file_handler
-                    .get_applicable_commands()
+                    .get_consuming_commands()
                     .iter()
                     .map(|path| format!(
                         "<a href=\"{}#{}\">{}</a>",
@@ -191,7 +191,9 @@ fn file_handlers(f: &mut Vec<u8>) -> Result<()> {
             f,
             "<div>File format specification: {}</div>",
             regex.replace_all(
-                &file_handler.format_specification.latex_to_html_string(),
+                &file_handler
+                    .format_specification_latex
+                    .latex_to_html_string(),
                 |caps: &Captures| {
                     let file_name = &caps[1].replacen(".", "", 1); //the files are in a subdirectory and use `..`; remove the first `.`.
 
@@ -269,7 +271,7 @@ fn file_handler_importer_parameters(f: &mut Vec<u8>, file_handler: &EbiFileHandl
 
 fn commands(f: &mut Vec<u8>) -> Result<()> {
     writeln!(f, "<div class=\"commands\">")?;
-    for path in EBI_COMMANDS.get_command_paths() {
+    for path in EBI_COMMANDS.all_command_paths() {
         if let EbiCommand::Command {
             name_long,
             explanation_short,
@@ -345,7 +347,7 @@ fn commands(f: &mut Vec<u8>) -> Result<()> {
             //parameters
             writeln!(f, "<h2>Parameters</h2><table>")?;
             command_standard_parameters(f, input_typess, input_names, input_helps)?;
-            command_custom_parameters(f, cli_command)?;
+            command_custom_parameters(f, &cli_command)?;
             command_output_type(f, output_type)?;
             command_output(f, output_type)?;
             command_exact_arithmetic(f, *exact_arithmetic)?;

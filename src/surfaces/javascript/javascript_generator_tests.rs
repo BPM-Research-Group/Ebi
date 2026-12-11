@@ -7,7 +7,7 @@ use ebi_objects::anyhow::Result;
 
 pub fn generate_javascript_test() -> Result<EbiOutput> {
     let mut tests = String::new();
-    for path in EBI_COMMANDS.get_command_paths() {
+    for path in EBI_COMMANDS.all_command_paths() {
         if path.last().unwrap().is_in_javascript() {
             tests += &generate_javascript_rust_tests(path.last().unwrap(), &path)?;
         }

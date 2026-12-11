@@ -8,7 +8,7 @@ use ebi_optimisation::anyhow::Result;
 
 pub fn generate_javascript_rust() -> Result<EbiOutput> {
     let mut result = String::new();
-    for path in EBI_COMMANDS.get_command_paths() {
+    for path in EBI_COMMANDS.all_command_paths() {
         if path.last().unwrap().is_in_javascript() {
             result.push_str("\n\n");
             result.push_str(&ebi_command_to_javascript_function(&path)?);

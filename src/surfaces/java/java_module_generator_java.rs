@@ -7,7 +7,7 @@ use inflector::Inflector;
 
 pub fn generate_java_module_java() -> Result<EbiOutput> {
     let mut functions = String::new();
-    for path in EBI_COMMANDS.get_command_paths() {
+    for path in EBI_COMMANDS.all_command_paths() {
         if path.last().unwrap().is_in_java() {
             let body = ebi_command_to_java_function(&path)?;
             functions.push_str(&body);

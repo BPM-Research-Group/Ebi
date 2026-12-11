@@ -61,7 +61,7 @@ pub fn print_java_plugins() -> Result<EbiOutput> {
     )?;
     writeln!(f, "public class EbiPlugins {{\n")?;
 
-    for path in EBI_COMMANDS.get_command_paths() {
+    for path in EBI_COMMANDS.all_command_paths() {
         if let Some(EbiCommand::Command {
             explanation_short,
             cli_command,

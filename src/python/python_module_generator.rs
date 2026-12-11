@@ -22,7 +22,7 @@ use crate::ebi_framework::EbiCommand;"
         "#[pymodule]\npub fn _ebi(_py: Python<'_>, m: &Bound<'_, PyModule>) -> PyResult<()> {{\n    m.add_class::<super::python_handle::Model>()?;\n    m.add_class::<super::python_handle::Log>()?;\n"
     );
 
-    for path in EBI_COMMANDS.get_command_paths() {
+    for path in EBI_COMMANDS.all_command_paths() {
         if path.last().unwrap().is_in_python() {
             let (fn_name, body) = ebi_command_to_pm4py_function(&path)?;
             functions.push_str(&body);

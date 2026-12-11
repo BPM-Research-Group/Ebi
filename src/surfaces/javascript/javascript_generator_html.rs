@@ -157,7 +157,7 @@ pub(crate) fn javascript_html_header() -> String {
             run();
 
         </script>", 
-        function_list = EBI_COMMANDS.get_command_paths()
+        function_list = EBI_COMMANDS.all_command_paths()
             .iter()
             .filter_map(|path|
                     if path.last().unwrap().is_in_javascript() {
@@ -166,7 +166,7 @@ pub(crate) fn javascript_html_header() -> String {
                         None
                     })
             .join(", "),
-        lifted_functions = EBI_COMMANDS.get_command_paths()
+        lifted_functions = EBI_COMMANDS.all_command_paths()
             .iter()
             .filter_map(|path|
                     if path.last().unwrap().is_in_javascript() {
