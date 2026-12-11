@@ -9,7 +9,7 @@ use std::fmt::Debug;
 
 /// Semantics for models, where there may be infinitely many reachable states.
 ///
-/// Semantics must be deterministic.
+/// Between runs of Ebi, a sequence of [ebi_objects::TransitionIndex]es must remain consistent and not yield a different path through the model.
 ///
 /// Implementations are to be found in the [ebi_objects] crate; this trait is a mere harmonisation layer.
 pub trait UnboundedSemantics:

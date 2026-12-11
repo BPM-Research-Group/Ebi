@@ -71,6 +71,7 @@ dummy!(FiniteStochasticPartiallyOrderedLanguage, FspolangMarking);
 
 macro_rules! lpn {
     ($t:ident, $u:ident) => {
+        /// This implementation is incomplete.
         impl AnalyseNonStochasticIsPartOfLivelock for $t {
             type LivState = ebi_objects::LPNMarking;
 

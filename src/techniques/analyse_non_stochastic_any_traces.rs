@@ -78,6 +78,7 @@ macro_rules! lang {
 
 macro_rules! lpn {
     ($t:ident) => {
+        /// This implementation is incomplete.
         impl HasAnyTraces for $t {
             type LivState = ebi_objects::LPNMarking;
 

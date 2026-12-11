@@ -105,9 +105,7 @@ mod lpn {
 
     macro_rules! lpn {
         ($t:ident) => {
-            /// TODO: livelock check
-            /// TODO: unbounded models
-            /// TODO: silent loops
+            /// This implementation is incomplete: livelock checks, unbounded models and silent loops may cause issues.
             impl AnalyseNonStochasticHasInfinitelyManyTraces for $t {
                 fn infinitely_many_traces(&self) -> Result<bool> {
                     let mut graph = CycleGraphLPN::new();

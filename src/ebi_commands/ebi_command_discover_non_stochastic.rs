@@ -8,14 +8,13 @@ use crate::{
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{
-        DiscoverNonStochasticInductiveMiner, DiscoverNonStochasticInductiveMinerWithFrequencies,
-        DiscoverNonStochasticPrefixTree, DiscoverNonStochasticSplitMiner,
-        DiscoverNonStochasticTraceModel, SplitMinerParameters,
-        {DiscoverNonStochasticFlowerMinerTree, FlowerMinerDFA},
+        DiscoverNonStochasticFlower, DiscoverNonStochasticInductiveMiner,
+        DiscoverNonStochasticInductiveMinerWithFrequencies, DiscoverNonStochasticPrefixTree,
+        DiscoverNonStochasticSplitMiner, DiscoverNonStochasticTraceModel, SplitMinerParameters,
     },
 };
 use ebi_objects::{
-    anyhow::{anyhow, Context},
+    anyhow::anyhow,
     ebi_arithmetic::{ConstFraction, Fraction},
     EbiObject, EbiObjectType, HasActivityKey,
 };
@@ -56,24 +55,15 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER_DFA: EbiCommand = EbiCommand::Comma
     latex_link: None,
     cli_command: None,
     exact_arithmetic: true,
-    input_types: &[&[
-        &EbiInputType::Trait(EbiTrait::FiniteLanguage),
-        &EbiInputType::Trait(EbiTrait::Activities),
-    ]],
+    input_types: &[&[&EbiInputType::Trait(EbiTrait::Activities)]],
     input_names: &["FILE"],
     input_helps: &["A file with activities."],
     execute: |mut inputs, _| {
         Ok(EbiOutput::Object(EbiObject::DeterministicFiniteAutomaton(
             match inputs.remove(0) {
-                EbiInput::Trait(EbiTraitObject::FiniteLanguage(lang), _) => {
-                    let lang: Box<dyn HasActivityKey> = lang;
-                    lang.mine_flower_dfa()
-                        .with_context(|| "cannot compute flower model".to_string())?
-                }
                 EbiInput::Trait(EbiTraitObject::Activities(lang), _) => {
                     let lang: Box<dyn HasActivityKey> = lang;
-                    lang.mine_flower_dfa()
-                        .with_context(|| "cannot compute flower model".to_string())?
+                    lang.mine_flower_model()
                 }
                 object => {
                     return Err(anyhow!(
@@ -96,19 +86,15 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER_TREE: EbiCommand = EbiCommand::Comm
     latex_link: None,
     cli_command: None,
     exact_arithmetic: true,
-    input_types: &[&[
-        &EbiInputType::Trait(EbiTrait::FiniteLanguage),
-        &EbiInputType::Trait(EbiTrait::Activities),
-    ]],
+    input_types: &[&[&EbiInputType::Trait(EbiTrait::Activities)]],
     input_names: &["FILE"],
     input_helps: &["A file with activities."],
     execute: |mut inputs, _| {
         Ok(EbiOutput::Object(EbiObject::ProcessTree(
             match inputs.remove(0) {
-                EbiInput::Trait(EbiTraitObject::FiniteLanguage(lang), _) => lang.mine_flower_tree(),
                 EbiInput::Trait(EbiTraitObject::Activities(lang), _) => {
                     let lang: Box<dyn HasActivityKey> = lang;
-                    lang.mine_flower_tree()
+                    lang.mine_flower_model()
                 }
                 object => {
                     return Err(anyhow!(

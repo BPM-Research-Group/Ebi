@@ -1,25 +1,20 @@
 use crate::{ebi_traits::EbiTraitFiniteLanguage, semantics::UnboundedSemantics};
 use ebi_objects::{
-    anyhow::{anyhow, Result},
     tau, DeterministicFiniteAutomaton, HasActivityKey, ProcessTree, TreeNode, TreeOperator,
 };
 use std::collections::HashSet;
 
-/// Discover a process tree flower model.
-pub trait DiscoverNonStochasticFlowerMinerTree {
-    /// Returns a process tree flower model.
-    fn mine_flower_tree(&self) -> ProcessTree;
-}
-
-/// Discover a DFA flower model.
-pub trait FlowerMinerDFA {
-    /// Returns a DFA flower model.
-    fn mine_flower_dfa(&self) -> Result<DeterministicFiniteAutomaton>;
+/// Discover a flower model.
+///
+/// Implementations may rely on the [ebi_objects::ActivityKey] being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .
+pub trait DiscoverNonStochasticFlower<T> {
+    /// Returns a flower model.
+    fn mine_flower_model(&self) -> T;
 }
 
 /// This implementation takes the activities from the language, rather than its [crate::ActivityKey].
-impl DiscoverNonStochasticFlowerMinerTree for dyn EbiTraitFiniteLanguage {
-    fn mine_flower_tree(&self) -> ProcessTree {
+impl DiscoverNonStochasticFlower<ProcessTree> for dyn EbiTraitFiniteLanguage {
+    fn mine_flower_model(&self) -> ProcessTree {
         if self.number_of_traces() == 0 {
             //empty language
             return ProcessTree::default();
@@ -53,41 +48,13 @@ impl DiscoverNonStochasticFlowerMinerTree for dyn EbiTraitFiniteLanguage {
     }
 }
 
-/// This implementation takes the activities from the language, rather than its [crate::ActivityKey].
-impl FlowerMinerDFA for dyn EbiTraitFiniteLanguage {
-    fn mine_flower_dfa(&self) -> Result<DeterministicFiniteAutomaton> {
-        //gather activities
-        let mut activities = HashSet::new();
-        for trace in self.iter_traces() {
-            for activity in trace {
-                activities.insert(activity);
-            }
-        }
-
+/// This implementation relies on the [crate::ActivityKey] being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .
+impl DiscoverNonStochasticFlower<DeterministicFiniteAutomaton> for dyn HasActivityKey {
+    /// This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .
+    fn mine_flower_model(&self) -> DeterministicFiniteAutomaton {
         let mut result = DeterministicFiniteAutomaton::default();
         result.set_activity_key(self.activity_key().clone());
-        let state = result
-            .get_initial_state()
-            .ok_or_else(|| anyhow!("no initial state found"))?;
-        result.set_final_state(state, true);
-
-        for activity in activities {
-            result.add_transition(state, *activity, state)?;
-        }
-
-        Ok(result)
-    }
-}
-
-/// This implementation relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
-impl FlowerMinerDFA for dyn HasActivityKey {
-    /// This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
-    fn mine_flower_dfa(&self) -> Result<DeterministicFiniteAutomaton> {
-        let mut result = DeterministicFiniteAutomaton::default();
-        result.set_activity_key(self.activity_key().clone());
-        let state = result
-            .get_initial_state()
-            .ok_or_else(|| anyhow!("no initial state found"))?;
+        let state = result.get_initial_state().unwrap();
         result.set_final_state(state, true);
 
         let activities = result
@@ -97,17 +64,17 @@ impl FlowerMinerDFA for dyn HasActivityKey {
             .collect::<Vec<_>>();
 
         for activity in activities {
-            result.add_transition(state, activity, state)?;
+            result.add_transition(state, activity, state).unwrap();
         }
 
-        Ok(result)
+        result
     }
 }
 
-/// This implementation relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
-impl DiscoverNonStochasticFlowerMinerTree for dyn HasActivityKey {
-    /// This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, or not reachable, or .. .
-    fn mine_flower_tree(&self) -> ProcessTree {
+/// This implementation relies on the [ebi_objects::ActivityKey] being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .
+impl DiscoverNonStochasticFlower<ProcessTree> for dyn HasActivityKey {
+    /// This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .
+    fn mine_flower_model(&self) -> ProcessTree {
         let activity_key = self.activity_key().clone();
         let activities = activity_key.activities().copied().collect::<Vec<_>>();
 
