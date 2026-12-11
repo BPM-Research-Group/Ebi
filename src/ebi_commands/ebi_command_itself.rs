@@ -13,6 +13,7 @@ use crate::surfaces::{
 };
 use ebi_objects::{ebi_objects::scalable_vector_graphics::ToSVGMut, EbiObject, EbiObjectType};
 
+/// The logo of Ebi.
 pub const LOGO: &str = r"□ □ □ □ □ □ □ □ □ □ □ □ □ □ □
  □ □ □ □ □ □ □ □ □ □ □ □ □ □ 
 □ □ □ □ □◦◦◦◦ □-◦◦◦◦□ □ □ □ □
@@ -122,6 +123,7 @@ pub const EBI_ITSELF_WEBSITE_HOME: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::String,
 };
 
+/// Print the logo of Ebi.
 pub const EBI_ITSELF_LOGO: EbiCommand = EbiCommand::Command {
     name_short: "log",
     name_long: Some("logo"),
@@ -137,6 +139,7 @@ pub const EBI_ITSELF_LOGO: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::String,
 };
 
+/// Print the automatically generated parts of the manual of Ebi in Latex format.
 pub const EBI_ITSELF_MANUAL: EbiCommand = EbiCommand::Command {
     name_short: "man",
     name_long: Some("manual"),
@@ -153,6 +156,7 @@ pub const EBI_ITSELF_MANUAL: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::String,
 };
 
+/// Print the graph of Ebi.
 pub const EBI_ITSELF_GRAPH: EbiCommand = EbiCommand::Command {
     name_short: "graph",
     name_long: None,

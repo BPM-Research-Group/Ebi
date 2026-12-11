@@ -11,11 +11,13 @@ use ebi_objects::{
     StochasticBusinessProcessModelAndNotation,
 };
 
+/// Shorthand for all objects that can be sampled in Ebi.
 pub const SAMPLED_OBJECT_INPUTS: &[&EbiInputType] = &[
     &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage),
     &EbiInputType::Trait(EbiTrait::StochasticSemantics),
 ];
 
+/// If [SAMPLED_OBJECT_INPUTS] was used, this function will process the [EbiInput] and perform the sampling.
 pub fn get_sampled_object(
     object: EbiInput,
     number_of_traces: usize,
@@ -39,6 +41,8 @@ pub fn get_sampled_object(
     }
 }
 
+/// If [SAMPLED_OBJECT_INPUTS] was used, this function will process the [EbiInput] and perform the sampling.
+/// Will skip sampling if the language is already finite.
 pub fn get_sampled_object_if_necessary(
     object: EbiInput,
     number_of_traces: usize,
@@ -73,6 +77,7 @@ pub const EBI_SAMPLE: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Draw traces randomly from a model.
 pub const EBI_SAMPLE_TRACES: EbiCommand = EbiCommand::Command {
     name_short: "tra",
     name_long: Some("traces"),
@@ -104,6 +109,7 @@ pub const EBI_SAMPLE_TRACES: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage),
 };
 
+/// Draw partially ordered traces randomly from a model.
 pub const EBI_SAMPLE_PARTIALLY_ORDERED_TRACES: EbiCommand = EbiCommand::Command {
     name_short: "potr",
     name_long: Some("partially-ordered-traces"),
@@ -142,6 +148,7 @@ pub const EBI_SAMPLE_PARTIALLY_ORDERED_TRACES: EbiCommand = EbiCommand::Command 
     ),
 };
 
+/// Randomly split a log into a given number of sub-logs, and return a specific one of these sub-logs.
 pub const EBI_SAMPLE_FOLDS: EbiCommand = EbiCommand::Command {
     name_short: "folds",
     name_long: None,

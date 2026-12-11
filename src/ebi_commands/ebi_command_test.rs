@@ -19,6 +19,7 @@ use ebi_objects::{
 };
 use std::io::Write;
 
+/// The default p-value used in Ebi.
 pub const DEFAULT_P_VALUE: ConstFraction = ConstFraction::of(1, 20);
 
 /// Test a hypothesis.
@@ -34,6 +35,7 @@ pub const EBI_TEST: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Test the hypothesis that the sub-logs defined by the categorical attribute are derived from identical processes.
 pub const EBI_TEST_LOG_ATTRIBUTE: EbiCommand = EbiCommand::Command {
     name_short: "lcat",
     name_long: Some("log-categorical-attribute"),
@@ -112,6 +114,7 @@ pub const EBI_TEST_LOG_ATTRIBUTE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::String,
 };
 
+/// Test the hypothesis that the logs are derived from identical processes.
 pub const EBI_TEST_BOOTSTRAP: EbiCommand = EbiCommand::Command {
     name_short: "btst",
     name_long: Some("bootstrap-test"),
@@ -179,6 +182,7 @@ pub const EBI_TEST_BOOTSTRAP: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::String,
 };
 
+/// Test the hypothesis that the logs are derived from identical processes.
 pub const EBI_PERMUTATION_TEST: EbiCommand = EbiCommand::Command {
     name_short: "perm",
     name_long: Some("permutation-test"),
@@ -244,6 +248,7 @@ pub const EBI_PERMUTATION_TEST: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::String,
 };
 
+/// Test the hypothesis that the log and model are derived from identical processes.
 pub const EBI_PERMUTATION_TEST_LOG_MODEL: EbiCommand = EbiCommand::Command {
     name_short: "perm-l-m",
     name_long: Some("permutation-test-log-model"),

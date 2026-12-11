@@ -35,6 +35,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Discover a model that supports any trace with the activities of the log or model.
 pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER: EbiCommand = EbiCommand::Group {
     name_short: "flw",
     name_long: Some("flower"),
@@ -47,6 +48,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Discover a DFA that supports any trace with the activities of the log.
 pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER_DFA: EbiCommand = EbiCommand::Command {
     name_short: "dfa",
     name_long: Some("deterministic-finite-automaton"),
@@ -77,6 +79,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER_DFA: EbiCommand = EbiCommand::Comma
     output_type: &EbiOutputType::ObjectType(EbiObjectType::DeterministicFiniteAutomaton),
 };
 
+/// Discover a process tree that supports any trace with the activities of the log.
 pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER_TREE: EbiCommand = EbiCommand::Command {
     name_short: "ptree",
     name_long: Some("process-tree"),
@@ -108,6 +111,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER_TREE: EbiCommand = EbiCommand::Comm
     output_type: &EbiOutputType::ObjectType(EbiObjectType::ProcessTree),
 };
 
+/// Discover a prefix tree model of the log.
 pub const EBI_DISCOVER_NON_STOCHASTIC_PREFIX: EbiCommand = EbiCommand::Group {
     name_short: "pfxt",
     name_long: Some("prefix-tree"),
@@ -119,6 +123,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_PREFIX: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Discover a DFA that is a prefix tree of the log.
 pub const EBI_DISCOVER_NON_STOCHASTIC_TREE_DFA: EbiCommand = EbiCommand::Command {
     name_short: "dfa",
     name_long: Some("deterministic-finite-automaton"),
@@ -139,6 +144,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_TREE_DFA: EbiCommand = EbiCommand::Command
     output_type: &EbiOutputType::ObjectType(EbiObjectType::DeterministicFiniteAutomaton),
 };
 
+/// Discover a process tree that is a prefix tree of the log.
 pub const EBI_DISCOVER_NON_STOCHASTIC_TREE_TREE: EbiCommand = EbiCommand::Command {
     name_short: "ptree",
     name_long: Some("process-tree"),
@@ -159,6 +165,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_TREE_TREE: EbiCommand = EbiCommand::Comman
     output_type: &EbiOutputType::ObjectType(EbiObjectType::ProcessTree),
 };
 
+/// Discover a model that is a choice between all traces of the model.
 pub const EBI_DISCOVER_NON_STOCHASTIC_TRACE_MODEL: EbiCommand = EbiCommand::Command {
     name_short: "tm",
     name_long: Some("trace-model"),
@@ -179,6 +186,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_TRACE_MODEL: EbiCommand = EbiCommand::Comm
     output_type: &EbiOutputType::ObjectType(EbiObjectType::ProcessTree),
 };
 
+/// Discover a process tree using the Inductive Miner algorithm.
 pub const EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER: EbiCommand = EbiCommand::Command {
     name_short: "im",
     name_long: Some("inductive-miner"),
@@ -205,6 +213,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER: EbiCommand = EbiCommand::
     output_type: &EbiOutputType::ObjectType(EbiObjectType::ProcessTree),
 };
 
+/// Discover a process tree using the Inductive Miner-infrequent algorithm.
 pub const EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER_INFREQUENT: EbiCommand = EbiCommand::Command {
     name_short: "imf",
     name_long: Some("inductive-miner-infrequent"),
@@ -238,6 +247,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER_INFREQUENT: EbiCommand = E
     output_type: &EbiOutputType::ObjectType(EbiObjectType::ProcessTree),
 };
 
+/// Apply a simplified version of the Split Miner algorithm.
 pub const EBI_DISCOVER_NON_STOCHASTIC_SPLIT_MINER: EbiCommand = EbiCommand::Command {
     name_short: "sm",
     name_long: Some("split-miner"),

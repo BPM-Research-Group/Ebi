@@ -22,6 +22,7 @@ pub const EBI_REDUCE: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Reduce a labelled Petri net language-equivalently.
 pub const EBI_REDUCE_PETRI_NET: EbiCommand = EbiCommand::Command {
     name_short: "lpn",
     name_long: Some("labelled-petri-net"),
@@ -45,6 +46,7 @@ pub const EBI_REDUCE_PETRI_NET: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::LabelledPetriNet),
 };
 
+/// Reduce silent transitions.
 pub const EBI_REDUCE_SILENT_TRANSITIONS: EbiCommand = EbiCommand::Command {
     name_short: "tau",
     name_long: Some("silent-transitions"),
@@ -74,6 +76,7 @@ pub const EBI_REDUCE_SILENT_TRANSITIONS: EbiCommand = EbiCommand::Command {
     ),
 };
 
+/// Reduce a process tree language-equivalently.
 pub const EBI_REDUCE_PROCESS_TREE: EbiCommand = EbiCommand::Command {
     name_short: "ptr",
     name_long: Some("process-tree"),

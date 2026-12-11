@@ -91,6 +91,7 @@ pub const EBI_CONFORMANCE_UEMSC: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute unit-earth movers' stochastic conformance, which is 1 - the total variation distance, if both inputs need to be sampled.
 pub const EBI_CONFORMANCE_UEMSC_SAMPLE: EbiCommand = EbiCommand::Command {
     name_short: "uemsc-sample",
     name_long: Some("unit-earth-movers-sample"),
@@ -138,6 +139,7 @@ pub const EBI_CONFORMANCE_UEMSC_SAMPLE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute entropic relevance (uniform).
 pub const EBI_CONFORMANCE_ENTROPIC_RELEVANCE: EbiCommand = EbiCommand::Command {
     name_short: "er",
     name_long: Some("entropic-relevance"),
@@ -187,6 +189,7 @@ pub const EBI_CONFORMANCE_ENTROPIC_RELEVANCE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::LogPolynomial,
 };
 
+/// Compute Jensen-Shannon stochastic conformance, which is 1 - the Jensen-Shannon distance.
 pub const EBI_CONFORMANCE_JSSC: EbiCommand = EbiCommand::Command {
     name_short: "jssc",
     name_long: Some("jensen-shannon"),
@@ -237,6 +240,7 @@ pub const EBI_CONFORMANCE_JSSC: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::RootLogDiv,
 };
 
+/// Compute Jensen-Shannon stochastic conformance, which is 1 - the Jensen-Shannon distance, if both inputs need to be sampled.
 pub const EBI_CONFORMANCE_JSSC_SAMPLE: EbiCommand = EbiCommand::Command {
     name_short: "jssc-sample",
     name_long: Some("jensen-shannon-sample"),
@@ -284,6 +288,7 @@ pub const EBI_CONFORMANCE_JSSC_SAMPLE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::RootLogDiv,
 };
 
+/// Compute Earth mover's stochastic conformance, which is 1 - the Wasserstein distance.
 pub const EBI_CONFORMANCE_EARTH_MOVERS: EbiCommand = EbiCommand::Command {
     name_short: "emsc",
     name_long: Some("earth-movers"),
@@ -382,6 +387,7 @@ pub const EBI_CONFORMANCE_EARTH_MOVERS: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute Earth mover's stochastic conformance, which is 1 - the Wasserstein distance, where one or both of the inputs needs to be sampled.
 pub const EBI_CONFORMANCE_EARTH_MOVERS_SAMPLE: EbiCommand = EbiCommand::Command {
     name_short: "emsc-sample",
     name_long: Some("earth-movers-sample"),
@@ -425,6 +431,7 @@ pub const EBI_CONFORMANCE_EARTH_MOVERS_SAMPLE: EbiCommand = EbiCommand::Command 
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute Hellinger stochastic conformance, which is 1 - the Hellinger distance.
 pub const EBI_CONFORMANCE_HELLINGER: EbiCommand = EbiCommand::Command {
     name_short: "hsc",
     name_long: Some("hellinger"),
@@ -470,6 +477,7 @@ pub const EBI_CONFORMANCE_HELLINGER: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute Hellinger stochastic conformance, which is 1 - the Hellinger distance, if both inputs need to be sampled.
 pub const EBI_CONFORMANCE_HELLINGER_SAMPLE: EbiCommand = EbiCommand::Command {
     name_short: "hsc-sample",
     name_long: Some("hellinger-sample"),
@@ -517,6 +525,7 @@ pub const EBI_CONFORMANCE_HELLINGER_SAMPLE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute Chi-Square stochastic conformance.
 pub const EBI_CONFORMANCE_CHI_SQUARED: EbiCommand = EbiCommand::Command {
     name_short: "cssc",
     name_long: Some("chi-squared"),
@@ -560,6 +569,7 @@ pub const EBI_CONFORMANCE_CHI_SQUARED: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute chi-squared stochastic conformance, if both inputs need to be sampled.
 pub const EBI_CONFORMANCE_CHI_SQUARED_SAMPLE: EbiCommand = EbiCommand::Command {
     name_short: "cssc-sample",
     name_long: Some("chi-squared-sample"),
@@ -608,6 +618,7 @@ pub const EBI_CONFORMANCE_CHI_SQUARED_SAMPLE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute the conformance between two stochastic languages using a stochastic Markovian abstraction.
 pub const EBI_CONFORMANCE_MARKOVIAN: EbiCommand = EbiCommand::Command {
     name_short: "ma",
     name_long: Some("markovian"),
@@ -688,6 +699,7 @@ pub const EBI_CONFORMANCE_MARKOVIAN: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute gain-based precision.
 pub const EBI_CONFORMANCE_GAIN_PRECISION: EbiCommand = EbiCommand::Command {
     name_short: "gp",
     name_long: Some("gain-precision"),
@@ -735,6 +747,7 @@ pub const EBI_CONFORMANCE_GAIN_PRECISION: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::LogPolynomial,
 };
 
+/// Compute gain-based recall.
 pub const EBI_CONFORMANCE_GAIN_RECALL: EbiCommand = EbiCommand::Command {
     name_short: "gr",
     name_long: Some("gain-recall"),
@@ -783,7 +796,7 @@ pub const EBI_CONFORMANCE_GAIN_RECALL: EbiCommand = EbiCommand::Command {
 };
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::ConformanceEarthMovers};
     use ebi_objects::FiniteStochasticLanguage;
     use std::fs;

@@ -135,7 +135,7 @@ impl EbiFileHandler {
 
         //get commands that can output any of the objects
         let mut result = BTreeSet::new();
-        for command_path in EBI_COMMANDS.get_command_paths() {
+        for command_path in EBI_COMMANDS.all_command_paths() {
             if let Some(EbiCommand::Command { output_type, .. }) = command_path.last()
                 && let EbiOutputType::ObjectType(x) = output_type
                 && objects.contains(x)

@@ -25,6 +25,7 @@ pub const EBI_PROBABILITY: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Compute the probability that a stochastic language produces any trace of a finite language.
 pub const EBI_PROBABILITY_LANG: EbiCommand = EbiCommand::Command {
     name_short: "lang",
     name_long: None,
@@ -59,6 +60,7 @@ pub const EBI_PROBABILITY_LANG: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute the probability of a trace in a stochastic model.
 pub const EBI_PROBABILITY_TRACE: EbiCommand = EbiCommand::Command {
     name_short: "trac",
     name_long: Some("trace"),
@@ -97,6 +99,7 @@ pub const EBI_PROBABILITY_TRACE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::Fraction,
 };
 
+/// Compute the most likely explanation of a trace given the stochastic model.
 pub const EBI_PROBABILITY_EXPLAIN_TRACE: EbiCommand = EbiCommand::Command {
     name_short: "exptra",
     name_long: Some("explain-trace"),

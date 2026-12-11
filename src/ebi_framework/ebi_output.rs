@@ -144,7 +144,7 @@ impl EbiOutputType {
      * Get all commands that output this type.
      */
     pub fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
-        let mut result = EBI_COMMANDS.get_command_paths();
+        let mut result = EBI_COMMANDS.all_command_paths();
         result.retain(|path| {
             if let EbiCommand::Command {
                 output_type: output,

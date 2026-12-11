@@ -34,6 +34,7 @@ pub const EBI_DISCOVER: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Discover an SDFA from an event log using Alergia.
 pub const EBI_DISCOVER_ALERGIA: EbiCommand = EbiCommand::Command {
     name_short: "al",
     name_long: Some("alergia"),
@@ -69,6 +70,7 @@ pub const EBI_DISCOVER_ALERGIA: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticDeterministicFiniteAutomaton),
 };
 
+/// Give each transition a weight that matches the aligned occurrences of its label.
 pub const EBI_DISCOVER_ALIGNMENTS: EbiCommand = EbiCommand::Group {
     name_short: "ali",
     name_long: Some("alignments"),
@@ -79,6 +81,7 @@ pub const EBI_DISCOVER_ALIGNMENTS: EbiCommand = EbiCommand::Group {
     children: &[&EBI_DISCOVER_ALIGNMENTS_BPMN, &EBI_DISCOVER_ALIGNMENTS_LPN, &EBI_DISCOVER_ALIGNMENTS_TREE],
 };
 
+/// Give each transition a weight that matches the aligned occurrences of its label.
 pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
     name_short: "bpmn",
     name_long: Some("business-process-model-and-notation"),
@@ -134,6 +137,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
     ),
 };
 
+/// Give each transition a weight that matches the aligned occurrences of its label.
 pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
     name_short: "lpn",
     name_long: Some("labelled-Petri-net"),
@@ -184,6 +188,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
 };
 
+/// Give each transition a weight that matches the aligned occurrences of its label.
 pub const EBI_DISCOVER_ALIGNMENTS_TREE: EbiCommand = EbiCommand::Command {
     name_short: "tree",
     name_long: Some("process-tree"),
@@ -234,6 +239,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_TREE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),
 };
 
+/// Given an event log and a labelled Petri net, assign weights to the transitions in the net, such that the uEMSC score of the net and the log is optimised.
 pub const EBI_DISCOVER_CIBDO: EbiCommand = EbiCommand::Command {
     name_short: "cibdo",
     name_long: Some("can-it-be-done-optimally"),
@@ -263,6 +269,7 @@ pub const EBI_DISCOVER_CIBDO: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
 };
 
+/// Discover a directly follows graph.
 pub const EBI_DISCOVER_DIRECTLY_FOLLOWS: EbiCommand = EbiCommand::Command {
     name_short: "dfg",
     name_long: Some("directly-follows-graph"),
@@ -312,6 +319,7 @@ pub const EBI_DISCOVER_DIRECTLY_FOLLOWS: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::DirectlyFollowsGraph),
 };
 
+/// Give each transition a weight that matches the occurrences of its label; silent transitions get a weight of 1.
 pub const EBI_DISCOVER_OCCURRENCE: EbiCommand = EbiCommand::Group {
     name_short: "occ",
     name_long: Some("occurrence"),
@@ -324,6 +332,7 @@ pub const EBI_DISCOVER_OCCURRENCE: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Give each sequence flow to a task a weight that matches the occurrences of its label; other sequence flows get a weight of 1.
 pub const EBI_DISCOVER_OCCURRENCE_BPMN: EbiCommand = EbiCommand::Command {
     name_short: "bpmn",
     name_long: Some("business-process-model-and-notation"),
@@ -361,6 +370,7 @@ pub const EBI_DISCOVER_OCCURRENCE_BPMN: EbiCommand = EbiCommand::Command {
     ),
 };
 
+/// Give each transition a weight that matches the occurrences of its label; silent transitions get a weight of 1.
 pub const EBI_DISCOVER_OCCURRENCE_LPN: EbiCommand = EbiCommand::Command {
     name_short: "lpn",
     name_long: Some("labelled-Petri-net"),
@@ -390,6 +400,7 @@ pub const EBI_DISCOVER_OCCURRENCE_LPN: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
 };
 
+/// Give each leaf a weight that matches the occurrences of its label; silent leaves get a weight of 1.
 pub const EBI_DISCOVER_OCCURRENCE_TREE: EbiCommand = EbiCommand::Command {
     name_short: "tree",
     name_long: Some("process-tree"),
@@ -419,6 +430,7 @@ pub const EBI_DISCOVER_OCCURRENCE_TREE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),
 };
 
+/// Give each transition a random weight between 0 (exclusive) and 1 (inclusive).
 pub const EBI_DISCOVER_RANDOM: EbiCommand = EbiCommand::Group {
     name_short: "rnd",
     name_long: Some("random"),
@@ -432,6 +444,7 @@ pub const EBI_DISCOVER_RANDOM: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Give each sequence flow a random weight between 0 (exclusive) and 1 (inclusive).
 pub const EBI_DISCOVER_RANDOM_BPMN: EbiCommand = EbiCommand::Command {
     name_short: "bpmn",
     name_long: Some("business-process-model-and-notation"),
@@ -461,6 +474,7 @@ pub const EBI_DISCOVER_RANDOM_BPMN: EbiCommand = EbiCommand::Command {
     ),
 };
 
+/// Give each transition a random weight between 0 (exclusive) and 1 (inclusive).
 pub const EBI_DISCOVER_RANDOM_LPN: EbiCommand = EbiCommand::Command {
     name_short: "lpn",
     name_long: Some("labelled-Petri-net"),
@@ -482,6 +496,7 @@ pub const EBI_DISCOVER_RANDOM_LPN: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
 };
 
+/// Give each leaf a random weight between 0 (exclusive) and 1 (inclusive).
 pub const EBI_DISCOVER_RANDOM_TREE: EbiCommand = EbiCommand::Command {
     name_short: "tree",
     name_long: Some("process-tree"),
@@ -502,6 +517,7 @@ pub const EBI_DISCOVER_RANDOM_TREE: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),
 };
 
+/// Give each transition a weight of 1.
 pub const EBI_DISCOVER_UNIFORM: EbiCommand = EbiCommand::Group {
     name_short: "uni",
     name_long: Some("uniform"),
@@ -514,6 +530,7 @@ pub const EBI_DISCOVER_UNIFORM: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Give each sequence flow a weight of 1.
 pub const EBI_DISCOVER_UNIFORM_BPMN: EbiCommand = EbiCommand::Command {
     name_short: "bpmn",
     name_long: Some("business-process-model-and-notation"),
@@ -540,6 +557,7 @@ pub const EBI_DISCOVER_UNIFORM_BPMN: EbiCommand = EbiCommand::Command {
     ),
 };
 
+/// Give each transition a weight of 1.
 pub const EBI_DISCOVER_UNIFORM_LPN: EbiCommand = EbiCommand::Command {
     name_short: "lpn",
     name_long: Some("labelled-Petri-net"),
@@ -560,6 +578,7 @@ pub const EBI_DISCOVER_UNIFORM_LPN: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
 };
 
+/// Give each leaf a weight of 1 in a process tree.
 pub const EBI_DISCOVER_UNIFORM_TREE: EbiCommand = EbiCommand::Command {
     name_short: "tree",
     name_long: Some("process-tree"),

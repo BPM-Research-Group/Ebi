@@ -123,7 +123,7 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
 
     /// Returns the [EbiCommand]s for which this [ebi_objects::EbiObjectType is an input.
     fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
-        let mut result = EBI_COMMANDS.get_command_paths();
+        let mut result = EBI_COMMANDS.all_command_paths();
         result.retain(|path| {
             if let EbiCommand::Command { input_types, .. } = path[path.len() - 1] {
                 for input_typess in input_types.iter() {

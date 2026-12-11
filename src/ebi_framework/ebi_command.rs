@@ -69,40 +69,69 @@ pub const ARG_ID_OUTPUT_TYPE: &str = "output_type";
 
 /// A tree of Ebi commands: either a command (leaf) or a group of commands.
 pub enum EbiCommand {
+    /// Groupe of Ebi commands.
     Group {
+        /// Short name to call the group. Do not use macros in this field, due to command-hunting during surface generation.
         name_short: &'static str,
+
+        /// Long name to call the group.
         name_long: Option<&'static str>,
+
+        /// Short explanation for the CLI.
         explanation_short: &'static str,
+
+        /// Long explanation for the CLI.
         explanation_long: Option<&'static str>,
+
+        /// Ebi commands or sub-groups in this group.
         children: &'static [&'static EbiCommand],
     },
+    /// An Ebi command.
     Command {
-        /// The short name of the command. Do not use macros in this field, due to Python command-hunting.
+        /// The short name of the command. Do not use macros in this field, due to command-hunting during surface generation.
         name_short: &'static str,
+
+        /// The full name of the command.
         name_long: Option<&'static str>,
+
+        /// Short explanation of the command.
         explanation_short: &'static str,
+
+        /// Long explanation of the command.
         explanation_long: Option<&'static str>,
 
         /// Latex code to be inserted in the manual.
         latex_link: Option<&'static str>,
 
-        /// Provides access to adapt the cli command. If this is not set to None, the command will be unavailable in other environments than the CLI.
+        /// Provides access to adapt the cli command. If this is not set to None, the command will be unavailable in other surfaces than the CLI.
         cli_command: Option<fn(command: Command) -> Command>,
 
-        /// Ff set to true, then Ebi will use exact arithmetic by default, but allow the user to disable it. If false, the command will only be available in approximate mode.
+        /// If set to true, Ebi will use exact arithmetic by default, but allow the user to disable it. If false, the command will only be available in approximate mode.
         exact_arithmetic: bool,
 
-        /// for each fixed-position input parameter, the ebi traits that are accepted. If accept_source_file is true, that is the first parameter
+        /// For each input parameter, the [EbiInputType]s that are accepted. 
         input_types: &'static [&'static [&'static EbiInputType]],
+
+        /// The names (e.g. `<SALI>`) of the inputs.
         input_names: &'static [&'static str],
+
+        /// Short help messages with the inputs.
         input_helps: &'static [&'static str],
 
-        execute: fn(inputs: Vec<EbiInput>, cli_matches: Option<&ArgMatches>) -> Result<EbiOutput>, //the cli_matches are provided only when cli_command is set to Some(_).
+        /// The actual command.
+        /// 
+        /// `cli_matches` is `None`, unless `cli_command` is set to Some(_).
+        execute: fn(inputs: Vec<EbiInput>, cli_matches: Option<&ArgMatches>) -> Result<EbiOutput>,
+
+        /// The output type that will be returned.
+        /// 
+        /// Ebi performs checks whether the declared output type is returned and may throw an error if a different output is returned.
         output_type: &'static EbiOutputType,
     },
 }
 
 impl EbiCommand {
+    /// Build the CLI interface for the command.
     pub fn build_cli(&self) -> Command {
         let mut command;
         match self {
@@ -263,6 +292,7 @@ impl EbiCommand {
         command
     }
 
+    /// Returns the short call name of the group or command.
     pub fn short_name(&self) -> &str {
         match self {
             EbiCommand::Group { name_short, .. } => name_short,
@@ -270,6 +300,7 @@ impl EbiCommand {
         }
     }
 
+    /// Returns the long call name of the group or command. If that is `None`, returns the short name.
     pub fn long_name(&self) -> &str {
         match self {
             EbiCommand::Group {
@@ -291,6 +322,7 @@ impl EbiCommand {
         }
     }
 
+    /// Returns the short explanation of the command or group.
     pub fn explanation_short(&self) -> &str {
         match self {
             EbiCommand::Group {
@@ -303,6 +335,7 @@ impl EbiCommand {
         }
     }
 
+    /// Returns the long explanation, or the short one if that does not exist.
     pub fn explanation_long(&self) -> &str {
         match self {
             EbiCommand::Group {
@@ -324,6 +357,7 @@ impl EbiCommand {
         }
     }
 
+    /// Create a progress bar with ticks.
     pub fn get_progress_bar_ticks(total_ticks: usize) -> ProgressBar {
         let pb = ProgressBar::new(total_ticks.try_into().unwrap());
         pb.set_style(
@@ -335,6 +369,7 @@ impl EbiCommand {
         pb
     }
 
+    /// Create a progress bar with a message.
     pub fn get_progress_bar_message(message: String) -> ProgressBar {
         let pb = ProgressBar::new_spinner();
         pb.set_style(ProgressStyle::with_template("{spinner} {wide_msg}").unwrap());
@@ -344,6 +379,7 @@ impl EbiCommand {
         pb
     }
 
+    /// Execute the command with CLI.
     pub fn execute(&self, cli_matches: &ArgMatches) -> Result<()> {
         match self {
             EbiCommand::Group { children, .. } => {
@@ -449,9 +485,7 @@ impl EbiCommand {
         Ok(inputs)
     }
 
-    /**
-     * Execute a command (given as a string) with inputs (given as strings).
-     */
+    /// Execute a command (given as a string) with inputs (given as strings).
     pub fn execute_command_strings(
         command_name: &str,
         string_inputs: Vec<String>,
@@ -502,6 +536,7 @@ impl EbiCommand {
         }
     }
 
+    /// Execute the command (given by name) and return the output to a `String`.
     pub fn execute_command_strings_string(
         command_name: &str,
         output_format_extension: &str,
@@ -511,6 +546,7 @@ impl EbiCommand {
             .attempt_export_as_string(output_format_extension)
     }
 
+    /// Choose an exporter based on the CLI.
     pub fn select_exporter(
         output_type: &EbiOutputType,
         to_file: Option<&PathBuf>,
@@ -563,9 +599,7 @@ impl EbiCommand {
         }
     }
 
-    /**
-     * Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
-     */
+    /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
     pub fn attempt_parse(
         input_types: &[&'static EbiInputType],
         cli_matches: &ArgMatches,
@@ -724,23 +758,27 @@ impl EbiCommand {
         }
     }
 
+    /// Give the CLI path with full names of a command.
     pub fn path_to_string(path: &[&EbiCommand]) -> String {
         let result: Vec<&str> = path.iter().map(|command| command.long_name()).collect();
         result.join(" ")
     }
 
+    /// Returns the CLI path of a command with short names.
     pub fn path_to_short_string(path: &Vec<&EbiCommand>) -> String {
         let result: Vec<&str> = path.iter().map(|command| command.short_name()).collect();
         result.join(" ")
     }
 
+    /// Given a full command name path, find the command path.
     pub fn find_command_with_string(&self, name: &str) -> Option<Vec<&EbiCommand>> {
-        self.get_command_paths()
+        self.all_command_paths()
             .into_iter()
             .find(|path| Self::path_to_string(path) == *name)
     }
 
-    pub fn get_command_paths(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
+    /// Return all commands paths.
+    pub fn all_command_paths(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
         let mut result = BTreeSet::new();
         self.get_paths_recursive(&EBI_COMMANDS, &mut result, vec![]);
         result
@@ -793,6 +831,7 @@ impl EbiCommand {
         }
     }
 
+    /// Returns whether the command is available from Java.
     pub fn is_in_java(&self) -> bool {
         if let EbiCommand::Command {
             cli_command,
@@ -807,6 +846,7 @@ impl EbiCommand {
         }
     }
 
+    /// Returns whether the command is available from Python.
     pub fn is_in_python(&self) -> bool {
         if let EbiCommand::Command {
             cli_command,
@@ -820,6 +860,7 @@ impl EbiCommand {
         }
     }
 
+    /// Returns whether the command is available from Javascript.
     pub fn is_in_javascript(&self) -> bool {
         if let EbiCommand::Command {
             cli_command,
@@ -1001,7 +1042,7 @@ pub(crate) mod tests {
     #[test]
     fn help_of_every_command_and_group() {
         let cli = EBI_COMMANDS.build_cli();
-        for path in EBI_COMMANDS.get_command_paths() {
+        for path in EBI_COMMANDS.all_command_paths() {
             //the first element is the root, which has no name on the line
             let long: Vec<&str> = path.iter().skip(1).map(|c| c.long_name()).collect();
             let short: Vec<&str> = path.iter().skip(1).map(|c| c.short_name()).collect();
@@ -1032,7 +1073,7 @@ pub(crate) mod tests {
 
     #[test]
     fn registered_commands_keep_a_string_list_last() {
-        for path in EBI_COMMANDS.get_command_paths() {
+        for path in EBI_COMMANDS.all_command_paths() {
             if let EbiCommand::Command { input_types, .. } = path.last().unwrap() {
                 if let Some(error) = string_list_position_error(input_types) {
                     panic!("{}: {}", EbiCommand::path_to_string(&path), error);
@@ -1043,7 +1084,7 @@ pub(crate) mod tests {
 
     #[test]
     fn basic_calls() {
-        for command in EBI_COMMANDS.get_command_paths() {
+        for command in EBI_COMMANDS.all_command_paths() {
             command.first().unwrap().short_name();
             command.first().unwrap().explanation_long();
             command.last().unwrap().short_name();

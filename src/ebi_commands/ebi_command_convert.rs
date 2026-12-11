@@ -29,6 +29,7 @@ pub const EBI_CONVERT: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Convert an object to a Business Process Model and Notation.
 pub const EBI_CONVERT_BPMN: EbiCommand = EbiCommand::Command {
     name_short: "bpmn",
     name_long: Some("business-process-model-and-notation"),
@@ -53,6 +54,7 @@ pub const EBI_CONVERT_BPMN: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::BusinessProcessModelAndNotation),
 };
 
+/// Convert an object to an event log, considering only its traces, that is, its sequences of activities. Any other attribute will not be converted.
 pub const EBI_CONVERT_LOG: EbiCommand = EbiCommand::Command {
     name_short: "log",
     name_long: None,
@@ -73,6 +75,7 @@ pub const EBI_CONVERT_LOG: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::EventLog),
 };
 
+/// Convert an object to a labelled Petri net.
 pub const EBI_CONVERT_LPN: EbiCommand = EbiCommand::Command {
     name_short: "lpn",
     name_long: Some("labelled-petri-net"),
@@ -93,6 +96,7 @@ pub const EBI_CONVERT_LPN: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::LabelledPetriNet),
 };
 
+/// Convert an object to a finite language.
 pub const EBI_CONVERT_LANG: EbiCommand = EbiCommand::Command {
     name_short: "lang",
     name_long: Some("finite-language"),
@@ -113,6 +117,7 @@ pub const EBI_CONVERT_LANG: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteLanguage),
 };
 
+/// Convert an object to a finite stochastic language.
 pub const EBI_CONVERT_SLANG: EbiCommand = EbiCommand::Command {
     name_short: "slang",
     name_long: Some("finite-stochastic-language"),
@@ -135,6 +140,7 @@ pub const EBI_CONVERT_SLANG: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage),
 };
 
+/// Convert an object to a stochastic deterministic finite automaton.
 pub const EBI_CONVERT_SDFA: EbiCommand = EbiCommand::Command {
     name_short: "sdfa",
     name_long: Some("stochastic-deterministic-finite-automaton"),
@@ -159,6 +165,7 @@ pub const EBI_CONVERT_SDFA: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticDeterministicFiniteAutomaton),
 };
 
+/// Convert an object to a stochastic labelled Petri net.
 pub const EBI_CONVERT_SLPN: EbiCommand = EbiCommand::Command {
     name_short: "slpn",
     name_long: Some("stochastic-labelled-petri-net"),
@@ -181,6 +188,7 @@ pub const EBI_CONVERT_SLPN: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
 };
 
+/// Convert an object to a stochastic directly follows model.
 pub const EBI_CONVERT_SDFM: EbiCommand = EbiCommand::Command {
     name_short: "sdfm",
     name_long: Some("stochastic-directly-follows-model"),
@@ -207,6 +215,7 @@ pub const EBI_CONVERT_SDFM: EbiCommand = EbiCommand::Command {
     ),
 };
 
+/// Convert an object to a stochastic nondeterministic finite automaton.
 pub const EBI_CONVERT_SNFA: EbiCommand = EbiCommand::Command {
     name_short: "snfa",
     name_long: Some("stochastic-nondeterministic-finite-automaton"),

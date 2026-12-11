@@ -18,10 +18,11 @@ pub const EBI_VISUALISE: EbiCommand = EbiCommand::Group {
     children: &[&EBI_VISUALISE_GRAPH, &EBI_VISUALISE_TEXT],
 };
 
+/// Visualise an object as text.
 pub const EBI_VISUALISE_TEXT: EbiCommand = EbiCommand::Command {
     name_short: "txt",
     name_long: Some("text"),
-    explanation_short: "Visualise a file as text.",
+    explanation_short: "Visualise an object as text.",
     explanation_long: None,
     latex_link: None,
     cli_command: None,
@@ -114,10 +115,11 @@ pub const EBI_VISUALISE_TEXT: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::String,
 };
 
+/// Visualise an object as a graph.
 pub const EBI_VISUALISE_GRAPH: EbiCommand = EbiCommand::Command {
     name_short: "graph",
     name_long: None,
-    explanation_short: "Visualise a file as a graph.",
+    explanation_short: "Visualise an object as a graph.",
     explanation_long: None,
     latex_link: None,
     cli_command: None,

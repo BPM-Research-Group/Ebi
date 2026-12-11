@@ -21,6 +21,7 @@ pub const EBI_FILTER: EbiCommand = EbiCommand::Group {
     children: &[&EBI_FILTER_LANG, &EBI_FILTER_LOG, &EBI_FILTER_SLANG],
 };
 
+/// Filter a language.
 pub const EBI_FILTER_LANG: EbiCommand = EbiCommand::Group {
     name_short: "lang",
     name_long: Some("language"),
@@ -29,6 +30,7 @@ pub const EBI_FILTER_LANG: EbiCommand = EbiCommand::Group {
     children: &[&EBI_FILTER_LANG_TRACES],
 };
 
+/// Remove traces that do not satisfy the filter.
 pub const EBI_FILTER_LANG_TRACES: EbiCommand = EbiCommand::Group {
     name_short: "tr",
     name_long: Some("traces"),
@@ -41,6 +43,7 @@ pub const EBI_FILTER_LANG_TRACES: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Remove empty traces.
 pub const EBI_FILTER_LANG_TRACES_EMPTY: EbiCommand = EbiCommand::Command {
     name_short: "empty",
     name_long: None,
@@ -64,6 +67,7 @@ pub const EBI_FILTER_LANG_TRACES_EMPTY: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteLanguage),
 };
 
+/// Remove traces that have a given length.
 pub const EBI_FILTER_LANG_TRACES_LENGTH: EbiCommand = EbiCommand::Command {
     name_short: "len",
     name_long: Some("length"),
@@ -93,6 +97,7 @@ pub const EBI_FILTER_LANG_TRACES_LENGTH: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteLanguage),
 };
 
+/// Remove traces that have event(s) as specified.
 pub const EBI_FILTER_LANG_TRACES_WITH_EVENT: EbiCommand = EbiCommand::Group {
     name_short: "event",
     name_long: None,
@@ -101,6 +106,7 @@ pub const EBI_FILTER_LANG_TRACES_WITH_EVENT: EbiCommand = EbiCommand::Group {
     children: &[&EBI_FILTER_LANG_TRACES_EVENT_ACTIVITY],
 };
 
+/// Remove traces that have event(s) as specified.
 pub const EBI_FILTER_LANG_TRACES_EVENT_ACTIVITY: EbiCommand = EbiCommand::Command {
     name_short: "act",
     name_long: Some("activity"),
@@ -136,6 +142,7 @@ pub const EBI_FILTER_LANG_TRACES_EVENT_ACTIVITY: EbiCommand = EbiCommand::Comman
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteLanguage),
 };
 
+/// Filter an event log.
 pub const EBI_FILTER_LOG: EbiCommand = EbiCommand::Group {
     name_short: "log",
     name_long: None,
@@ -144,6 +151,7 @@ pub const EBI_FILTER_LOG: EbiCommand = EbiCommand::Group {
     children: &[&EBI_FILTER_LOG_TRACES],
 };
 
+/// Remove traces that do not satisfy the filter.
 pub const EBI_FILTER_LOG_TRACES: EbiCommand = EbiCommand::Group {
     name_short: "tr",
     name_long: Some("traces"),
@@ -156,6 +164,7 @@ pub const EBI_FILTER_LOG_TRACES: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Remove empty traces.
 pub const EBI_FILTER_LOG_TRACES_EMPTY: EbiCommand = EbiCommand::Command {
     name_short: "empty",
     name_long: None,
@@ -177,6 +186,7 @@ pub const EBI_FILTER_LOG_TRACES_EMPTY: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::EventLogXes),
 };
 
+/// Remove traces that have a given length.
 pub const EBI_FILTER_LOG_TRACES_LENGTH: EbiCommand = EbiCommand::Command {
     name_short: "len",
     name_long: Some("length"),
@@ -204,6 +214,7 @@ pub const EBI_FILTER_LOG_TRACES_LENGTH: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::EventLogXes),
 };
 
+/// Remove traces that have event(s) as specified.
 pub const EBI_FILTER_LOG_TRACES_WITH_EVENT: EbiCommand = EbiCommand::Group {
     name_short: "event",
     name_long: None,
@@ -212,6 +223,7 @@ pub const EBI_FILTER_LOG_TRACES_WITH_EVENT: EbiCommand = EbiCommand::Group {
     children: &[&EBI_FILTER_LOG_TRACES_EVENT_ACTIVITY],
 };
 
+/// Remove traces that have event(s) as specified.
 pub const EBI_FILTER_LOG_TRACES_EVENT_ACTIVITY: EbiCommand = EbiCommand::Command {
     name_short: "act",
     name_long: Some("activity"),
@@ -245,6 +257,7 @@ pub const EBI_FILTER_LOG_TRACES_EVENT_ACTIVITY: EbiCommand = EbiCommand::Command
     output_type: &EbiOutputType::ObjectType(EbiObjectType::EventLogXes),
 };
 
+/// Filter a stochastic language.
 pub const EBI_FILTER_SLANG: EbiCommand = EbiCommand::Group {
     name_short: "slang",
     name_long: Some("stochastic-language"),
@@ -253,6 +266,7 @@ pub const EBI_FILTER_SLANG: EbiCommand = EbiCommand::Group {
     children: &[&EBI_FILTER_SLANG_TRACES],
 };
 
+/// Remove traces that do not satisfy the filter.
 pub const EBI_FILTER_SLANG_TRACES: EbiCommand = EbiCommand::Group {
     name_short: "tr",
     name_long: Some("traces"),
@@ -267,6 +281,7 @@ pub const EBI_FILTER_SLANG_TRACES: EbiCommand = EbiCommand::Group {
     ],
 };
 
+/// Remove empty traces.
 pub const EBI_FILTER_SLANG_TRACES_EMPTY: EbiCommand = EbiCommand::Command {
     name_short: "empty",
     name_long: None,
@@ -292,6 +307,7 @@ pub const EBI_FILTER_SLANG_TRACES_EMPTY: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage),
 };
 
+/// Remove the least-likely traces, leaving the most likely.
 pub const EBI_FILTER_SLANG_TRACES_LEAST_LIKELY: EbiCommand = EbiCommand::Command {
     name_short: "ll",
     name_long: Some("least-likely"),
@@ -321,6 +337,7 @@ pub const EBI_FILTER_SLANG_TRACES_LEAST_LIKELY: EbiCommand = EbiCommand::Command
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage),
 };
 
+/// Remove traces that have a given length.
 pub const EBI_FILTER_SLANG_TRACES_LENGTH: EbiCommand = EbiCommand::Command {
     name_short: "len",
     name_long: Some("length"),
@@ -352,6 +369,7 @@ pub const EBI_FILTER_SLANG_TRACES_LENGTH: EbiCommand = EbiCommand::Command {
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage),
 };
 
+/// Remove the most-likely traces, leaving the least likely.
 pub const EBI_FILTER_SLANG_TRACES_MOST_LIKELY: EbiCommand = EbiCommand::Command {
     name_short: "ml",
     name_long: Some("most-likely"),
@@ -381,6 +399,7 @@ pub const EBI_FILTER_SLANG_TRACES_MOST_LIKELY: EbiCommand = EbiCommand::Command 
     output_type: &EbiOutputType::ObjectType(EbiObjectType::FiniteStochasticLanguage),
 };
 
+/// Remove traces that have event(s) as specified.
 pub const EBI_FILTER_SLANG_TRACES_WITH_EVENT: EbiCommand = EbiCommand::Group {
     name_short: "event",
     name_long: None,
@@ -389,6 +408,7 @@ pub const EBI_FILTER_SLANG_TRACES_WITH_EVENT: EbiCommand = EbiCommand::Group {
     children: &[&EBI_FILTER_SLANG_TRACES_EVENT_ACTIVITY],
 };
 
+/// Remove traces that have event(s) as specified.
 pub const EBI_FILTER_SLANG_TRACES_EVENT_ACTIVITY: EbiCommand = EbiCommand::Command {
     name_short: "act",
     name_long: Some("activity"),

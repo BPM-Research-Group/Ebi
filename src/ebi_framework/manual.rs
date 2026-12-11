@@ -39,7 +39,7 @@ pub(crate) fn manual() -> Result<EbiOutput> {
     writeln!(
         f,
         "\\def\\numberofcommands{{{}}}",
-        EBI_COMMANDS.get_command_paths().len()
+        EBI_COMMANDS.all_command_paths().len()
     )?;
     writeln!(f, "\\def\\numberoftraits{{{}}}", EbiTrait::iter().len())?;
     writeln!(
@@ -211,7 +211,7 @@ pub(crate) fn manual() -> Result<EbiOutput> {
 
     //prom commands
     writeln!(f, "\\def\\promcommands{{{}}}", 
-        EBI_COMMANDS.get_command_paths().iter().filter_map(
+        EBI_COMMANDS.all_command_paths().iter().filter_map(
             |path|
             {
                 if path.last().unwrap().is_in_java() {
@@ -331,7 +331,7 @@ pub(crate) fn manual() -> Result<EbiOutput> {
 
 fn write_commands(f: &mut Vec<u8>) -> Result<()> {
     writeln!(f, "\\def\\ebicommands{{")?;
-    for path in EBI_COMMANDS.get_command_paths() {
+    for path in EBI_COMMANDS.all_command_paths() {
         write_command(f, path)?;
     }
     writeln!(f, "}}")?;
@@ -649,7 +649,7 @@ pub(crate) fn graph() -> Result<VisualGraph> {
 
     //commands
     let mut commands = HashMap::<_, _, FnvBuildHasher>::default();
-    for command in EBI_COMMANDS.get_command_paths() {
+    for command in EBI_COMMANDS.all_command_paths() {
         let shape = ShapeKind::new_double_circle(&EbiCommand::path_to_short_string(&command));
         let look = StyleAttr::simple();
         let orientation = Orientation::LeftToRight;
