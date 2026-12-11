@@ -1,8 +1,7 @@
-use crate::{ebi_traits::EbiTraitFiniteLanguage, semantics::UnboundedSemantics};
+use crate::semantics::UnboundedSemantics;
 use ebi_objects::{
     tau, DeterministicFiniteAutomaton, HasActivityKey, ProcessTree, TreeNode, TreeOperator,
 };
-use std::collections::HashSet;
 
 /// Discover a flower model.
 ///
@@ -10,42 +9,6 @@ use std::collections::HashSet;
 pub trait DiscoverNonStochasticFlower<T> {
     /// Returns a flower model.
     fn mine_flower_model(&self) -> T;
-}
-
-/// This implementation takes the activities from the language, rather than its [crate::ActivityKey].
-impl DiscoverNonStochasticFlower<ProcessTree> for dyn EbiTraitFiniteLanguage {
-    fn mine_flower_model(&self) -> ProcessTree {
-        if self.number_of_traces() == 0 {
-            //empty language
-            return ProcessTree::default();
-        }
-
-        //gather activities
-        let mut activities = HashSet::new();
-        for trace in self.iter_traces() {
-            for activity in trace {
-                activities.insert(activity);
-            }
-        }
-
-        if activities.is_empty() {
-            // only empty traces
-            return tau!();
-        }
-
-        let mut tree = vec![
-            TreeNode::Operator(TreeOperator::Loop, activities.len() + 1),
-            TreeNode::Tau,
-        ];
-        tree.append(
-            &mut activities
-                .iter()
-                .map(|a| TreeNode::Activity(**a))
-                .collect::<Vec<_>>(),
-        );
-
-        ProcessTree::new_unchecked(self.activity_key().clone(), tree)
-    }
 }
 
 /// This implementation relies on the [crate::ActivityKey] being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .

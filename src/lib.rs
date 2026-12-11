@@ -434,7 +434,7 @@ pub mod techniques {
     mod discover_alignment;
     mod discover_cibdo;
     mod discover_directly_follows;
-    mod discover_non_stochastic_flower_miner;
+    mod discover_non_stochastic_flower_model;
     mod discover_non_stochastic_inductive_miner;
     mod discover_non_stochastic_prefix_tree;
     mod discover_non_stochastic_split_miner;
@@ -498,7 +498,7 @@ pub mod techniques {
     pub use discover_alignment::DiscoverAlignment;
     pub use discover_cibdo::DiscoverCIBDO;
     pub use discover_directly_follows::DiscoverDirectlyFollowsFiltering;
-    pub use discover_non_stochastic_flower_miner::DiscoverNonStochasticFlower;
+    pub use discover_non_stochastic_flower_model::DiscoverNonStochasticFlower;
     pub use discover_non_stochastic_inductive_miner::{
         DiscoverNonStochasticInductiveMiner, DiscoverNonStochasticInductiveMinerWithFrequencies,
         InductiveMinerParameters,
