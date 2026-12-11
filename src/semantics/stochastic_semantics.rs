@@ -2,6 +2,8 @@ use crate::{semantics::UnboundedSemantics, techniques::AnalyseNonStochasticIsPar
 use ebi_objects::{anyhow::Result, ebi_arithmetic::Fraction, TransitionIndex};
 
 /// On top of [UnboundedSemantics], stochastic semantics provide the weight of transitions.
+///
+/// Implementations can be found in the [ebi_objects] crate; here, the calls are merely homogenised.
 pub trait StochasticSemantics:
     UnboundedSemantics<SemState = <Self as StochasticSemantics>::StoSemState>
     + AnalyseNonStochasticIsPartOfLivelock<LivState = <Self as StochasticSemantics>::StoSemState>
@@ -98,8 +100,11 @@ mod tree {
 mod lpn {
     use crate::semantics::StochasticSemantics;
     use ebi_objects::{
-        anyhow::{anyhow, Result},
-        ebi_arithmetic::{Fraction, Zero},
+        anyhow::Result,
+        ebi_arithmetic::Fraction,
+        ebi_objects::stochastic_labelled_petri_net::stochastic_semantics::{
+            get_total_weight_of_enabled_transitions, get_transition_weight,
+        },
         LPNMarking, StochasticLabelledPetriNet,
     };
 
@@ -111,20 +116,11 @@ mod lpn {
             _state: &LPNMarking,
             transition: usize,
         ) -> Result<&Fraction> {
-            self.weights
-                .get(transition)
-                .ok_or_else(|| anyhow!("Transition {} does not exist.", transition))
+            get_transition_weight(self, transition)
         }
 
         fn get_total_weight_of_enabled_transitions(&self, state: &LPNMarking) -> Result<Fraction> {
-            let mut sum = Fraction::zero();
-            for index in state.enabled_transitions().iter_ones() {
-                sum += &self.weights[index];
-            }
-            if sum.is_zero() {
-                return Err(anyhow!("total enabled weight is 0"));
-            }
-            Ok(sum)
+            get_total_weight_of_enabled_transitions(self, state)
         }
     }
 }
