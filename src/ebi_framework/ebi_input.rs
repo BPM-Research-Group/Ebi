@@ -306,7 +306,7 @@ pub mod list_of_types {
                             for importer in file_handler.trait_importers {
                                 if &importer.get_trait() == ebi_trait {
                                     //found an importer for this trait; copy its parameters
-                                    for parameter in importer.parameters() {
+                                    for parameter in importer.importer_parameters() {
                                         result.insert(parameter);
                                     }
                                 }
@@ -936,25 +936,25 @@ pub mod list_of_list_of_types {
 /// Wrapper enum for importers of traits.
 #[derive(Debug, Clone)]
 pub enum EbiTraitImporter {
-    /// Importer of the Activities trait.
+    /// Importer of the [EbiTraitActivities] trait.
     Activities(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitActivities>>,
         &'static [ImporterParameter],
     ),
 
-    /// Importer of the BoundedSemantics trait.
+    /// Importer of the [EbiTraitBoundedSemantics] trait.
     BoundedSemantics(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiTraitBoundedSemantics>,
         &'static [ImporterParameter],
     ),
 
-    /// Importer of the FiniteLanguage trait.
+    /// Importer of the [EbiTraitFiniteLanguage] trait.
     FiniteLanguage(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitFiniteLanguage>>,
         &'static [ImporterParameter],
     ),
 
-    /// Importer of the FiniteStochasticLanguage trait.
+    /// Importer of the [EbiTraitFiniteStochasticLanguage] trait.
     FiniteStochasticLanguage(
         fn(
             &mut dyn BufRead,
@@ -963,7 +963,7 @@ pub enum EbiTraitImporter {
         &'static [ImporterParameter],
     ),
 
-    /// Importer of the QueriableStochasticLanguage trait.
+    /// Importer of the [EbiTraitQueriableStochasticLanguage] trait.
     QueriableStochasticLanguage(
         fn(
             &mut dyn BufRead,
@@ -972,10 +972,13 @@ pub enum EbiTraitImporter {
         &'static [ImporterParameter],
     ),
 
+    /// Importer of the [EbiTraitEventLog] trait.
     EventLog(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitEventLog>>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the [EbiTraitEventLogEventAttributes] trait.
     EventLogEventAttributes(
         fn(
             &mut dyn BufRead,
@@ -983,6 +986,8 @@ pub enum EbiTraitImporter {
         ) -> Result<Box<dyn EbiTraitEventLogEventAttributes>>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the [EbiTraitEventLogTraceAttributes] trait.
     EventLogTraceAttributes(
         fn(
             &mut dyn BufRead,
@@ -990,14 +995,20 @@ pub enum EbiTraitImporter {
         ) -> Result<Box<dyn EbiTraitEventLogTraceAttributes>>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the [EbiTraitSemantics] trait.
     Semantics(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiTraitSemantics>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the [EbiTraitStochasticSemantics] trait.
     StochasticSemantics(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiTraitStochasticSemantics>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the [EbiTraitStochasticPartiallyOrderedSemantics] trait.
     StochasticPartiallyOrderedSemantics(
         fn(
             &mut dyn BufRead,
@@ -1005,6 +1016,8 @@ pub enum EbiTraitImporter {
         ) -> Result<EbiTraitStochasticPartiallyOrderedSemantics>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the [EbiTraitStochasticDeterministicSemantics] trait.
     StochasticDeterministicSemantics(
         fn(
             &mut dyn BufRead,
@@ -1012,6 +1025,8 @@ pub enum EbiTraitImporter {
         ) -> Result<EbiTraitStochasticDeterministicSemantics>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the EbiTraitGraphable trait.
     Graphable(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitGraphable>>,
         &'static [ImporterParameter],
@@ -1019,6 +1034,7 @@ pub enum EbiTraitImporter {
 }
 
 impl EbiTraitImporter {
+    /// Return the [EbiTrait] that this importer imports.
     pub fn get_trait(&self) -> EbiTrait {
         match self {
             EbiTraitImporter::BoundedSemantics(_, _) => EbiTrait::BoundedSemantics,
@@ -1043,7 +1059,8 @@ impl EbiTraitImporter {
         }
     }
 
-    pub fn parameters(&self) -> &'static [ImporterParameter] {
+    /// Return the list of [ImporterParameter]s that this importer may use.
+    pub fn importer_parameters(&self) -> &'static [ImporterParameter] {
         match self {
             EbiTraitImporter::BoundedSemantics(_, importer_parameters)
             | EbiTraitImporter::FiniteLanguage(_, importer_parameters)
@@ -1061,14 +1078,16 @@ impl EbiTraitImporter {
         }
     }
 
+    /// Return the default importer parameters for this importer.
     pub fn default_parameter_values(&self) -> ImporterParameterValues {
         let mut result = ImporterParameterValues::default();
-        for parameter in self.parameters() {
+        for parameter in self.importer_parameters() {
             result.insert(*parameter, (parameter.default(), false));
         }
         result
     }
 
+    /// Attempt to perform an import.
     pub fn import(
         &self,
         reader: &mut dyn BufRead,
@@ -1127,106 +1146,158 @@ impl Display for EbiTraitImporter {
 /// Wrapper enum for importers of objects.
 #[derive(Clone, IntoStaticStr)]
 pub enum EbiObjectImporter {
+
+    /// Importer of an [ebi_objects::BusinessProcessModelAndNotation] object.
     BusinessProcessModelAndNotation(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::EventLog] object.
     EventLog(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::EventLogCsv] object.
     EventLogCsv(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::EventLogEventAttributes] object.
     EventLogEventAttributes(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::EventLogOcel] object.
     EventLogOcel(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::EventLogTraceAttributes] object.
     EventLogTraceAttributes(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::EventLogXes] object.
     EventLogXes(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::DirectlyFollowsGraph] object.
     DirectlyFollowsGraph(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::DirectlyFollowsModel] object.
     DirectlyFollowsModel(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::StochasticBusinessProcessModelAndNotation] object.
     StochasticBusinessProcessModelAndNotation(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::StochasticDirectlyFollowsModel] object.
     StochasticDirectlyFollowsModel(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::FiniteLanguage] object.
     FiniteLanguage(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::FiniteStochasticLanguage] object.
     FiniteStochasticLanguage(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::FiniteStochasticPartiallyOrderedLanguage] object.
     FiniteStochasticPartiallyOrderedLanguage(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::LabelledPetriNet] object.
     LabelledPetriNet(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::StochasticDeterministicFiniteAutomaton] object.
     StochasticDeterministicFiniteAutomaton(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::StochasticNondeterministicFiniteAutomaton] object.
     StochasticNondeterministicFiniteAutomaton(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::StochasticLabelledPetriNet] object.
     StochasticLabelledPetriNet(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::LanguageOfAlignments] object.
     LanguageOfAlignments(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::DeterministicFiniteAutomaton] object.
     DeterministicFiniteAutomaton(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::NondeterministicFiniteAutomaton] object.
     NondeterministicFiniteAutomaton(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::ProcessTree] object.
     ProcessTree(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::Executions] object.
     Executions(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::StochasticLanguageOfAlignments] object.
     StochasticLanguageOfAlignments(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::StochasticProcessTree] object.
     StochasticProcessTree(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of an [ebi_objects::PartiallyOrderedWorkflowLanguage] object.
     PartiallyOrderedWorkflowLanguage(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
         &'static [ImporterParameter],
@@ -1234,6 +1305,7 @@ pub enum EbiObjectImporter {
 }
 
 impl EbiObjectImporter {
+    /// Returns the [EbiObjectType] that this importer will attempt to return.
     pub fn get_type(&self) -> EbiObjectType {
         match self {
             EbiObjectImporter::BusinessProcessModelAndNotation(_, _) => {
@@ -1293,6 +1365,7 @@ impl EbiObjectImporter {
         }
     }
 
+    /// Returns the parameters that this importer may use.
     pub fn parameters(&self) -> &'static [ImporterParameter] {
         match self {
             EbiObjectImporter::BusinessProcessModelAndNotation(_, parameters) => parameters,
@@ -1330,6 +1403,7 @@ impl EbiObjectImporter {
         }
     }
 
+    /// Returns default parameter values for this importer.
     pub fn default_parameter_values(&self) -> ImporterParameterValues {
         let mut result = ImporterParameterValues::default();
         for parameter in self.parameters() {
@@ -1338,6 +1412,7 @@ impl EbiObjectImporter {
         result
     }
 
+    /// Returns the closure that applies this importer.
     pub fn get_importer(
         &self,
     ) -> fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject> {
@@ -1389,7 +1464,10 @@ impl Debug for EbiObjectImporter {
 /// If a [EbiObjectImporterFallible] fails, it will return an error that indicates whether the error originated from importing or from conversion.
 #[derive(Debug)]
 pub enum FallibleImporterError {
+    /// Indicates that the importer encountered an error.
     ImporterError(Error),
+
+    /// Indicates that the importer finished succesfully, but the conversion encountered an error.
     ConversionError(Error),
 }
 
@@ -1398,86 +1476,128 @@ pub enum FallibleImporterError {
 /// Returns an [FallibleImporterError] that indicates whether the error originated from importing or from conversion.
 #[derive(Clone, IntoStaticStr)]
 pub enum EbiObjectImporterFallible {
+
+    /// Fallible importer of an [ebi_objects::BusinessProcessModelAndNotation] object.
     BusinessProcessModelAndNotation(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::EventLog] object.
     EventLog(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::EventLogTraceAttributes] object.
     EventLogTraceAttributes(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::EventLogCsv] object.
     EventLogCsv(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::EventLogOcel] object.
     EventLogOcel(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::EventLogXes] object.
     EventLogXes(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::DirectlyFollowsGraph] object.
     DirectlyFollowsGraph(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::DirectlyFollowsModel] object.
     DirectlyFollowsModel(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::StochasticDirectlyFollowsModel] object.
     StochasticDirectlyFollowsModel(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::FiniteLanguage] object.
     FiniteLanguage(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::FiniteStochasticLanguage] object.
     FiniteStochasticLanguage(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::LabelledPetriNet] object.
     LabelledPetriNet(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::StochasticDeterministicFiniteAutomaton] object.
     StochasticDeterministicFiniteAutomaton(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::StochasticNondeterministicFiniteAutomaton] object.
     StochasticNondeterministicFiniteAutomaton(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::StochasticLabelledPetriNet] object.
     StochasticLabelledPetriNet(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::LanguageOfAlignments] object.
     LanguageOfAlignments(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::DeterministicFiniteAutomaton] object.
     DeterministicFiniteAutomaton(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::ProcessTree] object.
     ProcessTree(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::Executions] object.
     Executions(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::StochasticLanguageOfAlignments] object.
     StochasticLanguageOfAlignments(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
     ),
+
+    /// Fallible importer of an [ebi_objects::StochasticProcessTree] object.
     StochasticProcessTree(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,
         &'static [ImporterParameter],
@@ -1485,6 +1605,7 @@ pub enum EbiObjectImporterFallible {
 }
 
 impl EbiObjectImporterFallible {
+    /// Returns the [EbiObjectType] that this importer will attempt to return.
     pub fn get_type(&self) -> EbiObjectType {
         match self {
             EbiObjectImporterFallible::BusinessProcessModelAndNotation(_, _) => {
@@ -1537,6 +1658,7 @@ impl EbiObjectImporterFallible {
         }
     }
 
+    /// Returns the [ImporterParameter]s that this importer may use.
     pub fn parameters(&self) -> &'static [ImporterParameter] {
         match self {
             EbiObjectImporterFallible::BusinessProcessModelAndNotation(_, parameters) => parameters,
@@ -1567,6 +1689,7 @@ impl EbiObjectImporterFallible {
         }
     }
 
+    /// Returns a set of default importer parameters values for this importer.
     pub fn default_parameter_values(&self) -> ImporterParameterValues {
         let mut result = ImporterParameterValues::default();
         for parameter in self.parameters() {
@@ -1575,6 +1698,7 @@ impl EbiObjectImporterFallible {
         result
     }
 
+    /// Returns a closure that can perform the import.
     pub fn get_importer(
         &self,
     ) -> fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>

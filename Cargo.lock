@@ -812,10 +812,11 @@ dependencies = [
  "getrandom 0.2.17",
  "getrandom 0.3.4",
  "getrandom 0.4.4",
- "indexmap 2.14.2",
+ "hyperreal",
+ "indexmap 2.15.0",
  "indicatif",
  "intmap",
- "itertools 0.15.0",
+ "itertools 0.16.0",
  "jni",
  "jni-macros",
  "js-sys",
@@ -919,7 +920,7 @@ dependencies = [
  "ebi_derive",
  "flate2",
  "fnv",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "intmap",
  "itertools 0.15.0",
  "layout-rs",
@@ -944,7 +945,7 @@ version = "0.3.11"
 source = "git+https://github.com/BPM-Research-Group/Ebi_optimisation.git#7cb169ada5f0ec5010383f0174da57f2b23ee0ab"
 dependencies = [
  "ebi_arithmetic",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "log",
  "ndarray",
  "parking_lot",
@@ -1488,6 +1489,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyperreal"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "158f5ff74eddb87664f7a574cc059e619ea5b27eb96d6121e58f9f866f45feba"
+dependencies = [
+ "num",
+]
+
+[[package]]
 name = "iana-time-zone"
 version = "0.1.65"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1569,9 +1579,9 @@ dependencies = [
 
 [[package]]
 name = "indexmap"
-version = "2.14.2"
+version = "2.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
+checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.2",
@@ -1659,6 +1669,15 @@ name = "itertools"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
+dependencies = [
+ "either",
+]
+
+[[package]]
+name = "itertools"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "de7aab33a5f321dcd218eee5771b2b5fab21fcc09c39b40b7e2adb8fd882bfe8"
 dependencies = [
  "either",
 ]
@@ -2477,7 +2496,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1cf9910d63319d549898eb88a592472cb263891b9a23f448b72381914d502159"
 dependencies = [
  "deprecate-until",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "num-traits",
  "rustc-hash",
  "thiserror 2.0.21",
@@ -2556,7 +2575,7 @@ checksum = "8701b58ea97060d5e5b155d383a69952a60943f0e6dfe30b04c287beb0b27455"
 dependencies = [
  "fixedbitset",
  "hashbrown 0.15.5",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "serde",
 ]
 
@@ -2698,7 +2717,7 @@ dependencies = [
  "comfy-table",
  "either",
  "hashbrown 0.14.5",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "num-traits",
  "once_cell",
  "polars-arrow",
@@ -2792,7 +2811,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "either",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "memchr",
  "polars-arrow",
  "polars-core",
@@ -2965,7 +2984,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93980406f12d9f8140ed5abe7155acb10bb1e69ea55c88960b9c2f117445ef96"
 dependencies = [
  "equivalent",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "serde",
 ]
 
@@ -3615,7 +3634,7 @@ dependencies = [
  "chrono",
  "hex",
  "indexmap 1.9.3",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "jiff 0.2.46",
  "jiff 1.1.1",
  "schemars 0.9.0",
@@ -4178,7 +4197,7 @@ version = "0.25.21+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "88497dab46de5bf343ec66b05c251e48c6213f3e9170c70a70a823f7abe886a4"
 dependencies = [
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "toml_datetime",
  "toml_parser",
  "winnow",
@@ -4597,7 +4616,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cb731d4c4d93eacc69a1ad2f270f905788a98e4a3438267bcafbe08d3431c8d8"
 dependencies = [
  "font-types 0.11.3",
- "indexmap 2.14.2",
+ "indexmap 2.15.0",
  "kurbo 0.13.1",
  "log",
  "read-fonts 0.39.2",

@@ -12,10 +12,13 @@ use ebi_objects::{
 };
 use std::collections::BTreeSet;
 
+/// Helper functions for [ebi_objects::EbiObjectType]s.
+/// 
 /// Ebi objects are defined in their own crate.
 ///
 /// This module adds helper functions, which Rust only allows if they are part of a crate-defined trait.
 pub trait EbiObjectTypeHelper {
+    /// Attempt to read an object from the CLI.
     fn read_as_object(
         &self,
         reader: &mut MultipleReader,
@@ -23,6 +26,7 @@ pub trait EbiObjectTypeHelper {
         input_index: usize,
     ) -> Result<(EbiObject, &'static EbiFileHandler)>;
 
+    /// Attempt to read an object from the CLI using only `file_handler`.
     fn read_as_object_with_file_handler(
         &self,
         reader: &mut MultipleReader,
@@ -32,6 +36,7 @@ pub trait EbiObjectTypeHelper {
         file_handler: &'static EbiFileHandler,
     ) -> Result<EbiObject>;
 
+    /// Returns the [EbiCommand]s for which this [ebi_objects::EbiObjectType is an input.
     fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>>;
 
     /// Returns the file handlers that have a (non-fallible) [crate::ebi_framework::EbiObjectImporter] for this [ebi_objects::EbiObjectType].
@@ -121,7 +126,6 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
         Err(anyhow!("not parsed"))
     }
 
-    /// Returns the [EbiCommand]s for which this [ebi_objects::EbiObjectType is an input.
     fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
         let mut result = EBI_COMMANDS.all_command_paths();
         result.retain(|path| {

@@ -61,18 +61,36 @@ use strum_macros::{Display, EnumIs, EnumIter, IntoStaticStr};
 #[allow(clippy::large_enum_variant)]
 #[derive(Display, Clone)]
 pub enum EbiOutput {
+    /// An [EbiObject].
     Object(EbiObject),
+
+    /// A string.
     String(String),
+
+    /// A platform-dependent number.
     Usize(usize),
+
+    /// A fractional number.
     Fraction(Fraction),
-    LogDiv(LogDiv),
-    LogPolynomial(LogPolynomial),
-    ContainsRoot(ContainsRoot),
-    RootLogDiv(RootLogDiv),
+
+    /// A boolean.
     Bool(bool),
+
+    /// A logarithm-division.
+    LogDiv(LogDiv),
+
+    /// A logarithm polynomial.
+    LogPolynomial(LogPolynomial),
+
+    /// A number with a root.
+    ContainsRoot(ContainsRoot),
+
+    /// A number with a root, a logarithm and a division.
+    RootLogDiv(RootLogDiv),
 }
 
 impl EbiOutput {
+    /// Returns the output type of this output object.
     pub fn get_type(&self) -> EbiOutputType {
         match self {
             EbiOutput::Object(o) => EbiOutputType::ObjectType(o.get_type()),
@@ -87,6 +105,7 @@ impl EbiOutput {
         }
     }
 
+    /// Attempt to output the object as a string, in the format given by the `output_format_extension` (without period).
     pub fn attempt_export_as_string(self, output_format_extension: &str) -> Result<String> {
         //write result to string
         let mut output_path = PathBuf::new();
@@ -95,12 +114,14 @@ impl EbiOutput {
         self.export_to_string(&exporter)
     }
 
+    /// Export this object as a string.
     pub fn export_to_string(self, exporter: &EbiExporter) -> Result<String> {
         let mut f = vec![];
         exporter.export_from_object(self, &mut f)?;
         Ok(String::from_utf8(f)?)
     }
 
+    /// Export this object as bytes.
     pub fn export_to_bytes(self, exporter: &EbiExporter) -> Result<Vec<u8>> {
         let mut f = vec![];
         exporter.export_from_object(self, &mut f)?;
@@ -128,15 +149,32 @@ impl ebi_objects::ebi_activity_key::TestActivityKey for EbiOutput {
 /// The type of an output object.
 #[derive(PartialEq, Eq, EnumIter, Hash, Clone, Debug)]
 pub enum EbiOutputType {
+    /// An Ebi object.
     ObjectType(EbiObjectType),
+
+    /// A string.
     String,
+
+    /// A platform-dependent whole number.
     Usize,
+
+    /// A fractional number.
     Fraction,
-    LogDiv,
-    LogPolynomial,
-    ContainsRoot,
-    RootLogDiv,
+
+    /// A boolean.
     Bool,
+
+    /// A logarithm-division.
+    LogDiv,
+
+    /// A logarith polynomial.
+    LogPolynomial,
+
+    /// A number with a root.
+    ContainsRoot,
+
+    /// A number with a root, a logarithm and a division.
+    RootLogDiv,
 }
 
 impl EbiOutputType {
@@ -189,6 +227,7 @@ impl EbiOutputType {
         }
     }
 
+    /// Returns a default exporter that can export this type.
     pub fn get_default_exporter(&self) -> EbiExporter {
         match self {
             EbiOutputType::ObjectType(EbiObjectType::BusinessProcessModelAndNotation) => {
@@ -412,15 +451,25 @@ impl Display for EbiOutputType {
 /// Wrapper enum for exporters of objects.
 #[derive(Debug, Clone, Hash, PartialEq, Eq, PartialOrd, Ord)]
 pub enum EbiExporter {
+    /// An Ebi object.
     Object(&'static EbiObjectExporter, &'static EbiFileHandler),
+
+    /// A string.
     String,
+
+    /// A platform-dependent whole number.
     Usize,
+
+    /// A fractional number.
     Fraction,
+
+    /// A boolean.
+    Bool,
+
     LogDiv,
     LogPolynomial,
     ContainsRoot,
     RootLogDiv,
-    Bool,
 }
 
 impl EbiExporter {

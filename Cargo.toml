@@ -95,10 +95,10 @@ Inflector = "0.11.4"
 strum = "0.28.0"
 strum_macros = "0.28.0"
 indicatif = "0.18.4"
-indexmap = { version = "2.14.2", features = [ "rayon" ] }
+indexmap = { version = "2.15.0", features = [ "rayon" ] }
 pathfinding = "4.15.0"
 fnv = "1.0.7"
-itertools = "0.15.0"
+itertools = "0.16.0"
 serde = "1.0.228"
 logging_timer = "1.1.1"
 svg2pdf = "0.13.0"
@@ -127,6 +127,7 @@ wasm-bindgen = { version = "0.2.127", optional = true }
 js-sys = { version = "0.3.104", optional = true }
 console_error_panic_hook = { version = "0.1.7", optional = true }
 document-features = { version = "0.2.12" }
+hyperreal = "0.13.0"
 
 [profile.release]
 debug = false
