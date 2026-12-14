@@ -1,7 +1,4 @@
-use super::{
-    ebi_trait_finite_language::EbiTraitFiniteLanguage,
-    ebi_trait_iterable_stochastic_language::EbiTraitIterableStochasticLanguage,
-};
+use super::ebi_trait_finite_language::EbiTraitFiniteLanguage;
 use crate::ebi_framework::{
     trait_importers::ToFiniteStochasticLanguageTrait, EbiInput, EbiTraitObject, FromEbiTraitObject,
 };
@@ -9,7 +6,8 @@ use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{Fraction, Zero},
     ebi_objects::finite_stochastic_language::FiniteStochasticLanguage,
-    Activity, Importable, TranslateActivityKey,
+    Activity, Importable, IntoRefProbabilityIterator, IntoRefTraceIterator,
+    IntoRefTraceProbabilityIterator, TranslateActivityKey,
 };
 use std::fmt::Debug;
 
@@ -17,7 +15,13 @@ use std::fmt::Debug;
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub trait EbiTraitFiniteStochasticLanguage:
-    EbiTraitIterableStochasticLanguage + EbiTraitFiniteLanguage + Sync + Debug + TranslateActivityKey
+    EbiTraitFiniteLanguage
+    + Sync
+    + Debug
+    + TranslateActivityKey
+    + IntoRefTraceIterator
+    + IntoRefProbabilityIterator
+    + IntoRefTraceProbabilityIterator
 {
     fn get_probability_sum(&self) -> Fraction;
 

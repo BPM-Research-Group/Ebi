@@ -3,10 +3,9 @@ use crate::{
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
         EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
-        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
-        EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
-        EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
-        EbiTraitStochasticSemantics,
+        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitQueriableStochasticLanguage,
+        EbiTraitSemantics, EbiTraitStochasticDeterministicSemantics,
+        EbiTraitStochasticPartiallyOrderedSemantics, EbiTraitStochasticSemantics,
     },
 };
 
@@ -17,10 +16,8 @@ pub enum EbiTraitObject {
     EventLog(Box<dyn EbiTraitEventLog>),
     EventLogEventAttributes(Box<dyn EbiTraitEventLogEventAttributes>),
     EventLogTraceAttributes(Box<dyn EbiTraitEventLogTraceAttributes>),
-    IterableLanguage(Box<dyn EbiTraitIterableLanguage>),
     FiniteLanguage(Box<dyn EbiTraitFiniteLanguage>),
     FiniteStochasticLanguage(Box<dyn EbiTraitFiniteStochasticLanguage>),
-    IterableStochasticLanguage(Box<dyn EbiTraitIterableStochasticLanguage>),
     QueriableStochasticLanguage(Box<dyn EbiTraitQueriableStochasticLanguage>),
     StochasticDeterministicSemantics(EbiTraitStochasticDeterministicSemantics),
     StochasticPartiallyOrderedSemantics(EbiTraitStochasticPartiallyOrderedSemantics),
@@ -36,10 +33,8 @@ impl EbiTraitObject {
             EbiTraitObject::EventLog(_) => EbiTrait::EventLog,
             EbiTraitObject::EventLogEventAttributes(_) => EbiTrait::EventLogEventAttributes,
             EbiTraitObject::EventLogTraceAttributes(_) => EbiTrait::EventLogTraceAttributes,
-            EbiTraitObject::IterableLanguage(_) => EbiTrait::IterableLanguage,
             EbiTraitObject::FiniteLanguage(_) => EbiTrait::FiniteLanguage,
             EbiTraitObject::FiniteStochasticLanguage(_) => EbiTrait::FiniteStochasticLanguage,
-            EbiTraitObject::IterableStochasticLanguage(_) => EbiTrait::IterableStochasticLanguage,
             EbiTraitObject::QueriableStochasticLanguage(_) => EbiTrait::QueriableStochasticLanguage,
             EbiTraitObject::StochasticDeterministicSemantics(_) => {
                 EbiTrait::StochasticDeterministicSemantics

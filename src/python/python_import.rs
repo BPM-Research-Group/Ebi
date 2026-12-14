@@ -12,11 +12,10 @@ use crate::{
         trait_importers::{
             ToActivitiesTrait, ToEventLogEventAttributesTrait, ToEventLogTraceAttributesTrait,
             ToEventLogTrait, ToFiniteLanguageTrait, ToFiniteStochasticLanguageTrait,
-            ToGraphableTrait, ToIterableLanguageTrait, ToIterableStochasticLanguageTrait,
-            ToQueriableStochasticLanguageTrait, ToSemanticsTrait,
+            ToGraphableTrait, ToQueriableStochasticLanguageTrait, ToSemanticsTrait,
             ToStochasticDeterministicSemanticsTrait, ToStochasticSemanticsTrait,
         },
-        EbiFileHandler, EbiTrait, EbiTraitObject, {EbiInput, EbiInputType},
+        EbiFileHandler, EbiInputTypes, EbiTrait, EbiTraitObject, {EbiInput, EbiInputType},
     },
     ebi_traits::EbiTraitSemantics,
     text::Joiner,
@@ -75,7 +74,7 @@ pub trait ImportableFromPM4Py {
             Some(ebi_input) => Ok(ebi_input),
             None => Err(PyValueError::new_err(format!(
                 "Importing of input parameter failed. Expected {}",
-                EbiInputType::get_possible_inputs(input_types).join_with(", ", " and ")
+                input_types.get_possible_inputs().join_with(", ", " and ")
             ))),
         }
     }
@@ -268,18 +267,6 @@ impl ImportableFromPM4Py for EventLogPython {
                         EbiTrait::EventLog => {
                             return Some(EbiInput::Trait(
                                 self.to_event_log_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
-                            ));
-                        }
-                        EbiTrait::IterableLanguage => {
-                            return Some(EbiInput::Trait(
-                                self.to_iterable_language_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
-                            ));
-                        }
-                        EbiTrait::IterableStochasticLanguage => {
-                            return Some(EbiInput::Trait(
-                                self.to_iterable_stochastic_language_ebi_trait_object(),
                                 &Self::PY_FILE_HANDLER.unwrap(),
                             ));
                         }

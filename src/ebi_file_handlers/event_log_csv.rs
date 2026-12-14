@@ -9,7 +9,6 @@ use crate::ebi_framework::{
     trait_importers::{
         ImportAsActivitiesTrait, ImportAsEventLogEventAttributesTrait, ImportAsEventLogTrait,
         ImportAsFiniteLanguageTrait, ImportAsFiniteStochasticLanguageTrait,
-        ImportAsIterableLanguageTrait, ImportAsIterableStochasticLanguageTrait,
         ImportAsQueriableStochasticLanguageTrait, ImportAsSemanticsTrait,
         ImportAsStochasticDeterministicSemanticsTrait, ImportAsStochasticSemanticsTrait,
     },
@@ -33,10 +32,6 @@ pub const EBI_EVENT_LOG_CSV: EbiFileHandler = EbiFileHandler {
             EventLogCsv::import_as_activities_trait,
             EventLogCsv::IMPORTER_PARAMETERS,
         ),
-        EbiTraitImporter::IterableLanguage(
-            EventLogCsv::import_as_iterable_language_trait,
-            EventLogCsv::IMPORTER_PARAMETERS,
-        ),
         EbiTraitImporter::FiniteLanguage(
             EventLogCsv::import_as_finite_language_trait,
             EventLogCsv::IMPORTER_PARAMETERS,
@@ -47,10 +42,6 @@ pub const EBI_EVENT_LOG_CSV: EbiFileHandler = EbiFileHandler {
         ),
         EbiTraitImporter::QueriableStochasticLanguage(
             EventLogCsv::import_as_queriable_stochastic_language_trait,
-            EventLogCsv::IMPORTER_PARAMETERS,
-        ),
-        EbiTraitImporter::IterableStochasticLanguage(
-            EventLogCsv::import_as_iterable_stochastic_language_trait,
             EventLogCsv::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::EventLog(

@@ -82,7 +82,7 @@ impl Log {
             .ok_or_else(|| {
                 PyValueError::new_err(format!(
                     "an event log cannot be used here; expected {}",
-                    EbiInputType::get_possible_inputs(wanted).join(", ")
+                    wanted.get_possible_inputs().join(", ")
                 ))
             })
     }
@@ -140,7 +140,7 @@ pub(crate) fn object_into_input(
         return Err(anyhow!(
             "a {} cannot be used here; expected {}",
             object.get_type(),
-            EbiInputType::get_possible_inputs(wanted).join(", ")
+            wanted.get_possible_inputs().join(", ")
         ));
     }
 

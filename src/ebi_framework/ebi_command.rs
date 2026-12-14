@@ -10,8 +10,8 @@ use crate::{
         ebi_command_validate, ebi_command_visualise,
     },
     ebi_framework::{
-        ebi_importer_parameters, ebi_input::EbiInputTypess, ebi_object_type::EbiObjectTypeHelper,
-        ebi_output, read_as_any_object, EbiExporter, EbiInput, EbiInputType, EbiInputTypes,
+        ebi_importer_parameters, ebi_object_type::EbiObjectTypeHelper, ebi_output,
+        read_as_any_object, EbiExporter, EbiInput, EbiInputType, EbiInputTypes, EbiInputTypess,
         EbiOutput, EbiOutputType,
     },
     multiple_reader::MultipleReader,
@@ -202,10 +202,8 @@ impl EbiCommand {
                         .action(ArgAction::Set)
                         .value_name(input_name)
                         .help(input_help)
-                        .value_parser(EbiInputType::get_parser_of_list(input_type))
-                        .long_help(EbiInputType::possible_inputs_as_strings_with_articles(
-                            input_type, " and ",
-                        ));
+                        .value_parser(input_type.get_parser_of_list())
+                        .long_help(input_type.possible_inputs_as_strings_with_articles(" and "));
 
                     if let Some(default) = input_type.default_value() {
                         arg = arg.required(false).default_value(default);

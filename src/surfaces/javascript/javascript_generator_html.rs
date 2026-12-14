@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::{EbiCommand, EbiInputType, EBI_COMMANDS},
+    ebi_framework::{EbiCommand, EbiInputType, EbiInputTypes, EBI_COMMANDS},
     surfaces::javascript::javascript_link::javascript_function_name,
 };
 use ebi_objects::anyhow::anyhow;
@@ -213,8 +213,8 @@ pub(crate) fn javascript_html_form(f: &mut Vec<u8>, path: &Vec<&EbiCommand>) -> 
                             autocomplete=\"off\"
                             accept=\"{accept}\"/>
                         </td><td>{inputs_explanation}",
-                        inputs_explanation = EbiInputType::get_possible_inputs_with_html_short(input_types).join(", "),
-                        accept = EbiInputType::get_possible_input_extensions(input_types).into_iter().map(|s| format!(".{s}")).join(",")
+                        inputs_explanation = input_types.get_possible_inputs_with_html_short().join(", "),
+                        accept = input_types.get_possible_input_extensions().into_iter().map(|s| format!(".{s}")).join(",")
                     )?;
                 }
                 EbiInputType::FileHandler => {

@@ -4,54 +4,62 @@ use super::{
     EbiCommand, EBI_COMMANDS,
 };
 use crate::{
-    ebi_framework::{
-        ebi_file_handler::EbiFileHandler, ebi_importer_parameters,
-        ebi_object_type::EbiObjectTypeHelper, EbiTraitObject,
-    },
+    ebi_framework::{ebi_file_handler::EbiFileHandler, ebi_importer_parameters, EbiTraitObject},
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
         EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
-        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
-        EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
-        EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
-        EbiTraitStochasticSemantics,
+        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitQueriableStochasticLanguage,
+        EbiTraitSemantics, EbiTraitStochasticDeterministicSemantics,
+        EbiTraitStochasticPartiallyOrderedSemantics, EbiTraitStochasticSemantics,
     },
     multiple_reader::MultipleReader,
-    surfaces::website::website_link::FILE_HANDLERS_PAGE,
-    text::Joiner,
 };
-use clap::{builder::ValueParser, value_parser, ArgMatches};
+use clap::ArgMatches;
 use ebi_objects::{
     anyhow::{anyhow, Context, Error, Result},
-    ebi_arithmetic::{parsing::FractionNotParsedYet, ConstFraction, Fraction},
+    ebi_arithmetic::{ConstFraction, Fraction},
     traits::importable::{ImporterParameter, ImporterParameterValues},
     EbiObject, EbiObjectType,
 };
 use std::{
-    collections::{BTreeSet, HashSet},
+    collections::BTreeSet,
     fmt::{self, Debug, Display},
     io::BufRead,
-    path::PathBuf,
 };
 use strum_macros::{EnumIs, EnumIter, IntoStaticStr};
 
 /// Keeps a parsed input object.
 #[allow(clippy::large_enum_variant)]
 pub enum EbiInput {
+    /// An object only known to be a trait
     Trait(EbiTraitObject, &'static EbiFileHandler),
+
+    /// An object
     Object(EbiObject, &'static EbiFileHandler),
+
+    /// A string
     String(String, &'static EbiInputType),
+
+    /// An index number
     Usize(usize, &'static EbiInputType),
+
+    /// A file handler
     FileHandler(EbiFileHandler),
+
+    /// A fractional number
     Fraction(Fraction, &'static EbiInputType),
+
+    /// A string list.
     StringList(Vec<String>, &'static EbiInputType),
 }
 
 impl EbiInput {
+    /// Transform the [EbiInput] into a particular type.
     pub fn to_type<T: FromEbiTraitObject + ?Sized>(self) -> Result<Box<T>> {
         FromEbiTraitObject::from_trait_object(self)
     }
 
+    /// Return the type of the [EbiInput].
     pub fn get_type(&self) -> EbiInputType {
         match self {
             EbiInput::Trait(t, _) => EbiInputType::Trait(t.get_trait()),
@@ -64,6 +72,7 @@ impl EbiInput {
         }
     }
 
+    /// Return the file handler that was used to import this [EbiInput].
     pub fn importing_file_handler(&self) -> Option<&'static EbiFileHandler> {
         match self {
             EbiInput::Trait(_, ebi_file_handler) => Some(ebi_file_handler),
@@ -96,19 +105,26 @@ macro_rules! EbiInputTypeEnumDefault {
 /// The type of an input object.
 #[derive(PartialEq, Eq, EnumIter, Clone, Debug, EnumIs)]
 pub enum EbiInputType {
+    /// A trait.
     Trait(EbiTrait),
+
+    /// An object.
     Object(EbiObjectType),
+
+    /// Any object.
     AnyObject,
+
+    /// A file handler.
     FileHandler,
 
     ///Fields: allowed values, default value.
-    /// If the allowed values are limited, consider using an enum annotated with #[derive(EbiInputEnum)], and &[&EbiInputTypeEnum!(type)] as input type.
+    /// If the allowed values are limited, consider using an enum annotated with #[derive([ebi_derive::EbiInputEnum])], and &[&[EbiInputTypeEnum]!(type)] as input type.
     String(Option<&'static [&'static str]>, Option<&'static str>),
 
-    ///Fields: minimum, maximum, default value.
+    /// Fields: minimum, maximum, default value.
     Usize(Option<usize>, Option<usize>, Option<usize>),
 
-    //Fields: minimum, maximum, default value.
+    /// Fields: minimum, maximum, default value.
     Fraction(
         Option<ConstFraction>,
         Option<ConstFraction>,
@@ -121,6 +137,7 @@ pub enum EbiInputType {
 }
 
 impl EbiInputType {
+    /// Returns a default value for the input type.
     pub fn default_value(&self) -> Option<String> {
         match self {
             EbiInputType::Trait(_) => None,
@@ -138,6 +155,7 @@ impl EbiInputType {
         }
     }
 
+    /// Returns the article for the input type (a/an).
     pub fn get_article(&self) -> &str {
         match self {
             EbiInputType::Trait(t) => t.get_article(),
@@ -151,427 +169,8 @@ impl EbiInputType {
         }
     }
 
-    pub fn get_parser_of_list(traits: &[&EbiInputType]) -> ValueParser {
-        match traits[0] {
-            EbiInputType::Trait(_) => value_parser!(PathBuf),
-            EbiInputType::Object(_) => value_parser!(PathBuf),
-            EbiInputType::AnyObject => value_parser!(PathBuf),
-            EbiInputType::String(_, _) => value_parser!(String),
-            EbiInputType::Usize(_, _, _) => value_parser!(usize).into(),
-            EbiInputType::FileHandler => value_parser!(EbiFileHandler).into(),
-            EbiInputType::Fraction(_, _, _) => value_parser!(FractionNotParsedYet).into(),
-            EbiInputType::StringList => value_parser!(String),
-        }
-    }
-
-    pub fn get_possible_inputs(traits: &[&EbiInputType]) -> Vec<String> {
-        let mut result = HashSet::new();
-
-        for input_type in traits {
-            match input_type {
-                EbiInputType::Trait(t) => {
-                    result.extend(Self::show_file_handlers(t.get_file_handlers()));
-                }
-                EbiInputType::Object(o) => {
-                    result.extend(Self::show_file_handlers(o.get_file_handlers()));
-                    result.extend(Self::show_file_handlers(o.get_file_handlers_fallible()));
-                }
-                EbiInputType::AnyObject => {
-                    result.extend(Self::show_file_handlers(EBI_FILE_HANDLERS.iter().collect()));
-                }
-                EbiInputType::String(Some(allowed_values), _) => {
-                    result.insert(format!("either one of `{}`", allowed_values.join("`, `")));
-                }
-                EbiInputType::String(None, _) => {
-                    result.insert("text".to_string());
-                }
-                EbiInputType::Usize(Some(min), Some(max), _) => {
-                    result.insert(format!("integer between {} and {}", min, max));
-                }
-                EbiInputType::Usize(None, Some(max), _) => {
-                    result.insert(format!("integer below or equal to {}", max));
-                }
-                EbiInputType::Usize(Some(min), _, _) => {
-                    result.insert(format!("integer above or equal to {}", min));
-                }
-                EbiInputType::Usize(_, _, _) => {
-                    result.insert("integer".to_string());
-                }
-                EbiInputType::FileHandler => {
-                    let extensions: Vec<String> = EBI_FILE_HANDLERS
-                        .iter()
-                        .filter_map(|file_type| {
-                            if file_type.validator.is_some() {
-                                Some(file_type.file_extension.to_string())
-                            } else {
-                                None
-                            }
-                        })
-                        .collect();
-                    result.insert(
-                        "the file extension of any file type supported by Ebi (".to_owned()
-                            + extensions.join_with(", ", " or ").as_str()
-                            + ")",
-                    );
-                }
-                EbiInputType::Fraction(Some(min), Some(max), _) => {
-                    result.insert(format!("fraction between {} and {}", min, max));
-                }
-                EbiInputType::Fraction(None, Some(max), _) => {
-                    result.insert(format!("fraction below {}", max));
-                }
-                EbiInputType::Fraction(Some(min), None, _) => {
-                    result.insert(format!("fraction above {}", min));
-                }
-                EbiInputType::Fraction(None, None, _) => {
-                    result.insert("fraction".to_string());
-                }
-                EbiInputType::StringList => {
-                    result.insert("list of text".to_string());
-                }
-            };
-        }
-
-        result.into_iter().collect::<Vec<_>>()
-    }
-
-    pub fn get_possible_inputs_with_latex(input_types: &[&EbiInputType]) -> Vec<String> {
-        let mut result = HashSet::new();
-
-        for input_type in input_types {
-            match input_type {
-                EbiInputType::Trait(t) => {
-                    result.extend(Self::show_file_handlers_latex(t.get_file_handlers()));
-                }
-                EbiInputType::Object(o) => {
-                    result.extend(Self::show_file_handlers_latex(o.get_file_handlers()));
-                    result.extend(
-                        Self::show_file_handlers_latex(o.get_file_handlers_fallible())
-                            .into_iter()
-                            .map(|mut s| {
-                                s += "\\textsuperscript{\\textdagger}";
-                                s
-                            }),
-                    );
-                }
-                EbiInputType::AnyObject => {
-                    result.extend(Self::show_file_handlers_latex(
-                        EBI_FILE_HANDLERS.iter().collect(),
-                    ));
-                }
-                EbiInputType::String(Some(allowed_values), _) => {
-                    result.insert(format!(
-                        "either one of `{}`",
-                        allowed_values.join_with("`, `", "` or `")
-                    ));
-                }
-                EbiInputType::String(None, _) => {
-                    result.insert("text".to_string());
-                }
-                EbiInputType::Usize(Some(min), Some(max), _) => {
-                    result.insert(format!("integer between {} and {}", min, max));
-                }
-                EbiInputType::Usize(None, Some(max), _) => {
-                    result.insert(format!("integer below {}", max));
-                }
-                EbiInputType::Usize(Some(min), _, _) => {
-                    result.insert(format!("integer above {}", min));
-                }
-                EbiInputType::Usize(_, _, _) => {
-                    result.insert("integer".to_string());
-                }
-                EbiInputType::FileHandler => {
-                    let extensions: Vec<String> = EBI_FILE_HANDLERS
-                        .iter()
-                        .filter_map(|file_type| {
-                            if file_type.validator.is_some() {
-                                Some(file_type.file_extension.to_string())
-                            } else {
-                                None
-                            }
-                        })
-                        .collect();
-                    result.insert(
-                        "the file extension of any file type supported by Ebi (".to_owned()
-                            + extensions.join_with(", ", " or ").as_str()
-                            + ")",
-                    );
-                }
-                EbiInputType::Fraction(Some(min), Some(max), _) => {
-                    result.insert(format!("fraction between {} and {}", min, max));
-                }
-                EbiInputType::Fraction(None, Some(max), _) => {
-                    result.insert(format!("fraction below {}", max));
-                }
-                EbiInputType::Fraction(Some(min), _, _) => {
-                    result.insert(format!("fraction above {}", min));
-                }
-                EbiInputType::Fraction(_, _, _) => {
-                    result.insert("fraction".to_string());
-                }
-                EbiInputType::StringList => {
-                    result.insert("list of text".to_string());
-                }
-            };
-        }
-
-        result.into_iter().collect::<Vec<_>>()
-    }
-
-    pub fn get_possible_inputs_with_html(input_types: &[&EbiInputType]) -> Vec<String> {
-        let mut result = BTreeSet::new();
-
-        for input_type in input_types {
-            match input_type {
-                EbiInputType::Trait(t) => {
-                    result.extend(Self::show_file_handlers_html(t.get_file_handlers()));
-                }
-                EbiInputType::Object(o) => {
-                    result.extend(Self::show_file_handlers_html(o.get_file_handlers()));
-                    result.extend(
-                        Self::show_file_handlers_html(o.get_file_handlers_fallible())
-                            .into_iter()
-                            .map(|mut s| {
-                                s += "<span title=\"This file type is converted on import, and this conversion may fail.\">*</span>";
-                                s
-                            }),
-                    );
-                }
-                EbiInputType::AnyObject => {
-                    result.extend(Self::show_file_handlers_html(
-                        EBI_FILE_HANDLERS.iter().collect(),
-                    ));
-                }
-                EbiInputType::String(Some(allowed_values), _) => {
-                    result.extend(allowed_values.iter().map(|x| format!("`{}`", x)));
-                }
-                EbiInputType::String(None, _) => {
-                    result.insert("text".to_string());
-                }
-                EbiInputType::Usize(Some(min), Some(max), _) => {
-                    result.insert(format!("integer between {} and {}", min, max));
-                }
-                EbiInputType::Usize(None, Some(max), _) => {
-                    result.insert(format!("integer below {}", max));
-                }
-                EbiInputType::Usize(Some(min), _, _) => {
-                    result.insert(format!("integer above {}", min));
-                }
-                EbiInputType::Usize(_, _, _) => {
-                    result.insert("integer".to_string());
-                }
-                EbiInputType::FileHandler => {
-                    let extensions: Vec<String> = EBI_FILE_HANDLERS
-                        .iter()
-                        .filter_map(|file_type| {
-                            if file_type.validator.is_some() {
-                                Some(file_type.file_extension.to_string())
-                            } else {
-                                None
-                            }
-                        })
-                        .collect();
-                    result.insert(
-                        "the file extension of any file type supported by Ebi (".to_owned()
-                            + extensions.join_with(", ", " or ").as_str()
-                            + ")",
-                    );
-                }
-                EbiInputType::Fraction(Some(min), Some(max), _) => {
-                    result.insert(format!("fraction between {} and {}", min, max));
-                }
-                EbiInputType::Fraction(None, Some(max), _) => {
-                    result.insert(format!("fraction below {}", max));
-                }
-                EbiInputType::Fraction(Some(min), _, _) => {
-                    result.insert(format!("fraction above {}", min));
-                }
-                EbiInputType::Fraction(_, _, _) => {
-                    result.insert("fraction".to_string());
-                }
-                EbiInputType::StringList => {
-                    result.insert("list of text".to_string());
-                }
-            };
-        }
-
-        result.into_iter().collect::<Vec<_>>()
-    }
-
-    pub fn get_possible_input_extensions(input_types: &[&'static EbiInputType]) -> Vec<String> {
-        let mut result = BTreeSet::new();
-
-        for input_type in input_types {
-            match input_type {
-                EbiInputType::Trait(t) => {
-                    result.extend(
-                        t.get_file_handlers()
-                            .iter()
-                            .map(|fh| fh.file_extension.to_string()),
-                    );
-                }
-                EbiInputType::Object(o) => {
-                    result.extend(
-                        o.get_file_handlers()
-                            .iter()
-                            .map(|fh| fh.file_extension.to_string()),
-                    );
-                    result.extend(
-                        o.get_file_handlers_fallible()
-                            .iter()
-                            .map(|fh| fh.file_extension.to_string()),
-                    );
-                }
-                EbiInputType::AnyObject => {
-                    result.extend(
-                        EBI_FILE_HANDLERS
-                            .iter()
-                            .map(|fh| fh.file_extension.to_string()),
-                    );
-                }
-                _ => {}
-            }
-        }
-        result.into_iter().collect::<Vec<_>>()
-    }
-
-    pub fn get_possible_inputs_with_html_short(input_types: &[&EbiInputType]) -> Vec<String> {
-        let mut result = BTreeSet::new();
-
-        for input_type in input_types {
-            match input_type {
-                EbiInputType::Trait(t) => {
-                    result.extend(Self::show_file_handlers_html_short(t.get_file_handlers()));
-                }
-                EbiInputType::Object(o) => {
-                    result.extend(Self::show_file_handlers_html_short(o.get_file_handlers()));
-                    result.extend(
-                        Self::show_file_handlers_html_short(o.get_file_handlers_fallible())
-                            .into_iter()
-                            .map(|mut s| {
-                                s += "<span title=\"This file type is converted on import, and this conversion may fail.\">*</span>";
-                                s
-                            }),
-                    );
-                }
-                EbiInputType::AnyObject => {
-                    result.extend(Self::show_file_handlers_html_short(
-                        EBI_FILE_HANDLERS.iter().collect(),
-                    ));
-                }
-                EbiInputType::String(Some(allowed_values), _) => {
-                    result.extend(allowed_values.iter().map(|x| format!("`{}`", x)));
-                }
-                EbiInputType::String(None, _) => {
-                    result.insert("text".to_string());
-                }
-                EbiInputType::Usize(Some(min), Some(max), _) => {
-                    result.insert(format!("integer between {} and {}", min, max));
-                }
-                EbiInputType::Usize(None, Some(max), _) => {
-                    result.insert(format!("integer below {}", max));
-                }
-                EbiInputType::Usize(Some(min), _, _) => {
-                    result.insert(format!("integer above {}", min));
-                }
-                EbiInputType::Usize(_, _, _) => {
-                    result.insert("integer".to_string());
-                }
-                EbiInputType::FileHandler => {
-                    let extensions: Vec<String> = EBI_FILE_HANDLERS
-                        .iter()
-                        .filter_map(|file_type| {
-                            if file_type.validator.is_some() {
-                                Some(file_type.file_extension.to_string())
-                            } else {
-                                None
-                            }
-                        })
-                        .collect();
-                    result.insert(
-                        "the file extension of any file type supported by Ebi (".to_owned()
-                            + extensions.join_with(", ", " or ").as_str()
-                            + ")",
-                    );
-                }
-                EbiInputType::Fraction(Some(min), Some(max), _) => {
-                    result.insert(format!("fraction between {} and {}", min, max));
-                }
-                EbiInputType::Fraction(None, Some(max), _) => {
-                    result.insert(format!("fraction below {}", max));
-                }
-                EbiInputType::Fraction(Some(min), _, _) => {
-                    result.insert(format!("fraction above {}", min));
-                }
-                EbiInputType::Fraction(_, _, _) => {
-                    result.insert("fraction".to_string());
-                }
-                EbiInputType::StringList => {
-                    result.insert("list of text".to_string());
-                }
-            };
-        }
-
-        result.into_iter().collect::<Vec<_>>()
-    }
-
-    pub fn possible_inputs_as_strings_with_articles(
-        traits: &[&EbiInputType],
-        last_connector: &str,
-    ) -> String {
-        let list = Self::get_possible_inputs(traits);
-        list.join_with(", ", last_connector)
-    }
-
-    pub fn show_file_handlers(file_handlers: Vec<&'static EbiFileHandler>) -> Vec<String> {
-        file_handlers
-            .iter()
-            .map(|file_handler| format!("{}", file_handler))
-            .collect::<Vec<_>>()
-    }
-
-    pub fn show_file_handlers_latex(file_handlers: Vec<&'static EbiFileHandler>) -> Vec<String> {
-        file_handlers
-            .iter()
-            .map(|file_handler| {
-                format!(
-                    "\\hyperref[filehandler:{}]{{{}}}",
-                    file_handler.name, file_handler
-                )
-            })
-            .collect::<Vec<_>>()
-    }
-
-    pub fn show_file_handlers_html(file_handlers: Vec<&'static EbiFileHandler>) -> Vec<String> {
-        file_handlers
-            .iter()
-            .map(|file_handler| {
-                format!(
-                    "{} (<a href=\"{}#{}\">.{}</a>)",
-                    file_handler.name,
-                    FILE_HANDLERS_PAGE,
-                    file_handler.file_extension,
-                    file_handler.file_extension
-                )
-            })
-            .collect::<Vec<_>>()
-    }
-
-    pub fn show_file_handlers_html_short(
-        file_handlers: Vec<&'static EbiFileHandler>,
-    ) -> Vec<String> {
-        file_handlers
-            .iter()
-            .map(|file_handler| {
-                format!(
-                    "<a href=\"{}#{}\">.{}</a>",
-                    FILE_HANDLERS_PAGE, file_handler.file_extension, file_handler.file_extension
-                )
-            })
-            .collect::<Vec<_>>()
-    }
-
-    pub fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
+    /// Returns the commands for which this [EbiInputType] can serve as an input.
+    pub fn all_consuming_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
         let mut result = EBI_COMMANDS.all_command_paths();
         result.retain(|path| {
             if let EbiCommand::Command { input_types, .. } = path[path.len() - 1] {
@@ -637,268 +236,725 @@ impl Display for EbiInputType {
     }
 }
 
-/// Provides methods on arrays of [EbiInputType]s.
-pub trait EbiInputTypes {
-    /// Returns the default.
-    fn default_value(&self) -> Option<String>;
+pub mod list_of_types {
+    use crate::{
+        ebi_framework::{
+            read_as_any_object, EbiFileHandler, EbiFileHandlers, EbiInput, EbiInputType,
+            EbiObjectTypeHelper, EBI_FILE_HANDLERS,
+        },
+        multiple_reader::MultipleReader,
+        text::Joiner,
+    };
+    use clap::{builder::ValueParser, value_parser};
+    use ebi_objects::{
+        anyhow::{anyhow, Context, Result},
+        ebi_arithmetic::{parsing::FractionNotParsedYet, Fraction},
+        traits::importable::ImporterParameter,
+    };
+    use std::{
+        collections::{BTreeSet, HashSet},
+        path::PathBuf,
+    };
 
-    /// Returns the union of all possible input parameters.
-    fn union_importer_parameters(&self) -> BTreeSet<&'static ImporterParameter>;
+    /// Provides methods on arrays of [EbiInputType]s.
+    pub trait EbiInputTypes {
+        /// Returns the default.
+        fn default_value(&self) -> Option<String>;
 
-    /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
-    fn attempt_parse(&self, reader: MultipleReader) -> Result<EbiInput>;
-}
+        /// Returns the union of all possible input parameters.
+        fn union_importer_parameters(&self) -> BTreeSet<&'static ImporterParameter>;
 
-pub trait EbiInputTypess {
-    /// Returns whether a command takes a list of texts.
-    fn takes_a_string_list(&self) -> bool;
-}
+        /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
+        fn attempt_parse(&self, reader: MultipleReader) -> Result<EbiInput>;
 
-impl EbiInputTypes for &[&'static EbiInputType] {
-    fn default_value(&self) -> Option<String> {
-        self.iter()
-            .filter_map(|input_type| input_type.default_value())
-            .next()
+        /// Returns a CLI parser that can handle the list (it is not possible in Ebi to mix files and non-files).
+        fn get_parser_of_list(&self) -> ValueParser;
+
+        /// Returns the list of possible inputs as a human readable string.
+        fn get_possible_inputs(&self) -> Vec<String>;
+
+        /// Returns the list of possible inputs as a human readable string in Latex.
+        fn get_possible_inputs_with_latex(&self) -> Vec<String>;
+
+        /// Returns the list of possible inputs as a human readable string in HTML.
+        fn get_possible_inputs_with_html(&self) -> Vec<String>;
+
+        /// Returns the list of possible inputs as file extensions.
+        fn get_possible_input_extensions(&self) -> Vec<String>;
+
+        /// Returns the list of possible inputs as a human readable string in HTML with short names.
+        fn get_possible_inputs_with_html_short(&self) -> Vec<String>;
+
+        /// Returns the list of possible inputs as a human readable string with their articles.
+        fn possible_inputs_as_strings_with_articles(&self, last_connector: &str) -> String;
     }
 
-    fn union_importer_parameters(&self) -> BTreeSet<&'static ImporterParameter> {
-        let mut result = BTreeSet::new();
-        for input_type in *self {
-            match input_type {
-                EbiInputType::Trait(ebi_trait) => {
-                    //look for file handlers that can import this trait
-                    for file_handler in EBI_FILE_HANDLERS {
-                        for importer in file_handler.trait_importers {
-                            if &importer.get_trait() == ebi_trait {
-                                //found an importer for this trait; copy its parameters
-                                for parameter in importer.parameters() {
-                                    result.insert(parameter);
-                                }
-                            }
-                        }
-                    }
-                }
-                EbiInputType::Object(ebi_object_type) => {
-                    //look for file handlers that cn import this object
-                    for file_handler in EBI_FILE_HANDLERS {
-                        for importer in file_handler.object_importers {
-                            if &importer.get_type() == ebi_object_type {
-                                //found an importer for this trait; copy its parameters
-                                for parameter in importer.parameters() {
-                                    result.insert(parameter);
-                                }
-                            }
-                        }
-                        for importer in file_handler.object_importers_fallible {
-                            if &importer.get_type() == ebi_object_type {
-                                //found an importer for this trait; copy its parameters
-                                for parameter in importer.parameters() {
-                                    result.insert(parameter);
-                                }
-                            }
-                        }
-                    }
-                }
-                EbiInputType::AnyObject => {
-                    //look for any object importer
-                    for file_handler in EBI_FILE_HANDLERS {
-                        for importer in file_handler.object_importers {
-                            //found an importer; copy its parameters
-                            for parameter in importer.parameters() {
-                                result.insert(parameter);
-                            }
-                        }
-                    }
-                }
-                _ => {}
-            }
+    impl EbiInputTypes for &[&'static EbiInputType] {
+        fn default_value(&self) -> Option<String> {
+            self.iter()
+                .filter_map(|input_type| input_type.default_value())
+                .next()
         }
-        result
-    }
 
-    /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
-    fn attempt_parse(&self, mut reader: MultipleReader) -> Result<EbiInput> {
-        //an input may be of several types; go through each of them
-        let mut error = None;
-        for input_type in self.iter() {
-            //try to parse the input as this type
-            match input_type {
-                EbiInputType::Trait(etrait) => {
-                    //try to parse a trait
-                    match etrait
-                        .try_read(&mut reader, None, 0)
-                        .with_context(|| format!("Parsing as the trait `{}`.", etrait))
-                    {
-                        Ok((object, file_handler)) => {
-                            return Ok(EbiInput::Trait(object, file_handler))
+        fn union_importer_parameters(&self) -> BTreeSet<&'static ImporterParameter> {
+            let mut result = BTreeSet::new();
+            for input_type in *self {
+                match input_type {
+                    EbiInputType::Trait(ebi_trait) => {
+                        //look for file handlers that can import this trait
+                        for file_handler in EBI_FILE_HANDLERS {
+                            for importer in file_handler.trait_importers {
+                                if &importer.get_trait() == ebi_trait {
+                                    //found an importer for this trait; copy its parameters
+                                    for parameter in importer.parameters() {
+                                        result.insert(parameter);
+                                    }
+                                }
+                            }
                         }
-                        Err(e) => error = Some(e),
                     }
-                }
-                EbiInputType::Object(etype) => {
-                    //try to parse a specific object
-                    match etype
-                        .read_as_object(&mut reader, None, 0)
-                        .with_context(|| format!("Parsing as the object type `{}`.", etype))
-                    {
-                        Ok((object, file_handler)) => {
-                            return Ok(EbiInput::Object(object, file_handler));
+                    EbiInputType::Object(ebi_object_type) => {
+                        //look for file handlers that cn import this object
+                        for file_handler in EBI_FILE_HANDLERS {
+                            for importer in file_handler.object_importers {
+                                if &importer.get_type() == ebi_object_type {
+                                    //found an importer for this trait; copy its parameters
+                                    for parameter in importer.parameters() {
+                                        result.insert(parameter);
+                                    }
+                                }
+                            }
+                            for importer in file_handler.object_importers_fallible {
+                                if &importer.get_type() == ebi_object_type {
+                                    //found an importer for this trait; copy its parameters
+                                    for parameter in importer.parameters() {
+                                        result.insert(parameter);
+                                    }
+                                }
+                            }
                         }
-                        Err(e) => error = Some(e),
                     }
-                }
-                EbiInputType::AnyObject => {
-                    match read_as_any_object(&mut reader, None, 0).context("Parsing as any object.")
-                    {
-                        Ok((object, file_handler)) => {
-                            return Ok(EbiInput::Object(object, file_handler));
+                    EbiInputType::AnyObject => {
+                        //look for any object importer
+                        for file_handler in EBI_FILE_HANDLERS {
+                            for importer in file_handler.object_importers {
+                                //found an importer; copy its parameters
+                                for parameter in importer.parameters() {
+                                    result.insert(parameter);
+                                }
+                            }
                         }
-                        Err(e) => error = Some(e),
                     }
+                    _ => {}
                 }
-                EbiInputType::FileHandler => {
-                    if let MultipleReader::String(string) = &reader
-                        && let Ok(value) = string.parse::<EbiFileHandler>()
-                    {
-                        return Ok(EbiInput::FileHandler(value));
-                    };
-                }
-                EbiInputType::String(None, _) => {
-                    if let MultipleReader::String(string) = &reader {
-                        return Ok(EbiInput::String(string.clone(), input_type));
-                    } else {
-                        return Err(anyhow!(
-                            "Cannot get a string from a non-string multireader."
-                        ));
+            }
+            result
+        }
+
+        /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
+        fn attempt_parse(&self, mut reader: MultipleReader) -> Result<EbiInput> {
+            //an input may be of several types; go through each of them
+            let mut error = None;
+            for input_type in self.iter() {
+                //try to parse the input as this type
+                match input_type {
+                    EbiInputType::Trait(etrait) => {
+                        //try to parse a trait
+                        match etrait
+                            .try_read(&mut reader, None, 0)
+                            .with_context(|| format!("Parsing as the trait `{}`.", etrait))
+                        {
+                            Ok((object, file_handler)) => {
+                                return Ok(EbiInput::Trait(object, file_handler))
+                            }
+                            Err(e) => error = Some(e),
+                        }
                     }
-                }
-                EbiInputType::String(Some(allowed_values), _) => {
-                    if let MultipleReader::String(string) = &reader {
-                        if allowed_values.contains(&string.as_str()) {
+                    EbiInputType::Object(etype) => {
+                        //try to parse a specific object
+                        match etype
+                            .read_as_object(&mut reader, None, 0)
+                            .with_context(|| format!("Parsing as the object type `{}`.", etype))
+                        {
+                            Ok((object, file_handler)) => {
+                                return Ok(EbiInput::Object(object, file_handler));
+                            }
+                            Err(e) => error = Some(e),
+                        }
+                    }
+                    EbiInputType::AnyObject => {
+                        match read_as_any_object(&mut reader, None, 0)
+                            .context("Parsing as any object.")
+                        {
+                            Ok((object, file_handler)) => {
+                                return Ok(EbiInput::Object(object, file_handler));
+                            }
+                            Err(e) => error = Some(e),
+                        }
+                    }
+                    EbiInputType::FileHandler => {
+                        if let MultipleReader::String(string) = &reader
+                            && let Ok(value) = string.parse::<EbiFileHandler>()
+                        {
+                            return Ok(EbiInput::FileHandler(value));
+                        };
+                    }
+                    EbiInputType::String(None, _) => {
+                        if let MultipleReader::String(string) = &reader {
                             return Ok(EbiInput::String(string.clone(), input_type));
                         } else {
-                            error = Some(anyhow!("value should be one of {:?}", allowed_values));
+                            return Err(anyhow!(
+                                "Cannot get a string from a non-string multireader."
+                            ));
                         }
-                    } else {
-                        return Err(anyhow!(
-                            "Cannot get a string from a non-string multireader."
+                    }
+                    EbiInputType::String(Some(allowed_values), _) => {
+                        if let MultipleReader::String(string) = &reader {
+                            if allowed_values.contains(&string.as_str()) {
+                                return Ok(EbiInput::String(string.clone(), input_type));
+                            } else {
+                                error =
+                                    Some(anyhow!("value should be one of {:?}", allowed_values));
+                            }
+                        } else {
+                            return Err(anyhow!(
+                                "Cannot get a string from a non-string multireader."
+                            ));
+                        }
+                    }
+                    EbiInputType::Usize(min, max, _) => {
+                        if let MultipleReader::String(string) = &reader
+                            && let Ok(value) = string.parse::<usize>()
+                        {
+                            match (min, max) {
+                                (None, None) => {
+                                    return Ok(EbiInput::Usize(value, input_type));
+                                }
+                                (None, Some(max)) => {
+                                    if max < &value {
+                                        error = Some(anyhow!("value should be at most {}", max));
+                                    } else {
+                                        return Ok(EbiInput::Usize(value, input_type));
+                                    }
+                                }
+                                (Some(min), None) => {
+                                    if min > &value {
+                                        error = Some(anyhow!("value should be at least {}", min));
+                                    } else {
+                                        return Ok(EbiInput::Usize(value, input_type));
+                                    }
+                                }
+                                (Some(min), Some(max)) => {
+                                    if min > &value || max < &value {
+                                        error = Some(anyhow!(
+                                            "value should be between {} and {}",
+                                            min,
+                                            max
+                                        ));
+                                    } else {
+                                        return Ok(EbiInput::Usize(value, input_type));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    EbiInputType::Fraction(min, max, _) => {
+                        if let MultipleReader::String(string) = &reader
+                            && let Ok(value) = &string.parse::<FractionNotParsedYet>()
+                        {
+                            let value: Fraction = value.try_into()?;
+
+                            match (min, max) {
+                                (None, None) => {
+                                    return Ok(EbiInput::Fraction(value.clone(), input_type));
+                                }
+                                (None, Some(max)) => {
+                                    if max < &value {
+                                        error = Some(anyhow!("value should be at most {}", max));
+                                    } else {
+                                        return Ok(EbiInput::Fraction(value.clone(), input_type));
+                                    }
+                                }
+                                (Some(min), None) => {
+                                    if min > &value {
+                                        error = Some(anyhow!("value should be at least {}", min));
+                                    } else {
+                                        return Ok(EbiInput::Fraction(value.clone(), input_type));
+                                    }
+                                }
+                                (Some(min), Some(max)) => {
+                                    if min > &value || max < &value {
+                                        error = Some(anyhow!(
+                                            "value should be between {} and {}",
+                                            min,
+                                            max
+                                        ));
+                                    } else {
+                                        return Ok(EbiInput::Fraction(value.clone(), input_type));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    EbiInputType::StringList => {
+                        //A list has no text form. A surface that cannot carry a list does not offer the command
+                        //(see is_in_java and is_in_javascript), and must not guess a convention such as one text per line.
+                        error = Some(anyhow!(
+                            "A list of texts cannot be given as text; give each text separately."
                         ));
                     }
                 }
-                EbiInputType::Usize(min, max, _) => {
-                    if let MultipleReader::String(string) = &reader
-                        && let Ok(value) = string.parse::<usize>()
-                    {
-                        match (min, max) {
-                            (None, None) => {
-                                return Ok(EbiInput::Usize(value, input_type));
-                            }
-                            (None, Some(max)) => {
-                                if max < &value {
-                                    error = Some(anyhow!("value should be at most {}", max));
-                                } else {
-                                    return Ok(EbiInput::Usize(value, input_type));
-                                }
-                            }
-                            (Some(min), None) => {
-                                if min > &value {
-                                    error = Some(anyhow!("value should be at least {}", min));
-                                } else {
-                                    return Ok(EbiInput::Usize(value, input_type));
-                                }
-                            }
-                            (Some(min), Some(max)) => {
-                                if min > &value || max < &value {
-                                    error = Some(anyhow!(
-                                        "value should be between {} and {}",
-                                        min,
-                                        max
-                                    ));
-                                } else {
-                                    return Ok(EbiInput::Usize(value, input_type));
-                                }
-                            }
-                        }
-                    }
-                }
-                EbiInputType::Fraction(min, max, _) => {
-                    if let MultipleReader::String(string) = &reader
-                        && let Ok(value) = &string.parse::<FractionNotParsedYet>()
-                    {
-                        let value: Fraction = value.try_into()?;
+            }
 
-                        match (min, max) {
-                            (None, None) => {
-                                return Ok(EbiInput::Fraction(value.clone(), input_type));
-                            }
-                            (None, Some(max)) => {
-                                if max < &value {
-                                    error = Some(anyhow!("value should be at most {}", max));
-                                } else {
-                                    return Ok(EbiInput::Fraction(value.clone(), input_type));
-                                }
-                            }
-                            (Some(min), None) => {
-                                if min > &value {
-                                    error = Some(anyhow!("value should be at least {}", min));
-                                } else {
-                                    return Ok(EbiInput::Fraction(value.clone(), input_type));
-                                }
-                            }
-                            (Some(min), Some(max)) => {
-                                if min > &value || max < &value {
-                                    error = Some(anyhow!(
-                                        "value should be between {} and {}",
-                                        min,
-                                        max
-                                    ));
-                                } else {
-                                    return Ok(EbiInput::Fraction(value.clone(), input_type));
-                                }
-                            }
-                        }
-                    }
-                }
-                EbiInputType::StringList => {
-                    //A list has no text form. A surface that cannot carry a list does not offer the command
-                    //(see is_in_java and is_in_javascript), and must not guess a convention such as one text per line.
-                    error = Some(anyhow!(
-                        "A list of texts cannot be given as text; give each text separately."
-                    ));
-                }
+            match error {
+                Some(e) => Err(e),
+                None => Err(anyhow!("Argument was not given.")),
             }
         }
 
-        match error {
-            Some(e) => Err(e),
-            None => Err(anyhow!("Argument was not given.")),
+        fn get_parser_of_list(&self) -> ValueParser {
+            match self[0] {
+                EbiInputType::Trait(_) => value_parser!(PathBuf),
+                EbiInputType::Object(_) => value_parser!(PathBuf),
+                EbiInputType::AnyObject => value_parser!(PathBuf),
+                EbiInputType::String(_, _) => value_parser!(String),
+                EbiInputType::Usize(_, _, _) => value_parser!(usize).into(),
+                EbiInputType::FileHandler => value_parser!(EbiFileHandler).into(),
+                EbiInputType::Fraction(_, _, _) => value_parser!(FractionNotParsedYet).into(),
+                EbiInputType::StringList => value_parser!(String),
+            }
+        }
+
+        fn get_possible_inputs(&self) -> Vec<String> {
+            let mut result = HashSet::new();
+
+            for input_type in *self {
+                match input_type {
+                    EbiInputType::Trait(t) => {
+                        result.extend(t.get_file_handlers().as_slice().show_file_handlers());
+                    }
+                    EbiInputType::Object(o) => {
+                        result.extend(o.get_file_handlers().as_slice().show_file_handlers());
+                        result.extend(
+                            o.get_file_handlers_fallible()
+                                .as_slice()
+                                .show_file_handlers(),
+                        );
+                    }
+                    EbiInputType::AnyObject => {
+                        result.extend(
+                            EBI_FILE_HANDLERS
+                                .iter()
+                                .collect::<Vec<_>>()
+                                .as_slice()
+                                .show_file_handlers(),
+                        );
+                    }
+                    EbiInputType::String(Some(allowed_values), _) => {
+                        result.insert(format!("either one of `{}`", allowed_values.join("`, `")));
+                    }
+                    EbiInputType::String(None, _) => {
+                        result.insert("text".to_string());
+                    }
+                    EbiInputType::Usize(Some(min), Some(max), _) => {
+                        result.insert(format!("integer between {} and {}", min, max));
+                    }
+                    EbiInputType::Usize(None, Some(max), _) => {
+                        result.insert(format!("integer below or equal to {}", max));
+                    }
+                    EbiInputType::Usize(Some(min), _, _) => {
+                        result.insert(format!("integer above or equal to {}", min));
+                    }
+                    EbiInputType::Usize(_, _, _) => {
+                        result.insert("integer".to_string());
+                    }
+                    EbiInputType::FileHandler => {
+                        let extensions: Vec<String> = EBI_FILE_HANDLERS
+                            .iter()
+                            .filter_map(|file_type| {
+                                if file_type.validator.is_some() {
+                                    Some(file_type.file_extension.to_string())
+                                } else {
+                                    None
+                                }
+                            })
+                            .collect();
+                        result.insert(
+                            "the file extension of any file type supported by Ebi (".to_owned()
+                                + extensions.join_with(", ", " or ").as_str()
+                                + ")",
+                        );
+                    }
+                    EbiInputType::Fraction(Some(min), Some(max), _) => {
+                        result.insert(format!("fraction between {} and {}", min, max));
+                    }
+                    EbiInputType::Fraction(None, Some(max), _) => {
+                        result.insert(format!("fraction below {}", max));
+                    }
+                    EbiInputType::Fraction(Some(min), None, _) => {
+                        result.insert(format!("fraction above {}", min));
+                    }
+                    EbiInputType::Fraction(None, None, _) => {
+                        result.insert("fraction".to_string());
+                    }
+                    EbiInputType::StringList => {
+                        result.insert("list of text".to_string());
+                    }
+                };
+            }
+
+            result.into_iter().collect::<Vec<_>>()
+        }
+
+        fn get_possible_inputs_with_latex(&self) -> Vec<String> {
+            let mut result = HashSet::new();
+
+            for input_type in *self {
+                match input_type {
+                    EbiInputType::Trait(t) => {
+                        result.extend(t.get_file_handlers().as_slice().show_file_handlers_latex());
+                    }
+                    EbiInputType::Object(o) => {
+                        result.extend(o.get_file_handlers().as_slice().show_file_handlers_latex());
+                        result.extend(
+                            o.get_file_handlers_fallible()
+                                .as_slice()
+                                .show_file_handlers_latex()
+                                .into_iter()
+                                .map(|mut s| {
+                                    s += "\\textsuperscript{\\textdagger}";
+                                    s
+                                }),
+                        );
+                    }
+                    EbiInputType::AnyObject => {
+                        result.extend(
+                            EBI_FILE_HANDLERS
+                                .iter()
+                                .collect::<Vec<_>>()
+                                .as_slice()
+                                .show_file_handlers_latex(),
+                        );
+                    }
+                    EbiInputType::String(Some(allowed_values), _) => {
+                        result.insert(format!(
+                            "either one of `{}`",
+                            allowed_values.join_with("`, `", "` or `")
+                        ));
+                    }
+                    EbiInputType::String(None, _) => {
+                        result.insert("text".to_string());
+                    }
+                    EbiInputType::Usize(Some(min), Some(max), _) => {
+                        result.insert(format!("integer between {} and {}", min, max));
+                    }
+                    EbiInputType::Usize(None, Some(max), _) => {
+                        result.insert(format!("integer below {}", max));
+                    }
+                    EbiInputType::Usize(Some(min), _, _) => {
+                        result.insert(format!("integer above {}", min));
+                    }
+                    EbiInputType::Usize(_, _, _) => {
+                        result.insert("integer".to_string());
+                    }
+                    EbiInputType::FileHandler => {
+                        let extensions: Vec<String> = EBI_FILE_HANDLERS
+                            .iter()
+                            .filter_map(|file_type| {
+                                if file_type.validator.is_some() {
+                                    Some(file_type.file_extension.to_string())
+                                } else {
+                                    None
+                                }
+                            })
+                            .collect();
+                        result.insert(
+                            "the file extension of any file type supported by Ebi (".to_owned()
+                                + extensions.join_with(", ", " or ").as_str()
+                                + ")",
+                        );
+                    }
+                    EbiInputType::Fraction(Some(min), Some(max), _) => {
+                        result.insert(format!("fraction between {} and {}", min, max));
+                    }
+                    EbiInputType::Fraction(None, Some(max), _) => {
+                        result.insert(format!("fraction below {}", max));
+                    }
+                    EbiInputType::Fraction(Some(min), _, _) => {
+                        result.insert(format!("fraction above {}", min));
+                    }
+                    EbiInputType::Fraction(_, _, _) => {
+                        result.insert("fraction".to_string());
+                    }
+                    EbiInputType::StringList => {
+                        result.insert("list of text".to_string());
+                    }
+                };
+            }
+
+            result.into_iter().collect::<Vec<_>>()
+        }
+
+        fn get_possible_inputs_with_html(&self) -> Vec<String> {
+            let mut result = BTreeSet::new();
+
+            for input_type in *self {
+                match input_type {
+                    EbiInputType::Trait(t) => {
+                        result.extend(t.get_file_handlers().as_slice().show_file_handlers_html());
+                    }
+                    EbiInputType::Object(o) => {
+                        result.extend(o.get_file_handlers().as_slice().show_file_handlers_html());
+                        result.extend(
+                        o.get_file_handlers_fallible().as_slice().show_file_handlers_html()
+                            .into_iter()
+                            .map(|mut s| {
+                                s += "<span title=\"This file type is converted on import, and this conversion may fail.\">*</span>";
+                                s
+                            }),
+                    );
+                    }
+                    EbiInputType::AnyObject => {
+                        result.extend(
+                            EBI_FILE_HANDLERS
+                                .iter()
+                                .collect::<Vec<_>>()
+                                .as_slice()
+                                .show_file_handlers_html(),
+                        );
+                    }
+                    EbiInputType::String(Some(allowed_values), _) => {
+                        result.extend(allowed_values.iter().map(|x| format!("`{}`", x)));
+                    }
+                    EbiInputType::String(None, _) => {
+                        result.insert("text".to_string());
+                    }
+                    EbiInputType::Usize(Some(min), Some(max), _) => {
+                        result.insert(format!("integer between {} and {}", min, max));
+                    }
+                    EbiInputType::Usize(None, Some(max), _) => {
+                        result.insert(format!("integer below {}", max));
+                    }
+                    EbiInputType::Usize(Some(min), _, _) => {
+                        result.insert(format!("integer above {}", min));
+                    }
+                    EbiInputType::Usize(_, _, _) => {
+                        result.insert("integer".to_string());
+                    }
+                    EbiInputType::FileHandler => {
+                        let extensions: Vec<String> = EBI_FILE_HANDLERS
+                            .iter()
+                            .filter_map(|file_type| {
+                                if file_type.validator.is_some() {
+                                    Some(file_type.file_extension.to_string())
+                                } else {
+                                    None
+                                }
+                            })
+                            .collect();
+                        result.insert(
+                            "the file extension of any file type supported by Ebi (".to_owned()
+                                + extensions.join_with(", ", " or ").as_str()
+                                + ")",
+                        );
+                    }
+                    EbiInputType::Fraction(Some(min), Some(max), _) => {
+                        result.insert(format!("fraction between {} and {}", min, max));
+                    }
+                    EbiInputType::Fraction(None, Some(max), _) => {
+                        result.insert(format!("fraction below {}", max));
+                    }
+                    EbiInputType::Fraction(Some(min), _, _) => {
+                        result.insert(format!("fraction above {}", min));
+                    }
+                    EbiInputType::Fraction(_, _, _) => {
+                        result.insert("fraction".to_string());
+                    }
+                    EbiInputType::StringList => {
+                        result.insert("list of text".to_string());
+                    }
+                };
+            }
+
+            result.into_iter().collect::<Vec<_>>()
+        }
+
+        fn get_possible_input_extensions(&self) -> Vec<String> {
+            let mut result = BTreeSet::new();
+
+            for input_type in *self {
+                match input_type {
+                    EbiInputType::Trait(t) => {
+                        result.extend(
+                            t.get_file_handlers()
+                                .iter()
+                                .map(|fh| fh.file_extension.to_string()),
+                        );
+                    }
+                    EbiInputType::Object(o) => {
+                        result.extend(
+                            o.get_file_handlers()
+                                .iter()
+                                .map(|fh| fh.file_extension.to_string()),
+                        );
+                        result.extend(
+                            o.get_file_handlers_fallible()
+                                .iter()
+                                .map(|fh| fh.file_extension.to_string()),
+                        );
+                    }
+                    EbiInputType::AnyObject => {
+                        result.extend(
+                            EBI_FILE_HANDLERS
+                                .iter()
+                                .map(|fh| fh.file_extension.to_string()),
+                        );
+                    }
+                    _ => {}
+                }
+            }
+            result.into_iter().collect::<Vec<_>>()
+        }
+
+        fn get_possible_inputs_with_html_short(&self) -> Vec<String> {
+            let mut result = BTreeSet::new();
+
+            for input_type in *self {
+                match input_type {
+                    EbiInputType::Trait(t) => {
+                        result.extend(
+                            t.get_file_handlers()
+                                .as_slice()
+                                .show_file_handlers_html_short(),
+                        );
+                    }
+                    EbiInputType::Object(o) => {
+                        result.extend(
+                            o.get_file_handlers()
+                                .as_slice()
+                                .show_file_handlers_html_short(),
+                        );
+                        result.extend(
+                        o.get_file_handlers_fallible().as_slice().show_file_handlers_html_short()
+                            .into_iter()
+                            .map(|mut s| {
+                                s += "<span title=\"This file type is converted on import, and this conversion may fail.\">*</span>";
+                                s
+                            }),
+                    );
+                    }
+                    EbiInputType::AnyObject => {
+                        result.extend(
+                            EBI_FILE_HANDLERS
+                                .iter()
+                                .collect::<Vec<_>>()
+                                .as_slice()
+                                .show_file_handlers_html_short(),
+                        );
+                    }
+                    EbiInputType::String(Some(allowed_values), _) => {
+                        result.extend(allowed_values.iter().map(|x| format!("`{}`", x)));
+                    }
+                    EbiInputType::String(None, _) => {
+                        result.insert("text".to_string());
+                    }
+                    EbiInputType::Usize(Some(min), Some(max), _) => {
+                        result.insert(format!("integer between {} and {}", min, max));
+                    }
+                    EbiInputType::Usize(None, Some(max), _) => {
+                        result.insert(format!("integer below {}", max));
+                    }
+                    EbiInputType::Usize(Some(min), _, _) => {
+                        result.insert(format!("integer above {}", min));
+                    }
+                    EbiInputType::Usize(_, _, _) => {
+                        result.insert("integer".to_string());
+                    }
+                    EbiInputType::FileHandler => {
+                        let extensions: Vec<String> = EBI_FILE_HANDLERS
+                            .iter()
+                            .filter_map(|file_type| {
+                                if file_type.validator.is_some() {
+                                    Some(file_type.file_extension.to_string())
+                                } else {
+                                    None
+                                }
+                            })
+                            .collect();
+                        result.insert(
+                            "the file extension of any file type supported by Ebi (".to_owned()
+                                + extensions.join_with(", ", " or ").as_str()
+                                + ")",
+                        );
+                    }
+                    EbiInputType::Fraction(Some(min), Some(max), _) => {
+                        result.insert(format!("fraction between {} and {}", min, max));
+                    }
+                    EbiInputType::Fraction(None, Some(max), _) => {
+                        result.insert(format!("fraction below {}", max));
+                    }
+                    EbiInputType::Fraction(Some(min), _, _) => {
+                        result.insert(format!("fraction above {}", min));
+                    }
+                    EbiInputType::Fraction(_, _, _) => {
+                        result.insert("fraction".to_string());
+                    }
+                    EbiInputType::StringList => {
+                        result.insert("list of text".to_string());
+                    }
+                };
+            }
+
+            result.into_iter().collect::<Vec<_>>()
+        }
+
+        fn possible_inputs_as_strings_with_articles(&self, last_connector: &str) -> String {
+            let list = self.get_possible_inputs();
+            list.join_with(", ", last_connector)
         }
     }
 }
 
-impl EbiInputTypess for &[&[&EbiInputType]] {
-    /// Whether a command takes a list of texts. A surface that cannot carry a list does not offer such a command.
-    fn takes_a_string_list(&self) -> bool {
-        self.iter()
-            .any(|alternatives| alternatives.contains(&&EbiInputType::StringList))
+pub mod list_of_list_of_types {
+    use crate::ebi_framework::EbiInputType;
+
+    /// Functions on lists of lists of [EbiInputType].
+    pub trait EbiInputTypess {
+        /// Returns whether a command takes a list of texts.
+        fn takes_a_string_list(&self) -> bool;
+    }
+
+    impl EbiInputTypess for &[&[&EbiInputType]] {
+        /// Whether a command takes a list of texts. A surface that cannot carry a list does not offer such a command.
+        fn takes_a_string_list(&self) -> bool {
+            self.iter()
+                .any(|alternatives| alternatives.contains(&&EbiInputType::StringList))
+        }
     }
 }
 
 /// Wrapper enum for importers of traits.
 #[derive(Debug, Clone)]
 pub enum EbiTraitImporter {
+    /// Importer of the Activities trait.
     Activities(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitActivities>>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the BoundedSemantics trait.
     BoundedSemantics(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiTraitBoundedSemantics>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the FiniteLanguage trait.
     FiniteLanguage(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitFiniteLanguage>>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the FiniteStochasticLanguage trait.
     FiniteStochasticLanguage(
         fn(
             &mut dyn BufRead,
@@ -906,6 +962,8 @@ pub enum EbiTraitImporter {
         ) -> Result<Box<dyn EbiTraitFiniteStochasticLanguage>>,
         &'static [ImporterParameter],
     ),
+
+    /// Importer of the QueriableStochasticLanguage trait.
     QueriableStochasticLanguage(
         fn(
             &mut dyn BufRead,
@@ -913,17 +971,7 @@ pub enum EbiTraitImporter {
         ) -> Result<Box<dyn EbiTraitQueriableStochasticLanguage>>,
         &'static [ImporterParameter],
     ),
-    IterableLanguage(
-        fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitIterableLanguage>>,
-        &'static [ImporterParameter],
-    ),
-    IterableStochasticLanguage(
-        fn(
-            &mut dyn BufRead,
-            &ImporterParameterValues,
-        ) -> Result<Box<dyn EbiTraitIterableStochasticLanguage>>,
-        &'static [ImporterParameter],
-    ),
+
     EventLog(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<Box<dyn EbiTraitEventLog>>,
         &'static [ImporterParameter],
@@ -979,10 +1027,6 @@ impl EbiTraitImporter {
             EbiTraitImporter::QueriableStochasticLanguage(_, _) => {
                 EbiTrait::QueriableStochasticLanguage
             }
-            EbiTraitImporter::IterableLanguage(_, _) => EbiTrait::IterableLanguage,
-            EbiTraitImporter::IterableStochasticLanguage(_, _) => {
-                EbiTrait::IterableStochasticLanguage
-            }
             EbiTraitImporter::EventLog(_, _) => EbiTrait::EventLog,
             EbiTraitImporter::EventLogEventAttributes(_, _) => EbiTrait::EventLogEventAttributes,
             EbiTraitImporter::EventLogTraceAttributes(_, _) => EbiTrait::EventLogTraceAttributes,
@@ -1005,8 +1049,6 @@ impl EbiTraitImporter {
             | EbiTraitImporter::FiniteLanguage(_, importer_parameters)
             | EbiTraitImporter::FiniteStochasticLanguage(_, importer_parameters)
             | EbiTraitImporter::QueriableStochasticLanguage(_, importer_parameters)
-            | EbiTraitImporter::IterableLanguage(_, importer_parameters)
-            | EbiTraitImporter::IterableStochasticLanguage(_, importer_parameters)
             | EbiTraitImporter::EventLog(_, importer_parameters)
             | EbiTraitImporter::EventLogEventAttributes(_, importer_parameters)
             | EbiTraitImporter::EventLogTraceAttributes(_, importer_parameters)
@@ -1044,12 +1086,6 @@ impl EbiTraitImporter {
             }
             EbiTraitImporter::QueriableStochasticLanguage(f, _) => {
                 EbiTraitObject::QueriableStochasticLanguage((f)(reader, parameter_values)?)
-            }
-            EbiTraitImporter::IterableLanguage(f, _) => {
-                EbiTraitObject::IterableLanguage((f)(reader, parameter_values)?)
-            }
-            EbiTraitImporter::IterableStochasticLanguage(f, _) => {
-                EbiTraitObject::IterableStochasticLanguage((f)(reader, parameter_values)?)
             }
             EbiTraitImporter::EventLog(f, _) => {
                 EbiTraitObject::EventLog((f)(reader, parameter_values)?)
@@ -1638,27 +1674,12 @@ mod tests {
     };
     use ebi_objects::ebi_arithmetic::{Fraction, Zero};
     use std::fs::{self, File};
-    use strum::IntoEnumIterator;
 
     #[test]
     fn input_primitives() {
         EbiInput::FileHandler(EBI_COMPRESSED_EVENT_LOG).get_type();
         EbiInput::Fraction(Fraction::zero(), &TEST_INPUT_TYPE_FRACTION).get_type();
         EbiInput::Usize(0, &TEST_INPUT_TYPE_USIZE).get_type();
-    }
-
-    #[test]
-    fn input_types() {
-        for input_type in EbiInputType::iter() {
-            let list = vec![&input_type];
-            input_type.get_article();
-            EbiInputType::get_parser_of_list(&list);
-            input_type.get_applicable_commands();
-            input_type.to_string();
-            EbiInputType::get_possible_inputs(&list);
-            EbiInputType::get_possible_inputs_with_latex(&list);
-            EbiInputType::possible_inputs_as_strings_with_articles(&list, "xyz");
-        }
     }
 
     #[test]

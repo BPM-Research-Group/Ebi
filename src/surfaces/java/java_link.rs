@@ -36,7 +36,7 @@ pub fn import_or_load<'caller>(
 
     // parse the content string
     input_types.attempt_parse(MultipleReader::String(to_import.to_string())).map_err(|e| {
-            anyhow!("Failed to parse argument {}, which was given as a string literal. Last attempted parsing gave the error {}. Expected {}.", index, e, EbiInputType::get_possible_inputs(input_types).join_with(", ", " or "))
+            anyhow!("Failed to parse argument {}, which was given as a string literal. Last attempted parsing gave the error {}. Expected {}.", index, e, input_types.get_possible_inputs().join_with(", ", " or "))
         })
 }
 

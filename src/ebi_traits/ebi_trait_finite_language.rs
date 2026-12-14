@@ -1,10 +1,10 @@
-use super::ebi_trait_iterable_language::EbiTraitIterableLanguage;
 use crate::ebi_framework::{
     trait_importers::ToFiniteLanguageTrait, EbiInput, EbiTraitObject, FromEbiTraitObject,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
-    Activity, FiniteLanguage, FiniteStochasticLanguage, Importable, NumberOfTraces,
+    Activity, FiniteLanguage, FiniteStochasticLanguage, HasActivityKey, Importable,
+    IntoRefTraceIterator, NumberOfTraces,
 };
 use std::fmt::Display;
 
@@ -12,7 +12,7 @@ use std::fmt::Display;
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub trait EbiTraitFiniteLanguage:
-    Display + EbiTraitIterableLanguage + NumberOfTraces + Send + Sync
+    IntoRefTraceIterator + HasActivityKey + Display + NumberOfTraces + Send + Sync
 {
     fn to_finite_language(&self) -> FiniteLanguage;
 

@@ -3,10 +3,9 @@ use crate::{
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
         EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
-        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
-        EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
-        EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
-        EbiTraitStochasticSemantics,
+        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitQueriableStochasticLanguage,
+        EbiTraitSemantics, EbiTraitStochasticDeterministicSemantics,
+        EbiTraitStochasticPartiallyOrderedSemantics, EbiTraitStochasticSemantics,
     },
 };
 use ebi_objects::{anyhow::Result, traits::importable::ImporterParameterValues, Importable};
@@ -76,8 +75,6 @@ macro_rules! import_as_trait {
 }
 
 import_as_trait_dyn!(Activities, activities);
-import_as_trait_dyn!(IterableLanguage, iterable_language);
-import_as_trait_dyn!(IterableStochasticLanguage, iterable_stochastic_language);
 import_as_trait_dyn!(QueriableStochasticLanguage, queriable_stochastic_language);
 import_as_trait_dyn!(Graphable, graphable);
 import_as_trait_dyn!(FiniteLanguage, finite_language);

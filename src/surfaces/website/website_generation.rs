@@ -449,7 +449,9 @@ fn command_standard_parameters(
         writeln!(
             f,
             "<br>Accepted values:<ul><li>{}</li></ul>",
-            EbiInputType::get_possible_inputs_with_html(input_types).join("</li><li>")
+            input_types
+                .get_possible_inputs_with_html()
+                .join("</li><li>")
         )?;
 
         //importer parameters

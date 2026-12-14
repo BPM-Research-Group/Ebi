@@ -65,14 +65,14 @@ pub fn import_or_load(
 
         // parse the content string
         input_types.attempt_parse(MultipleReader::String(content)).map_err(|e| {
-            PyValueError::new_err(format!("Failed to parse argument {}, which was given as a string literal. Last attempted parsing gave the error {}. Expected {}.", index, e, EbiInputType::get_possible_inputs(input_types).join_with(", ", " or ")))
+            PyValueError::new_err(format!("Failed to parse argument {}, which was given as a string literal. Last attempted parsing gave the error {}. Expected {}.", index, e, input_types.get_possible_inputs().join_with(", ", " or ")))
         })?
     } else {
         //did not manage to parse the input
         return Err(PyValueError::new_err(format!(
             "Could not import argument {}. Expected {}.",
             index,
-            EbiInputType::get_possible_inputs(input_types).join_with(", ", " or ")
+            input_types.get_possible_inputs().join_with(", ", " or ")
         )));
     };
 

@@ -440,7 +440,9 @@ fn write_command(f: &mut Vec<u8>, path: Vec<&EbiCommand>) -> Result<()> {
             writeln!(
                 f,
                 "&\\textit{{Accepted values:}}\\quad {}.\\\\",
-                EbiInputType::get_possible_inputs_with_latex(input_types).join_with(", ", " and ")
+                input_types
+                    .get_possible_inputs_with_latex()
+                    .join_with(", ", " and ")
             )?;
         }
 

@@ -8,8 +8,7 @@ use crate::ebi_framework::{
     trait_importers::{
         ImportAsActivitiesTrait, ImportAsEventLogEventAttributesTrait,
         ImportAsEventLogTraceAttributesTrait, ImportAsEventLogTrait, ImportAsFiniteLanguageTrait,
-        ImportAsFiniteStochasticLanguageTrait, ImportAsIterableLanguageTrait,
-        ImportAsIterableStochasticLanguageTrait, ImportAsQueriableStochasticLanguageTrait,
+        ImportAsFiniteStochasticLanguageTrait, ImportAsQueriableStochasticLanguageTrait,
         ImportAsSemanticsTrait, ImportAsStochasticDeterministicSemanticsTrait,
         ImportAsStochasticSemanticsTrait,
     },
@@ -39,10 +38,6 @@ pub const EBI_COMPRESSED_EVENT_LOG: EbiFileHandler = EbiFileHandler {
             CompressedEventLog::import_as_activities_trait,
             CompressedEventLog::IMPORTER_PARAMETERS,
         ),
-        EbiTraitImporter::IterableLanguage(
-            CompressedEventLog::import_as_iterable_language_trait,
-            CompressedEventLog::IMPORTER_PARAMETERS,
-        ),
         EbiTraitImporter::FiniteLanguage(
             CompressedEventLog::import_as_finite_language_trait,
             CompressedEventLog::IMPORTER_PARAMETERS,
@@ -53,10 +48,6 @@ pub const EBI_COMPRESSED_EVENT_LOG: EbiFileHandler = EbiFileHandler {
         ),
         EbiTraitImporter::QueriableStochasticLanguage(
             CompressedEventLog::import_as_queriable_stochastic_language_trait,
-            CompressedEventLog::IMPORTER_PARAMETERS,
-        ),
-        EbiTraitImporter::IterableStochasticLanguage(
-            CompressedEventLog::import_as_iterable_stochastic_language_trait,
             CompressedEventLog::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::EventLog(

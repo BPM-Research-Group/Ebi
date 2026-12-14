@@ -6,8 +6,7 @@ use crate::ebi_framework::{
     },
     trait_importers::{
         ImportAsActivitiesTrait, ImportAsBoundedSemanticsTrait, ImportAsFiniteLanguageTrait,
-        ImportAsFiniteStochasticLanguageTrait, ImportAsIterableLanguageTrait,
-        ImportAsIterableStochasticLanguageTrait, ImportAsQueriableStochasticLanguageTrait,
+        ImportAsFiniteStochasticLanguageTrait, ImportAsQueriableStochasticLanguageTrait,
         ImportAsSemanticsTrait, ImportAsStochasticDeterministicSemanticsTrait,
         ImportAsStochasticSemanticsTrait,
     },
@@ -38,10 +37,6 @@ pub const EBI_FINITE_STOCHASTIC_LANGUAGE: EbiFileHandler = EbiFileHandler {
             FiniteStochasticLanguage::import_as_bounded_semantics_trait,
             FiniteStochasticLanguage::IMPORTER_PARAMETERS,
         ),
-        EbiTraitImporter::IterableLanguage(
-            FiniteStochasticLanguage::import_as_iterable_language_trait,
-            FiniteStochasticLanguage::IMPORTER_PARAMETERS,
-        ),
         EbiTraitImporter::FiniteLanguage(
             FiniteStochasticLanguage::import_as_finite_language_trait,
             FiniteStochasticLanguage::IMPORTER_PARAMETERS,
@@ -52,10 +47,6 @@ pub const EBI_FINITE_STOCHASTIC_LANGUAGE: EbiFileHandler = EbiFileHandler {
         ),
         EbiTraitImporter::QueriableStochasticLanguage(
             FiniteStochasticLanguage::import_as_queriable_stochastic_language_trait,
-            FiniteStochasticLanguage::IMPORTER_PARAMETERS,
-        ),
-        EbiTraitImporter::IterableStochasticLanguage(
-            FiniteStochasticLanguage::import_as_iterable_stochastic_language_trait,
             FiniteStochasticLanguage::IMPORTER_PARAMETERS,
         ),
         EbiTraitImporter::StochasticSemantics(

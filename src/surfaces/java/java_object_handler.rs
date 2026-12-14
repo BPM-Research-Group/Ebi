@@ -179,28 +179,3 @@ pub const JAVA_OBJECT_HANDLERS_BOOL: &[JavaObjectHandler] = &[JavaObjectHandler 
     translator_java_to_ebi: Some("org.processmining.ebi.objects.EbiBoolean.toEbiString"),
     input_gui: None,
 }];
-
-#[cfg(test)]
-mod test {
-    use crate::{
-        ebi_framework::EbiInputType,
-        surfaces::java::java_object_handler::{get_possible_inputs_with_java, JavaInputTypes},
-    };
-    use strum::IntoEnumIterator;
-
-    #[test]
-    fn input_types() {
-        for input_type in EbiInputType::iter() {
-            let list = vec![&input_type];
-            input_type.get_article();
-            EbiInputType::get_parser_of_list(&list);
-            input_type.get_java_object_handlers();
-            input_type.get_applicable_commands();
-            input_type.to_string();
-            EbiInputType::get_possible_inputs(&list);
-            EbiInputType::get_possible_inputs_with_latex(&list);
-            get_possible_inputs_with_java(&list);
-            EbiInputType::possible_inputs_as_strings_with_articles(&list, "xyz");
-        }
-    }
-}

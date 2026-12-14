@@ -212,11 +212,14 @@ pub mod ebi_framework {
 
     pub use displayable::Displayable;
     pub use ebi_command::{EbiCommand, EBI_COMMANDS};
-    pub use ebi_file_handler::{EbiFileHandler, EBI_FILE_HANDLERS};
+    pub use ebi_file_handler::{
+        list_of_file_handlers::EbiFileHandlers, EbiFileHandler, EBI_FILE_HANDLERS,
+    };
     pub use ebi_importer_parameters::extract_parameter_values;
     pub use ebi_input::{
-        read_as_any_object, EbiInput, EbiInputType, EbiInputTypes, EbiObjectImporter,
-        EbiObjectImporterFallible, EbiTraitImporter, FallibleImporterError,
+        list_of_list_of_types::EbiInputTypess, list_of_types::EbiInputTypes, read_as_any_object,
+        EbiInput, EbiInputType, EbiObjectImporter, EbiObjectImporterFallible, EbiTraitImporter,
+        FallibleImporterError,
     };
     pub use ebi_object_type::EbiObjectTypeHelper;
     pub use ebi_output::{EbiExporter, EbiObjectExporter, EbiOutput, EbiOutputType};
@@ -237,8 +240,6 @@ pub mod ebi_traits {
     mod ebi_trait_finite_language;
     mod ebi_trait_finite_stochastic_language;
     mod ebi_trait_graphable;
-    mod ebi_trait_iterable_language;
-    mod ebi_trait_iterable_stochastic_language;
     mod ebi_trait_queriable_stochastic_language;
     mod ebi_trait_semantics;
     mod ebi_trait_stochastic_deterministic_semantics;
@@ -253,8 +254,6 @@ pub mod ebi_traits {
     pub use ebi_trait_finite_language::EbiTraitFiniteLanguage;
     pub use ebi_trait_finite_stochastic_language::EbiTraitFiniteStochasticLanguage;
     pub use ebi_trait_graphable::EbiTraitGraphable;
-    pub use ebi_trait_iterable_language::EbiTraitIterableLanguage;
-    pub use ebi_trait_iterable_stochastic_language::EbiTraitIterableStochasticLanguage;
     pub use ebi_trait_queriable_stochastic_language::EbiTraitQueriableStochasticLanguage;
     pub use ebi_trait_semantics::EbiTraitSemantics;
     pub use ebi_trait_stochastic_deterministic_semantics::EbiTraitStochasticDeterministicSemantics;

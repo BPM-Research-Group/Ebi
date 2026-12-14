@@ -3,13 +3,13 @@ use super::{
 };
 use crate::{
     ebi_commands::ebi_command_validate::ebi_validate,
-    ebi_framework::{extract_parameter_values, EbiTraitObject},
+    ebi_framework::{extract_parameter_values, EbiFileHandlers, EbiTraitObject},
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
         EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
-        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitIterableLanguage,
-        EbiTraitIterableStochasticLanguage, EbiTraitQueriableStochasticLanguage, EbiTraitSemantics,
-        EbiTraitStochasticDeterministicSemantics, EbiTraitStochasticPartiallyOrderedSemantics,
+        EbiTraitFiniteStochasticLanguage, EbiTraitGraphable, EbiTraitQueriableStochasticLanguage,
+        EbiTraitSemantics, EbiTraitStochasticDeterministicSemantics,
+        EbiTraitStochasticPartiallyOrderedSemantics,
     },
     multiple_reader::MultipleReader,
 };
@@ -44,10 +44,6 @@ pub enum EbiTrait {
     FiniteStochasticLanguage,
     #[strum(serialize = "graphable")]
     Graphable,
-    #[strum(serialize = "iterable language")]
-    IterableLanguage,
-    #[strum(serialize = "iterable stochastic language")]
-    IterableStochasticLanguage,
     #[strum(serialize = "queriable stochastic language")]
     QueriableStochasticLanguage,
     #[strum(serialize = "semantics")]
@@ -84,11 +80,9 @@ impl EbiTrait {
             EbiTrait::EventLog => "an",
             EbiTrait::EventLogEventAttributes => "an",
             EbiTrait::EventLogTraceAttributes => "an",
-            EbiTrait::IterableLanguage => "an",
             EbiTrait::BoundedSemantics => "a",
             EbiTrait::FiniteLanguage => "a",
             EbiTrait::FiniteStochasticLanguage => "a",
-            EbiTrait::IterableStochasticLanguage => "an",
             EbiTrait::QueriableStochasticLanguage => "a",
             EbiTrait::StochasticDeterministicSemantics => "a",
             EbiTrait::StochasticPartiallyOrderedSemantics => "a",
@@ -130,10 +124,6 @@ impl EbiTrait {
             EbiTrait::FiniteStochasticLanguage => {
                 <ebi_objects::FiniteStochasticLanguage as EbiTraitFiniteStochasticLanguage>::trait_explanation()
             }
-            EbiTrait::IterableLanguage => <ebi_objects::FiniteLanguage as EbiTraitIterableLanguage>::trait_explanation(),
-            EbiTrait::IterableStochasticLanguage => {
-                <ebi_objects::FiniteStochasticLanguage as EbiTraitIterableStochasticLanguage>::trait_explanation()
-            }
             EbiTrait::QueriableStochasticLanguage => {
                 <ebi_objects::StochasticProcessTree as EbiTraitQueriableStochasticLanguage>::trait_explanation()
             }
@@ -166,7 +156,7 @@ impl EbiTrait {
                         Ok(importer_parameter_values) => {
                             match importer.import(reader.get().with_context(|| "Obtaining reader.")?.as_mut(), &importer_parameter_values)
                             .with_context(|| {format!("The last attempted importer was: {}.", file_handler)})
-                            .with_context(|| format!("Attempting to parse file as either {}.\nIf you know the type of your file, use `Ebi {}` to check it.", EbiInputType::show_file_handlers(self.get_file_handlers()).join(", "), ebi_validate!())) {
+                            .with_context(|| format!("Attempting to parse file as either {}.\nIf you know the type of your file, use `Ebi {}` to check it.", self.get_file_handlers().as_slice().show_file_handlers().join(", "), ebi_validate!())) {
                             Ok(object) => {return Ok((object, file_handler));}, //object parsed, return it
                             Err(err) => {error = Some(err);}
                         }

@@ -312,6 +312,73 @@ impl Tri {
     }
 }
 
+pub mod list_of_file_handlers {
+    use crate::{
+        ebi_framework::EbiFileHandler, surfaces::website::website_link::FILE_HANDLERS_PAGE,
+    };
+
+    /// Methods for lists of file handlers.
+    pub trait EbiFileHandlers {
+        /// Show the list of [EbiFileHandler] as a string.
+        fn show_file_handlers(&self) -> Vec<String>;
+
+        /// Show the list of [EbiFileHandler] as a Latex string.
+        fn show_file_handlers_latex(&self) -> Vec<String>;
+
+        /// Show the list of [EbiFileHandler] as a HTML string with short names.
+        fn show_file_handlers_html_short(&self) -> Vec<String>;
+
+        /// Show the list of [EbiFileHandler] as a HTML string.
+        fn show_file_handlers_html(&self) -> Vec<String>;
+    }
+
+    impl EbiFileHandlers for &[&'static EbiFileHandler] {
+        fn show_file_handlers(&self) -> Vec<String> {
+            self.iter()
+                .map(|file_handler| format!("{}", file_handler))
+                .collect::<Vec<_>>()
+        }
+
+        fn show_file_handlers_latex(&self) -> Vec<String> {
+            self.iter()
+                .map(|file_handler| {
+                    format!(
+                        "\\hyperref[filehandler:{}]{{{}}}",
+                        file_handler.name, file_handler
+                    )
+                })
+                .collect::<Vec<_>>()
+        }
+
+        fn show_file_handlers_html_short(&self) -> Vec<String> {
+            self.iter()
+                .map(|file_handler| {
+                    format!(
+                        "<a href=\"{}#{}\">.{}</a>",
+                        FILE_HANDLERS_PAGE,
+                        file_handler.file_extension,
+                        file_handler.file_extension
+                    )
+                })
+                .collect::<Vec<_>>()
+        }
+
+        fn show_file_handlers_html(&self) -> Vec<String> {
+            self.iter()
+                .map(|file_handler| {
+                    format!(
+                        "{} (<a href=\"{}#{}\">.{}</a>)",
+                        file_handler.name,
+                        FILE_HANDLERS_PAGE,
+                        file_handler.file_extension,
+                        file_handler.file_extension
+                    )
+                })
+                .collect::<Vec<_>>()
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::str::FromStr;
