@@ -101,9 +101,9 @@ fn {fname}(py: Python<'_>, {args}) -> PyResult<Py<PyAny>> {{
             .collect::<Vec<_>>()
             .join(", "),
         exact = if exact_arithmetic {
-            "ebi_objects::ebi_arithmetic::exact::set_exact_globally(true);"
+            "ebi_objects::ebi_arithmetic::set_exact_globally(true);"
         } else {
-            "ebi_objects::ebi_arithmetic::exact::set_exact_globally(false);"
+            "ebi_objects::ebi_arithmetic::set_exact_globally(false);"
         },
         library_name = library_name
     );

@@ -29,6 +29,7 @@ impl ExportableToPM4Py for EbiOutput {
             EbiOutput::Object(_)
             | EbiOutput::String(_)
             | EbiOutput::LogDiv(_)
+            | EbiOutput::Real(_)
             | EbiOutput::LogPolynomial(_)
             | EbiOutput::ContainsRoot(_)
             | EbiOutput::RootLogDiv(_) => {

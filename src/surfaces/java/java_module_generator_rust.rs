@@ -56,9 +56,9 @@ fn ebi_command_to_java_function(path: &Vec<&EbiCommand>) -> Result<String> {
         .join(", ");
 
     let exact = if exact_arithmetic {
-        "ebi_objects::ebi_arithmetic::exact::set_exact_globally(true);"
+        "ebi_objects::ebi_arithmetic::set_exact_globally(true);"
     } else {
-        "ebi_objects::ebi_arithmetic::exact::set_exact_globally(false);"
+        "ebi_objects::ebi_arithmetic::set_exact_globally(false);"
     };
 
     let inputs = (0..input_types.len())

@@ -44,7 +44,7 @@ pub fn ebi_command_to_javascript_function(path: &Vec<&EbiCommand>) -> Result<Str
     let result = format!(
         "#[wasm_bindgen]
 pub fn {fun_nam}(javascript_inputs: Vec<JavascriptInput>, exporter_file_extension: &str) {{
-    ebi_objects::ebi_arithmetic::exact::set_exact_globally({exa_ari});
+    ebi_objects::ebi_arithmetic::set_exact_globally({exa_ari});
     let command: &&EbiCommand =
         &&{lib_nam};
     execute_javascript_command(command, javascript_inputs, \"{fun_nam}\", exporter_file_extension);
