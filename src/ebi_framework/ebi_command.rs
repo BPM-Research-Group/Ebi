@@ -20,7 +20,7 @@ use crate::{
 use clap::{value_parser, Arg, ArgAction, ArgMatches, Command};
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
-    ebi_arithmetic::{exact::set_exact_globally, parsing::FractionNotParsedYet, Fraction},
+    ebi_arithmetic::{set_exact_globally, Fraction, FractionNotParsedYet},
 };
 use indicatif::{ProgressBar, ProgressStyle};
 use log::Level;

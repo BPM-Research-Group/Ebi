@@ -165,7 +165,7 @@ impl DiscoverOccurrence for ProcessTree {
 mod tests {
     use super::DiscoverOccurrence;
     use ebi_objects::{
-        ebi_arithmetic::exact::is_exact_globally, FiniteStochasticLanguage, LabelledPetriNet,
+        ebi_arithmetic::is_exact_globally, FiniteStochasticLanguage, LabelledPetriNet,
     };
     use std::fs;
 

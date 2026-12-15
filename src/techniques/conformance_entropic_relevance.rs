@@ -4,9 +4,7 @@ use crate::{
 };
 use ebi_objects::{
     anyhow::{Context, Result},
-    ebi_arithmetic::{
-        log_polynomial::log_polynomial_struct::LogPolynomial, Fraction, Log, One, Signed, Zero,
-    },
+    ebi_arithmetic::{Fraction, Log, LogPolynomial, One, Signed, Zero},
     Activity, ActivityKeyTranslator,
 };
 use std::collections::HashSet;
@@ -54,7 +52,8 @@ impl ConformanceEntropicRelvance for dyn EbiTraitFiniteStochasticLanguage {
             }
 
             if !model_probability.is_zero() {
-                sum -= model_probability.log()?;
+                let l: LogPolynomial = model_probability.log()?;
+                sum -= l;
             } else {
                 sum += bits(trace, number_of_activities_in_log)?;
             }
@@ -82,7 +81,8 @@ impl dyn EbiTraitFiniteStochasticLanguage {
             if probability_model.is_zero() {
                 //trace not in model
                 let l = 1 + number_of_activities_in_log;
-                let mut log_div = l.log()?;
+                let n: LogPolynomial = l.log()?;
+                let mut log_div = n;
 
                 log_div *= trace.len() + 1;
 
@@ -95,7 +95,7 @@ impl dyn EbiTraitFiniteStochasticLanguage {
                 //log(pm^a) / b
                 // = a log(pm) / b
                 // = a/b log(pm)
-                let mut logdiv = probability_model.log()?;
+                let mut logdiv: LogPolynomial = probability_model.log()?;
                 logdiv *= probability_log;
 
                 // let log_of = LogDiv::power_f_u(&probability_model, &a_log);
@@ -122,7 +122,7 @@ fn h(x: &Fraction) -> Result<LogPolynomial> {
     let xlogx = x.n_log_n()?;
     let mut n = Fraction::one();
     n -= x;
-    let nlogn = n.n_log_n()?;
+    let nlogn: LogPolynomial = n.n_log_n()?;
 
     let mut result = xlogx;
     result += nlogn;
@@ -135,7 +135,7 @@ mod tests {
         ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
         techniques::conformance_entropic_relevance::ConformanceEntropicRelvance,
     };
-    use ebi_objects::{ebi_arithmetic::ebi_number::One, EventLog, FiniteStochasticLanguage};
+    use ebi_objects::{ebi_arithmetic::One, EventLog, FiniteStochasticLanguage};
     use std::fs;
 
     #[test]

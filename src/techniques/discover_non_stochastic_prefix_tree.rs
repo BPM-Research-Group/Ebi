@@ -1,6 +1,6 @@
 use crate::{ebi_traits::EbiTraitFiniteLanguage, semantics::UnboundedSemantics};
 use ebi_objects::{
-    ebi_arithmetic::ebi_number::Zero, DeterministicFiniteAutomaton, FiniteLanguage, NumberOfTraces,
+    ebi_arithmetic::Zero, DeterministicFiniteAutomaton, FiniteLanguage, NumberOfTraces,
     ProcessTree, TreeNode, TreeOperator,
 };
 use fnv::FnvBuildHasher;

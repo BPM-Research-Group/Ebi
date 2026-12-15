@@ -4,7 +4,7 @@ use crate::{
 };
 use ebi_objects::{
     anyhow::Result,
-    ebi_arithmetic::{Fraction, One, OneMinus, Sqrt, Zero},
+    ebi_arithmetic::{Fraction, One, OneMinus, SqrtApproximate, Zero},
     ActivityKeyTranslator,
 };
 use rayon::iter::ParallelIterator;

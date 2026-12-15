@@ -1,7 +1,7 @@
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{
-        fraction::fraction_f64::FractionF64,
+        fraction::FractionF64,
         malachite::{base::num::arithmetic::traits::Pow, rational::Rational, Natural},
         MaybeExact, One, Recip, Signed, Zero,
     },
@@ -9,9 +9,7 @@ use ebi_objects::{
 };
 use ebi_optimisation::{
     anyhow::Error,
-    ebi_arithmetic::{
-        fraction::approximate::Approximate, log_polynomial::log_polynomial_f64::LogPolynomialF64,
-    },
+    ebi_arithmetic::{log_polynomial::LogPolynomialF64, Approximate},
 };
 use std::{
     cmp::Ordering,
@@ -241,7 +239,7 @@ impl TryFrom<LogPolynomialF64> for LogDivF64 {
 #[cfg(test)]
 mod tests {
     use crate::math::log_div_f64::LogDivF64;
-    use ebi_objects::ebi_arithmetic::ebi_number::Zero;
+    use ebi_objects::ebi_arithmetic::Zero;
 
     #[test]
     fn zero_log_div() {

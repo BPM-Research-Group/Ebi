@@ -2,7 +2,7 @@ use crate::text::Joiner;
 use clap::{builder::ValueParser, value_parser, Arg, ArgAction, ArgMatches, Command};
 use ebi_objects::{
     anyhow::{anyhow, Result},
-    ebi_arithmetic::{parsing::FractionNotParsedYet, Fraction},
+    ebi_arithmetic::{Fraction, FractionNotParsedYet},
     traits::importable::{ImporterParameter, ImporterParameterValue, ImporterParameterValues},
 };
 use std::collections::BTreeSet;

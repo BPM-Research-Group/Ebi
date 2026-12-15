@@ -1,6 +1,6 @@
 use ebi_objects::{
     anyhow::Result,
-    ebi_arithmetic::{fraction::fraction_f64::FractionF64, MaybeExact, Zero},
+    ebi_arithmetic::{fraction::FractionF64, MaybeExact, Zero},
 };
 use std::{
     borrow::Borrow,

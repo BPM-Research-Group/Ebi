@@ -1,7 +1,7 @@
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{
-        fraction::fraction_exact::FractionExact,
+        fraction::FractionExact,
         malachite::{base::num::arithmetic::traits::Lcm, rational::Rational, Natural},
         MaybeExact, One, Zero,
     },

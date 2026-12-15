@@ -9,7 +9,7 @@ use ebi_objects::{
     },
     AutomatonSemantics, StochasticAutomatonSemantics, StochasticDeterministicFiniteAutomaton,
 };
-use ebi_optimisation::ebi_arithmetic::log_polynomial::log_polynomial_struct::LogPolynomial;
+use ebi_optimisation::ebi_arithmetic::LogPolynomial;
 use std::ops::Neg;
 
 /// Computes the entropy of a log or model.
@@ -27,7 +27,8 @@ where
 
         for (_, probability) in self.iter_traces_probabilities() {
             if probability.is_positive() {
-                entropy -= probability.n_log_n()?
+                let x: LogPolynomial = probability.n_log_n()?;
+                entropy -= x;
             }
         }
 
@@ -48,7 +49,8 @@ impl AnalyseEntropy for StochasticDeterministicFiniteAutomaton {
                     .transition_2_weight(source, transition)
                     .ok_or_else(|| anyhow!("Transition weight not found."))?;
                 if probability.is_positive() {
-                    let mut entropy = probability.n_log_n()?;
+                    let n: LogPolynomial = probability.n_log_n()?;
+                    let mut entropy = n;
                     entropy *= average_visits;
                     sum += entropy;
                 }
@@ -197,7 +199,7 @@ mod tests {
     };
     use ebi_objects::{
         anyhow::Result,
-        ebi_arithmetic::{f, fraction::approximate::Approximate, Fraction},
+        ebi_arithmetic::{f, Approximate, Fraction},
         StochasticDeterministicFiniteAutomaton,
     };
     use std::fs;

@@ -5,7 +5,7 @@ use crate::{
 };
 use ebi_objects::{
     anyhow::Result,
-    ebi_arithmetic::{fraction::approximate::Approximate, Fraction, Recip, ToNative, Zero},
+    ebi_arithmetic::{Approximate, Fraction, Recip, ToNative, Zero},
     Attribute, AttributeKey, DataType,
 };
 use fnv::FnvBuildHasher;

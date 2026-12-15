@@ -30,7 +30,7 @@ use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
     all(feature = "eexactarithmetic", feature = "eapproximatearithmetic"),
     all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")),
 ))]
-use ebi_objects::ebi_arithmetic::exact::MaybeExact;
+use ebi_objects::ebi_arithmetic::MaybeExact;
 
 use crate::{
     ebi_framework::EbiCommand,
@@ -257,7 +257,7 @@ impl WeightedDistances for WeightedDistanceMatrix {
             .par_iter()
             .flat_map(|row| {
                 row.par_iter().map(|value| {
-                    use ebi_objects::ebi_arithmetic::exact::MaybeExact;
+                    use ebi_objects::ebi_arithmetic::MaybeExact;
 
                     value.exact_ref().unwrap().to_denominator()
                 })

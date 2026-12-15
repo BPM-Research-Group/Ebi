@@ -23,7 +23,7 @@ use rayon::iter::{IndexedParallelIterator, IntoParallelRefIterator, ParallelIter
     all(feature = "eexactarithmetic", feature = "eapproximatearithmetic"),
     all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")),
 ))]
-use ebi_objects::ebi_arithmetic::exact::MaybeExact;
+use ebi_objects::ebi_arithmetic::MaybeExact;
 
 use crate::{
     ebi_framework::EbiCommand,

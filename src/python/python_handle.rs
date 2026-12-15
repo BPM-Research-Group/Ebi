@@ -9,7 +9,7 @@ use crate::{
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
-    ebi_arithmetic::{exact::set_exact_globally, is_exact_globally},
+    ebi_arithmetic::{is_exact_globally, set_exact_globally},
     EbiObject, EventLogPython,
 };
 use pyo3::{exceptions::PyValueError, prelude::*};

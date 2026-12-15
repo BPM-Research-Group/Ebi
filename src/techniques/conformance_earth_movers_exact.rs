@@ -2,7 +2,7 @@ use crate::math::distances::WeightedDistances;
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::{
-        fraction::{fraction_exact::FractionExact, signed::Numerator},
+        fraction::{FractionExact, Numerator},
         malachite::{base::num::basic::traits::One as MOne, Integer},
         MaybeExact, One, Zero,
     },

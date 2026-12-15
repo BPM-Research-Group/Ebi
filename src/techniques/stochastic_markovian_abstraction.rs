@@ -5,7 +5,7 @@ use crate::{
 };
 use ebi_objects::{
     anyhow::{anyhow, Ok, Result},
-    ebi_arithmetic::{ebi_number::Zero, Fraction, One, Recip},
+    ebi_arithmetic::{Fraction, One, Recip, Zero},
     ebi_objects::{
         finite_stochastic_language::FiniteStochasticLanguage,
         stochastic_labelled_petri_net::StochasticLabelledPetriNet,

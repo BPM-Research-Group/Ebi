@@ -13,7 +13,7 @@ use ebi_objects::{
 use std::collections::BTreeSet;
 
 /// Helper functions for [ebi_objects::EbiObjectType]s.
-/// 
+///
 /// Ebi objects are defined in their own crate.
 ///
 /// This module adds helper functions, which Rust only allows if they are part of a crate-defined trait.

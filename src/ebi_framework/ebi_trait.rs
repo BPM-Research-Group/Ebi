@@ -151,8 +151,11 @@ impl EbiTrait {
             for importer in file_handler.trait_importers {
                 if &importer.get_trait() == self {
                     //attempt to import
-                    match extract_parameter_values(cli_matches, importer.importer_parameters(), input_index)
-                    {
+                    match extract_parameter_values(
+                        cli_matches,
+                        importer.importer_parameters(),
+                        input_index,
+                    ) {
                         Ok(importer_parameter_values) => {
                             match importer.import(reader.get().with_context(|| "Obtaining reader.")?.as_mut(), &importer_parameter_values)
                             .with_context(|| {format!("The last attempted importer was: {}.", file_handler)})

@@ -1,7 +1,7 @@
 use super::log_div::LogDiv;
 use ebi_objects::{
     anyhow::Result,
-    ebi_arithmetic::{Fraction, OneMinus, Sqrt},
+    ebi_arithmetic::{Fraction, OneMinus, SqrtApproximate},
 };
 use std::fmt::Display;
 

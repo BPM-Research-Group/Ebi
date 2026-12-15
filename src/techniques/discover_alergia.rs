@@ -1,6 +1,6 @@
 use crate::ebi_traits::EbiTraitEventLog;
 use ebi_objects::{
-    ebi_arithmetic::{f, fraction::approximate::Approximate, Fraction, Recip, Signed, Sqrt, Zero},
+    ebi_arithmetic::{f, Approximate, Fraction, Recip, Signed, SqrtApproximate, Zero},
     traits::graphable,
     Activity, ActivityKey, AutomatonState, Graphable, StochasticDeterministicFiniteAutomaton,
 };

@@ -1,9 +1,9 @@
+use crate::math::sign::Sign;
 use ebi_objects::{
     anyhow::{anyhow, Error, Result},
     ebi_arithmetic::{
-        ebi_number::{One, Zero},
-        exact::{is_exact_globally, MaybeExact},
-        fraction::{fraction_enum::FractionEnum, fraction_struct::APPROX_DIGITS},
+        fraction::{FractionEnum, APPROX_DIGITS},
+        is_exact_globally,
         malachite::{
             base::num::{
                 arithmetic::traits::{Parity, Pow},
@@ -13,13 +13,11 @@ use ebi_objects::{
             rational::Rational,
             Natural,
         },
-        Recip, Signed,
+        MaybeExact, One, Recip, Signed, Zero,
     },
     Infoable,
 };
-use ebi_optimisation::ebi_arithmetic::{
-    fraction::approximate::Approximate, log_polynomial::log_polynomial_enum::LogPolynomialEnum,
-};
+use ebi_optimisation::ebi_arithmetic::{log_polynomial::LogPolynomialEnum, Approximate};
 use std::{
     cmp::Ordering,
     fmt::Display,
@@ -27,8 +25,6 @@ use std::{
     mem,
     ops::{Add, AddAssign, DivAssign, MulAssign, Neg, Sub, SubAssign},
 };
-
-use crate::math::sign::Sign;
 
 //#[deprecated(since="0.3.12", note="Please use `LogPolynomial` from the crate `ebi_arithmetic` instead")]
 #[derive(Clone)]
@@ -789,7 +785,7 @@ impl Display for FractionRaw {
 #[cfg(test)]
 mod tests {
     use crate::math::log_div_enum::LogDivEnum;
-    use ebi_objects::ebi_arithmetic::ebi_number::Zero;
+    use ebi_objects::ebi_arithmetic::Zero;
 
     #[test]
     fn zero_log_div() {

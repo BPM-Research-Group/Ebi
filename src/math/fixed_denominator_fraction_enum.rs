@@ -1,10 +1,10 @@
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{
-        ebi_number::Zero,
-        exact::is_exact_globally,
-        fraction::fraction_enum::FractionEnum,
+        fraction::FractionEnum,
+        is_exact_globally,
         malachite::{base::num::arithmetic::traits::Lcm, rational::Rational, Natural},
+        Zero,
     },
 };
 use std::{

@@ -106,7 +106,7 @@ mod tests {
         techniques::conformance_jensen_shannon::ConformanceJensenShannon,
     };
     use ebi_objects::{
-        ebi_arithmetic::{ebi_number::Zero, f, Fraction},
+        ebi_arithmetic::{f, Fraction, Zero},
         EventLog, FiniteStochasticLanguage, StochasticLabelledPetriNet,
     };
     use std::fs;

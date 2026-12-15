@@ -1,6 +1,6 @@
 use ebi_objects::{
     anyhow::{anyhow, Result},
-    ebi_arithmetic::{Fraction, OneMinus, Signed, Sqrt, Zero},
+    ebi_arithmetic::{Fraction, OneMinus, Signed, SqrtApproximate, Zero},
     Infoable,
 };
 use std::{

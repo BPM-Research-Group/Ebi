@@ -248,7 +248,7 @@ pub mod list_of_types {
     use clap::{builder::ValueParser, value_parser};
     use ebi_objects::{
         anyhow::{anyhow, Context, Result},
-        ebi_arithmetic::{parsing::FractionNotParsedYet, Fraction},
+        ebi_arithmetic::{Fraction, FractionNotParsedYet},
         traits::importable::ImporterParameter,
     };
     use std::{
@@ -1146,7 +1146,6 @@ impl Display for EbiTraitImporter {
 /// Wrapper enum for importers of objects.
 #[derive(Clone, IntoStaticStr)]
 pub enum EbiObjectImporter {
-
     /// Importer of an [ebi_objects::BusinessProcessModelAndNotation] object.
     BusinessProcessModelAndNotation(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
@@ -1476,7 +1475,6 @@ pub enum FallibleImporterError {
 /// Returns an [FallibleImporterError] that indicates whether the error originated from importing or from conversion.
 #[derive(Clone, IntoStaticStr)]
 pub enum EbiObjectImporterFallible {
-
     /// Fallible importer of an [ebi_objects::BusinessProcessModelAndNotation] object.
     BusinessProcessModelAndNotation(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject, FallibleImporterError>,

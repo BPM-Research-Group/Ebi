@@ -4,7 +4,7 @@ use crate::{
 };
 use ebi_objects::{
     anyhow::Result,
-    ebi_arithmetic::ebi_number::Zero,
+    ebi_arithmetic::Zero,
     ebi_objects::{
         event_log_csv::EventLogCsv, event_log_event_attributes::EventLogEventAttributes,
         event_log_ocel::EventLogOcel,

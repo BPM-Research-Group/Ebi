@@ -6,12 +6,8 @@ use crate::{
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{
-        fraction::approximate::Approximate,
-        is_exact_globally,
-        log_polynomial::{
-            log_polynomial_f64::LogPolynomialF64, log_polynomial_struct::LogPolynomial,
-        },
-        Fraction, Log, MaybeExact, One, OneMinus, Signed, Zero,
+        is_exact_globally, log_polynomial::LogPolynomialF64, Approximate, Fraction, Log,
+        LogPolynomial, MaybeExact, One, OneMinus, Signed, Zero,
     },
     StochasticDeterministicFiniteAutomaton,
 };
@@ -99,7 +95,7 @@ fn entropy_term(p: &Fraction) -> Result<LogPolynomial> {
     if p.is_zero() {
         Ok(LogPolynomial::zero())
     } else {
-        let term = p.n_log_n()?;
+        let term: LogPolynomial = p.n_log_n()?;
         Ok(-term)
     }
 }

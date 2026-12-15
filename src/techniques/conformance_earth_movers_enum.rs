@@ -2,14 +2,14 @@ use crate::math::distances::WeightedDistances;
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::{
-        exact::{is_exact_globally, MaybeExact},
-        fraction::{fraction_enum::FractionEnum, signed::Numerator},
+        fraction::{FractionEnum, Numerator},
+        is_exact_globally,
         malachite::{
             base::num::basic::traits::{One as MOne, Zero as MZero},
             rational::Rational,
             Integer,
         },
-        One,
+        MaybeExact, One,
     },
 };
 use ebi_optimisation::network_simplex::NetworkSimplex;

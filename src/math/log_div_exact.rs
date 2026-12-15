@@ -1,9 +1,7 @@
 use ebi_objects::{
     anyhow::{anyhow, Error, Result},
     ebi_arithmetic::{
-        ebi_number::{One, Zero},
-        exact::MaybeExact,
-        fraction::{fraction_exact::FractionExact, fraction_struct::APPROX_DIGITS},
+        fraction::{FractionExact, APPROX_DIGITS},
         malachite::{
             base::num::{
                 arithmetic::traits::{Parity, Pow, Sign as MSign},
@@ -13,11 +11,11 @@ use ebi_objects::{
             rational::Rational,
             Natural,
         },
-        Fraction, Recip, Signed,
+        Fraction, MaybeExact, One, Recip, Signed, Zero,
     },
     Infoable,
 };
-use ebi_optimisation::ebi_arithmetic::log_polynomial::log_polynomial_exact::LogPolynomialExact;
+use ebi_optimisation::ebi_arithmetic::log_polynomial::LogPolynomialExact;
 use std::{
     cmp::Ordering,
     fmt::Display,
@@ -592,7 +590,7 @@ impl TryFrom<LogPolynomialExact> for LogDivExact {
 #[cfg(test)]
 mod tests {
     use crate::math::log_div_exact::LogDivExact;
-    use ebi_objects::ebi_arithmetic::ebi_number::Zero;
+    use ebi_objects::ebi_arithmetic::Zero;
 
     #[test]
     fn zero_log_div() {
