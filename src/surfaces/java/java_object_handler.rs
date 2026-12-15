@@ -150,6 +150,7 @@ pub const JAVA_OBJECT_HANDLERS_FRACTION: &[JavaObjectHandler] = &[JavaObjectHand
     translator_java_to_ebi: Some("org.processmining.ebi.objects.EbiFraction.toEbiString"),
     input_gui: Some("org.processmining.ebi.objects.EbiFraction.create_input_panel"),
 }];
+pub const JAVA_OBJECT_HANDLERS_REAL: &[JavaObjectHandler] = &[];
 pub const JAVA_OBJECT_HANDLERS_LOGDIV: &[JavaObjectHandler] = &[JavaObjectHandler {
     name: "logdiv",
     java_class: "org.processmining.ebi.objects.EbiLogDiv",

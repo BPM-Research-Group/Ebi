@@ -223,21 +223,29 @@ pub const EBI_CONFORMANCE_JSSC: EbiCommand = EbiCommand::Command {
         "A queriable stochastic language to compare.",
     ],
     execute: |mut inputs, _| {
-        let event_log = inputs
+        let mut event_log = inputs
             .remove(0)
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
 
         match inputs.remove(0) {
-            EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => Ok(
-                EbiOutput::RootLogDiv(event_log.jssc_log2log(slang).context("Compute JSSC.")?),
-            ),
-            EbiInput::Trait(EbiTraitObject::QueriableStochasticLanguage(slang), _) => Ok(
-                EbiOutput::RootLogDiv(event_log.jssc_log2model(slang).context("Compute JSSC.")?),
-            ),
+            EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(mut slang), _) => {
+                Ok(EbiOutput::Real(
+                    event_log
+                        .jssc_log2log(slang.as_mut())
+                        .context("Compute JSSC.")?,
+                ))
+            }
+            EbiInput::Trait(EbiTraitObject::QueriableStochasticLanguage(mut slang), _) => {
+                Ok(EbiOutput::Real(
+                    event_log
+                        .jssc_log2model(slang.as_mut())
+                        .context("Compute JSSC.")?,
+                ))
+            }
             _ => Err(anyhow!("wrong input given")),
         }
     },
-    output_type: &EbiOutputType::RootLogDiv,
+    output_type: &EbiOutputType::Real,
 };
 
 /// Compute Jensen-Shannon stochastic conformance, which is 1 - the Jensen-Shannon distance, if both inputs need to be sampled.
@@ -273,19 +281,19 @@ pub const EBI_CONFORMANCE_JSSC_SAMPLE: EbiCommand = EbiCommand::Command {
             object1,
             *number_of_traces,
         )?);
-        let lang2 = Box::new(ebi_command_sample::get_sampled_object(
+        let mut lang2 = Box::new(ebi_command_sample::get_sampled_object(
             object2,
             *number_of_traces,
         )?);
 
-        let lang1: Box<dyn EbiTraitFiniteStochasticLanguage> = lang1;
-        Ok(EbiOutput::RootLogDiv(
+        let mut lang1: Box<dyn EbiTraitFiniteStochasticLanguage> = lang1;
+        Ok(EbiOutput::Real(
             lang1
-                .jssc_log2log(lang2)
+                .jssc_log2log(lang2.as_mut())
                 .context("Compute JSSC by sampling.")?,
         ))
     },
-    output_type: &EbiOutputType::RootLogDiv,
+    output_type: &EbiOutputType::Real,
 };
 
 /// Compute Earth mover's stochastic conformance, which is 1 - the Wasserstein distance.

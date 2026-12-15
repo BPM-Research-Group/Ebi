@@ -4,9 +4,7 @@ use crate::{
     semantics::FollowerSemantics,
 };
 use ebi_objects::{
-    anyhow::Result,
-    ebi_arithmetic::{Fraction, OneMinus, Signed, Zero},
-    ActivityKeyTranslator,
+    ActivityKeyTranslator, anyhow::Result, ebi_arithmetic::{Fraction, FractionToReal, Log, OneMinus, Real, Signed, Sqrt, Zero},
 };
 
 /// Compute the Jensen-Shannon conformance, using (Tian Li, Leemans, Polyvyanyy, 2024).
@@ -15,17 +13,17 @@ pub trait ConformanceJensenShannon {
     ///
     /// See also [Self::jssc_log2model()].
     fn jssc_log2log(
-        &self,
-        event_log2: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> Result<RootLogDiv>;
+        &mut self,
+        event_log2: &mut dyn EbiTraitFiniteStochasticLanguage,
+    ) -> Result<Real>;
 
     /// Returns the Jensen-Shannon conformance, when the inputs are a log and a model.
     ///
     /// See also [Self::jssc_log2log()].
     fn jssc_log2model(
-        &self,
-        logmodel2: Box<dyn EbiTraitQueriableStochasticLanguage>,
-    ) -> Result<RootLogDiv>;
+        &mut self,
+        logmodel2: &mut dyn EbiTraitQueriableStochasticLanguage,
+    ) -> Result<Real>;
 }
 
 impl<T> ConformanceJensenShannon for T
@@ -33,53 +31,52 @@ where
     T: EbiTraitFiniteStochasticLanguage + ?Sized,
 {
     fn jssc_log2log(
-        &self,
-        event_log2: Box<dyn EbiTraitFiniteStochasticLanguage>,
-    ) -> Result<RootLogDiv> {
-        let mut activity_key1 = self.activity_key().clone();
-        let translator = ActivityKeyTranslator::new(event_log2.activity_key(), &mut activity_key1);
+        &mut self,
+        event_log2: &mut dyn EbiTraitFiniteStochasticLanguage,
+    ) -> Result<Real> {
+        self.translate_using_activity_key(event_log2.activity_key_mut());
 
-        let mut sum = LogDiv::zero();
+        let mut sum = Real::zero();
 
-        let mut log1_prob_intersection_sum = Fraction::zero();
-        let mut log2_prob_intersection_sum = Fraction::zero();
+        let mut log1_prob_intersection_sum = Real::zero();
+        let mut log2_prob_intersection_sum = Real::zero();
 
         for (trace1, probability1) in self.iter_traces_probabilities() {
+            let p1 = probability1.to_real();
             for (trace2, probability2) in event_log2.iter_traces_probabilities() {
-                if trace1 == &translator.translate_trace(trace2) {
-                    log1_prob_intersection_sum += probability1;
-                    log2_prob_intersection_sum += probability2;
-                    sum += LogDiv::n_log_n(probability1)?;
-                    sum += LogDiv::n_log_n(probability2)?;
-                    sum -= LogDiv::n_log_n(&(probability1 + probability2))?;
-                    sum += LogDiv::try_from(probability1 + probability2)?; // move it out of the loop and handle at the end
+                if trace1 == trace2 {
+                    let p2 = probability2.to_real();
+                    log1_prob_intersection_sum += p1;
+                    log2_prob_intersection_sum += p2;
+                    sum += Real::n_log_n(p1)?;
+                    sum += p2.n_log_n()?;
+                    sum -= (p1 + p2).n_log_n()?;
+                    sum += p1;
+                    sum += p2; // move it out of the loop and handle at the end
                 }
             }
         }
 
         log1_prob_intersection_sum = log1_prob_intersection_sum.one_minus();
         log1_prob_intersection_sum += log2_prob_intersection_sum.one_minus();
-        sum += LogDiv::try_from(log1_prob_intersection_sum)?;
+        sum += log1_prob_intersection_sum;
 
         sum /= 2usize;
 
-        Ok(RootLogDiv::sqrt(sum).one_minus())
+        Ok(sum.sqrt()?.one_minus())
     }
 
     fn jssc_log2model(
-        &self,
-        mut language2: Box<dyn EbiTraitQueriableStochasticLanguage>,
-    ) -> Result<RootLogDiv> {
+        &mut self,
+        mut language2: &mut dyn EbiTraitQueriableStochasticLanguage,
+    ) -> Result<Real> {
         let mut sum = LogDiv::zero();
         let mut sum4model = Fraction::zero();
         let mut sum4log = Fraction::zero();
-        let translator =
-            ActivityKeyTranslator::new(self.activity_key(), language2.activity_key_mut());
+        self.translate_using_activity_key(language2.activity_key_mut());
 
         for (trace, probability1) in self.iter_traces_probabilities() {
-            let probability2 = language2.get_probability(&FollowerSemantics::Trace(
-                &translator.translate_trace(trace),
-            ))?;
+            let probability2 = language2.get_probability(&FollowerSemantics::Trace(trace))?;
             if probability2.is_positive() {
                 sum4log += probability1;
                 sum4model += &probability2;
