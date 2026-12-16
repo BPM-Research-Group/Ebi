@@ -63,12 +63,11 @@ python = [
     "dep:pyo3",
     "dep:polars",
     "dep:num-traits",
-    "dep:syn",
     "dep:num-bigint",
 ]
 
 ## Enable the compilation of a library for Java.
-java = ["dep:jni", "dep:syn", "dep:jni-macros"]
+java = ["dep:jni", "dep:jni-macros"]
 
 ## Enable the compilation of a library for Javascript.
 javascript = ["dep:wasm-bindgen", "dep:console_error_panic_hook", "dep:js-sys"]
