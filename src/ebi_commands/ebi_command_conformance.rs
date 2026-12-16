@@ -209,7 +209,7 @@ pub const EBI_CONFORMANCE_JSSC: EbiCommand = EbiCommand::Command {
             \end{definition}",
     ),
     cli_command: None,
-    exact_arithmetic: false,
+    exact_arithmetic: true,
     input_types: &[
         &[&EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage)],
         &[
