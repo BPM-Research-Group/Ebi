@@ -1,5 +1,5 @@
 use ebi_objects::{
-    anyhow::{Result, anyhow}, ebi_arithmetic::{Fraction, Real, Zero},
+    anyhow::{Result, anyhow}, ebi_arithmetic::{Fraction, FractionToReal, Real, Sqrt, Zero},
 };
 
 pub fn correlation(pairs: &[(Fraction, Fraction)]) -> Result<Real> {
@@ -11,16 +11,18 @@ pub fn correlation(pairs: &[(Fraction, Fraction)]) -> Result<Real> {
 
     let n = Real::from(pairs.len());
     for (x, y) in pairs {
-        sum_xy += x * y;
-        sum_x += x;
-        sum_y += y;
-        sum_x_squared += x * x;
-        sum_y_squared += y * y;
+        let x = x.to_real();
+        let y = y.to_real();
+        sum_xy += &x * &y;
+        sum_x += &x;
+        sum_y += &y;
+        sum_x_squared += &x * &x;
+        sum_y_squared += &y * &y;
     }
 
-    let num = Root::from(&(&n * &sum_xy) - &(&sum_x * &sum_y));
-    let den_x = Root::of(&(&n * &sum_x_squared) - &(&sum_x * &sum_x))?;
-    let den_y = Root::of(&(&n * &sum_y_squared) - &(&sum_y * &sum_y))?;
+    let num = &(&n * &sum_xy) - &(&sum_x * &sum_y);
+    let den_x = (&(&n * &sum_x_squared) - &(&sum_x * &sum_x)).sqrt()?;
+    let den_y = (&(&n * &sum_y_squared) - &(&sum_y * &sum_y)).sqrt()?;
 
     if den_x.is_zero() || den_y.is_zero() {
         return Err(anyhow!("The standard deviation is zero."));
@@ -28,5 +30,5 @@ pub fn correlation(pairs: &[(Fraction, Fraction)]) -> Result<Real> {
 
     let result = num / (den_x * den_y);
 
-    Ok(result)
+    result
 }

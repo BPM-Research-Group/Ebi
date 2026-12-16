@@ -825,28 +825,4 @@ mod tests {
             .export_from_object(EbiOutput::Usize(10), &mut f)
             .is_err());
     }
-
-    #[test]
-    fn unreachable_logdiv() {
-        let mut f = vec![];
-        assert!(EbiExporter::LogDiv
-            .export_from_object(EbiOutput::Usize(10), &mut f)
-            .is_err());
-    }
-
-    #[test]
-    fn unreachable_containsroot() {
-        let mut f = vec![];
-        assert!(EbiExporter::ContainsRoot
-            .export_from_object(EbiOutput::Usize(10), &mut f)
-            .is_err());
-    }
-
-    #[test]
-    fn unreachable_rootlogdiv() {
-        let mut f = vec![];
-        assert!(EbiExporter::RootLogDiv
-            .export_from_object(EbiOutput::Usize(10), &mut f)
-            .is_err());
-    }
 }

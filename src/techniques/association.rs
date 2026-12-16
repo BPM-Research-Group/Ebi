@@ -4,7 +4,7 @@ use crate::{
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
-    ebi_arithmetic::{Fraction, OneMinus, Real, Signed, Sqrt, Zero},
+    ebi_arithmetic::{Fraction, OneMinus, Real, Signed, Zero},
     Attribute, DataType,
 };
 use rand::RngExt;
