@@ -1,17 +1,15 @@
-use crate::math::root::Root;
 use ebi_objects::{
-    anyhow::{anyhow, Result},
-    ebi_arithmetic::{Fraction, Zero},
+    anyhow::{Result, anyhow}, ebi_arithmetic::{Fraction, Real, Zero},
 };
 
-pub fn correlation(pairs: &[(Fraction, Fraction)]) -> Result<Root> {
-    let mut sum_xy = Fraction::zero();
-    let mut sum_x = Fraction::zero();
-    let mut sum_y = Fraction::zero();
-    let mut sum_x_squared = Fraction::zero();
-    let mut sum_y_squared = Fraction::zero();
+pub fn correlation(pairs: &[(Fraction, Fraction)]) -> Result<Real> {
+    let mut sum_xy = Real::zero();
+    let mut sum_x = Real::zero();
+    let mut sum_y = Real::zero();
+    let mut sum_x_squared = Real::zero();
+    let mut sum_y_squared = Real::zero();
 
-    let n = Fraction::from(pairs.len());
+    let n = Real::from(pairs.len());
     for (x, y) in pairs {
         sum_xy += x * y;
         sum_x += x;

@@ -6,7 +6,7 @@ use crate::{
     ebi_traits::EbiTraitEventLogTraceAttributes,
     techniques::Associations,
 };
-use ebi_objects::anyhow::{anyhow, Context};
+use ebi_objects::{anyhow::{Context, anyhow}, ebi_arithmetic::Approximate};
 use std::io::Write;
 
 /// The default number of samples.
@@ -67,9 +67,9 @@ pub const EBI_ASSOCIATION_ATTRIBUTE: EbiCommand = EbiCommand::Command {
             .association(*number_of_samples, attribute)
             .with_context(|| format!("attribute {}", attribute))?;
 
-        Ok(EbiOutput::ContainsRoot(ass))
+        Ok(EbiOutput::Real(ass))
     },
-    output_type: &EbiOutputType::ContainsRoot,
+    output_type: &EbiOutputType::Real,
 };
 
 /// Compute the association between the process and trace attributes.
@@ -109,7 +109,7 @@ pub const EBI_ASSOCIATION_ATTRIBUTES: EbiCommand = EbiCommand::Command {
                     f,
                     "Trace atribute `{}` has an association of approximately {}. Exact value: {:?}",
                     attribute,
-                    y.approximate(),
+                    y.clone().approximate()?,
                     y
                 )?,
                 Err(e) => writeln!(

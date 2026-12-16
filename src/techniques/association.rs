@@ -1,10 +1,10 @@
 use crate::{
     ebi_traits::EbiTraitEventLogTraceAttributes,
-    math::{correlation::correlation, levenshtein, root::ContainsRoot},
+    math::{correlation::correlation, levenshtein},
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
-    ebi_arithmetic::{Fraction, Signed, Zero},
+    ebi_arithmetic::{Fraction, OneMinus, Real, Signed, Sqrt, Zero},
     Attribute, DataType,
 };
 use rand::RngExt;
@@ -13,14 +13,14 @@ use rayon::prelude::*;
 /// Compute association ('correlation') between traces and trace attributes.
 pub trait Associations {
     /// Compute the association of a single attribute.
-    fn association(&self, number_of_samples: usize, attribute: Attribute) -> Result<ContainsRoot>;
+    fn association(&self, number_of_samples: usize, attribute: Attribute) -> Result<Real>;
 
     /// Compute the associations of attributes.
-    fn associations(&self, number_of_samples: usize) -> Vec<(String, Result<ContainsRoot>)>;
+    fn associations(&self, number_of_samples: usize) -> Vec<(String, Result<Real>)>;
 }
 
 impl Associations for dyn EbiTraitEventLogTraceAttributes {
-    fn association(&self, number_of_samples: usize, attribute: Attribute) -> Result<ContainsRoot> {
+    fn association(&self, number_of_samples: usize, attribute: Attribute) -> Result<Real> {
         match self.attribute_key().attribute_to_data_type(attribute) {
             Some(d_type) => self.association_type(number_of_samples, attribute, d_type),
             None => Err(anyhow!(
@@ -29,7 +29,7 @@ impl Associations for dyn EbiTraitEventLogTraceAttributes {
         }
     }
 
-    fn associations(&self, number_of_samples: usize) -> Vec<(String, Result<ContainsRoot>)> {
+    fn associations(&self, number_of_samples: usize) -> Vec<(String, Result<Real>)> {
         log::info!("found attributes {:?}", self.attribute_key());
         log::info!("number of samples {}", number_of_samples);
         self.attribute_key()
@@ -53,7 +53,7 @@ impl dyn EbiTraitEventLogTraceAttributes {
         number_of_samples: usize,
         attribute: Attribute,
         data_type: &DataType,
-    ) -> Result<ContainsRoot> {
+    ) -> Result<Real> {
         let result = match data_type {
             DataType::Categorical => self.association_categorical(attribute, number_of_samples),
             DataType::Numerical(_, _) => self.association_numerical(attribute, number_of_samples),
@@ -70,7 +70,7 @@ impl dyn EbiTraitEventLogTraceAttributes {
         &self,
         case_attribute: Attribute,
         number_of_samples: usize,
-    ) -> Result<ContainsRoot> {
+    ) -> Result<Real> {
         //gather pairs
         let pairs = self
             .iter_time_and_traces(case_attribute)
@@ -104,14 +104,14 @@ impl dyn EbiTraitEventLogTraceAttributes {
             pairs_numeric.push((Fraction::from(adif), lev_dist));
         }
 
-        Ok(ContainsRoot::of(correlation(&pairs_numeric)?))
+        correlation(&pairs_numeric)
     }
 
     pub fn association_categorical(
         &self,
         case_attribute: Attribute,
         number_of_samples: usize,
-    ) -> Result<ContainsRoot> {
+    ) -> Result<Real> {
         let sample_size = self.number_of_traces();
 
         //gather pairs
@@ -176,14 +176,14 @@ impl dyn EbiTraitEventLogTraceAttributes {
             })
             .collect(); // end parallel execution
 
-        Ok(ContainsRoot::one_minus(correlation(&pairs_categorical)?))
+        Ok(correlation(&pairs_categorical)?.one_minus())
     }
 
     pub fn association_numerical(
         &self,
         case_attribute: Attribute,
         number_of_samples: usize,
-    ) -> Result<ContainsRoot> {
+    ) -> Result<Real> {
         //gather pairs
         let pairs = self
             .iter_numeric_and_traces(case_attribute)
@@ -215,7 +215,7 @@ impl dyn EbiTraitEventLogTraceAttributes {
             pairs_numeric.push((Fraction::from(value1 - value2).abs(), lev_dist));
         }
 
-        Ok(ContainsRoot::of(correlation(&pairs_numeric)?))
+        correlation(&pairs_numeric)
     }
 }
 
