@@ -37,7 +37,7 @@ macro_rules! trait_definition_finalisation {
             \\hyperref[trait:semantics]{semantics} & state space traversal & no & no & yes\\\\
             \\hyperref[trait:stochastic semantics]{stochastic semantics} & stochastic state space traversal & yes & no & yes\\\\
             \\hyperref[trait:stochastic deterministic semantics]{stochastic deterministic semantics} & stochastic state space traversal, where in each state, each label is enabled at most once & yes & yes & no\\\\
-            \\hyperref[trait:stochastic partially ordered semantics]{trait:stochastic partially ordered semantics} & state space traversal, with partially ordered stochastics & yes & no & yes\\\\
+            \\hyperref[trait:stochastic partially ordered semantics]{stochastic partially ordered semantics} & state space traversal, with partially ordered stochastics & yes & no & yes\\\\
             \\bottomrule
         \\end{tabularx}
         As a developer, using a trait may avoid a conversion. Use objects if this conversion is acceptable, or when the object needs to be updated."
