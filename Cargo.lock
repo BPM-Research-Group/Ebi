@@ -783,7 +783,7 @@ dependencies = [
 [[package]]
 name = "ebi_arithmetic"
 version = "0.3.19"
-source = "git+https://github.com/BPM-Research-Group/Ebi_arithmetic.git#77dd561e1e5f8057fecd92cd22060b62bbf8866d"
+source = "git+https://github.com/BPM-Research-Group/Ebi_arithmetic.git#b74348cc401b3dec40f2f6a541bace507252d5b8"
 dependencies = [
  "anyhow",
  "document-features",
