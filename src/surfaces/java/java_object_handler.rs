@@ -151,28 +151,7 @@ pub const JAVA_OBJECT_HANDLERS_FRACTION: &[JavaObjectHandler] = &[JavaObjectHand
     input_gui: Some("org.processmining.ebi.objects.EbiFraction.create_input_panel"),
 }];
 pub const JAVA_OBJECT_HANDLERS_REAL: &[JavaObjectHandler] = &[];
-pub const JAVA_OBJECT_HANDLERS_LOGDIV: &[JavaObjectHandler] = &[JavaObjectHandler {
-    name: "logdiv",
-    java_class: "org.processmining.ebi.objects.EbiLogDiv",
-    translator_ebi_to_java: Some("org.processmining.ebi.objects.EbiLogDiv.fromEbiString"),
-    translator_java_to_ebi: None,
-    input_gui: None,
-}];
 pub const JAVA_OBJECT_HANDLERS_LOGPOLYNOMIAL: &[JavaObjectHandler] = &[];
-pub const JAVA_OBJECT_HANDLERS_CONTAINSROOT: &[JavaObjectHandler] = &[JavaObjectHandler {
-    name: "containsroot_html",
-    java_class: "org.processmining.framework.util.HTMLToString",
-    translator_ebi_to_java: Some("org.processmining.ebi.objects.EbiContainsRoot.fromEbiString"),
-    translator_java_to_ebi: None,
-    input_gui: None,
-}];
-pub const JAVA_OBJECT_HANDLERS_ROOTLOGDIV: &[JavaObjectHandler] = &[JavaObjectHandler {
-    name: "rootlogdiv",
-    java_class: "org.processmining.framework.util.HTMLToString",
-    translator_ebi_to_java: Some("org.processmining.ebi.objects.EbiRootLogDiv.fromEbiString"),
-    translator_java_to_ebi: None,
-    input_gui: None,
-}];
 pub const JAVA_OBJECT_HANDLERS_BOOL: &[JavaObjectHandler] = &[JavaObjectHandler {
     name: "boolean",
     java_class: "java.lang.Boolean",

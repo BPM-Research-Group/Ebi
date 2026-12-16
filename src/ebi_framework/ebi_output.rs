@@ -13,12 +13,10 @@ use crate::{
         EBI_STOCHASTIC_LANGUAGE_OF_ALIGNMENTS, EBI_STOCHASTIC_NONDETERMINISTIC_FINITE_AUTOMATON,
         EBI_STOCHASTIC_PROCESS_TREE,
     },
-    math::{log_div::LogDiv, root::ContainsRoot, root_log_div::RootLogDiv},
     surfaces::java::java_object_handler::{
-        JavaObjectHandler, JAVA_OBJECT_HANDLERS_BOOL, JAVA_OBJECT_HANDLERS_CONTAINSROOT,
-        JAVA_OBJECT_HANDLERS_FRACTION, JAVA_OBJECT_HANDLERS_LOGDIV,
-        JAVA_OBJECT_HANDLERS_LOGPOLYNOMIAL, JAVA_OBJECT_HANDLERS_REAL,
-        JAVA_OBJECT_HANDLERS_ROOTLOGDIV, JAVA_OBJECT_HANDLERS_STRING, JAVA_OBJECT_HANDLERS_USIZE,
+        JavaObjectHandler, JAVA_OBJECT_HANDLERS_BOOL, JAVA_OBJECT_HANDLERS_FRACTION,
+        JAVA_OBJECT_HANDLERS_LOGPOLYNOMIAL, JAVA_OBJECT_HANDLERS_REAL, JAVA_OBJECT_HANDLERS_STRING,
+        JAVA_OBJECT_HANDLERS_USIZE,
     },
 };
 use ebi_objects::{
@@ -76,20 +74,11 @@ pub enum EbiOutput {
     /// A real number.
     Real(Real),
 
-    /// A boolean.
-    Bool(bool),
-
-    /// A logarithm-division.
-    LogDiv(LogDiv),
-
     /// A logarithm polynomial.
     LogPolynomial(LogPolynomial),
 
-    /// A number with a root.
-    ContainsRoot(ContainsRoot),
-
-    /// A number with a root, a logarithm and a division.
-    RootLogDiv(RootLogDiv),
+    /// A boolean.
+    Bool(bool),
 }
 
 impl EbiOutput {
@@ -101,10 +90,7 @@ impl EbiOutput {
             EbiOutput::Usize(_) => EbiOutputType::Usize,
             EbiOutput::Fraction(_) => EbiOutputType::Fraction,
             EbiOutput::Real(_) => EbiOutputType::Real,
-            EbiOutput::LogDiv(_) => EbiOutputType::LogDiv,
             EbiOutput::LogPolynomial(_) => EbiOutputType::LogPolynomial,
-            EbiOutput::ContainsRoot(_) => EbiOutputType::ContainsRoot,
-            EbiOutput::RootLogDiv(_) => EbiOutputType::RootLogDiv,
             EbiOutput::Bool(_) => EbiOutputType::Bool,
         }
     }
@@ -142,10 +128,7 @@ impl ebi_objects::ebi_activity_key::TestActivityKey for EbiOutput {
             | EbiOutput::Usize(_)
             | EbiOutput::Fraction(_)
             | EbiOutput::Real(_)
-            | EbiOutput::LogDiv(_)
             | EbiOutput::LogPolynomial(_)
-            | EbiOutput::ContainsRoot(_)
-            | EbiOutput::RootLogDiv(_)
             | EbiOutput::Bool(_) => {}
         }
     }
@@ -169,20 +152,11 @@ pub enum EbiOutputType {
     /// A real number.
     Real,
 
-    /// A boolean.
-    Bool,
-
-    /// A logarithm-division.
-    LogDiv,
-
     /// A logarith polynomial.
     LogPolynomial,
 
-    /// A number with a root.
-    ContainsRoot,
-
-    /// A number with a root, a logarithm and a division.
-    RootLogDiv,
+    /// A boolean.
+    Bool,
 }
 
 impl EbiOutputType {
@@ -228,10 +202,7 @@ impl EbiOutputType {
             EbiOutputType::Usize => vec![EbiExporter::Usize],
             EbiOutputType::Fraction => vec![EbiExporter::Fraction],
             EbiOutputType::Real => vec![EbiExporter::Real],
-            EbiOutputType::LogDiv => vec![EbiExporter::LogDiv],
             EbiOutputType::LogPolynomial => vec![EbiExporter::LogPolynomial],
-            EbiOutputType::ContainsRoot => vec![EbiExporter::ContainsRoot],
-            EbiOutputType::RootLogDiv => vec![EbiExporter::RootLogDiv],
             EbiOutputType::Bool => vec![EbiExporter::Bool],
         }
     }
@@ -433,10 +404,7 @@ impl EbiOutputType {
             EbiOutputType::Usize => EbiExporter::Usize,
             EbiOutputType::Fraction => EbiExporter::Fraction,
             EbiOutputType::Real => EbiExporter::Real,
-            EbiOutputType::LogDiv => EbiExporter::LogDiv,
             EbiOutputType::LogPolynomial => EbiExporter::LogPolynomial,
-            EbiOutputType::ContainsRoot => EbiExporter::ContainsRoot,
-            EbiOutputType::RootLogDiv => EbiExporter::RootLogDiv,
             EbiOutputType::Bool => EbiExporter::Bool,
         }
     }
@@ -450,10 +418,7 @@ impl Display for EbiOutputType {
             EbiOutputType::Usize => Display::fmt(&"integer", f),
             EbiOutputType::Fraction => Display::fmt(&"fraction", f),
             EbiOutputType::Real => Display::fmt(&"fraction", f),
-            EbiOutputType::LogDiv => Display::fmt(&"logarithm", f),
             EbiOutputType::LogPolynomial => Display::fmt(&"logarithm", f),
-            EbiOutputType::ContainsRoot => Display::fmt(&"root", f),
-            EbiOutputType::RootLogDiv => Display::fmt(&"rootlog", f),
             EbiOutputType::Bool => Display::fmt(&"bool", f),
         }
     }
@@ -480,10 +445,8 @@ pub enum EbiExporter {
     /// A boolean.
     Bool,
 
-    LogDiv,
+    /// A logarithm.
     LogPolynomial,
-    ContainsRoot,
-    RootLogDiv,
 }
 
 impl EbiExporter {
@@ -503,21 +466,11 @@ impl EbiExporter {
                 "Cannot export {} as a real number",
                 self.get_name()
             )),
-            (EbiExporter::LogDiv, EbiOutput::LogDiv(object)) => object.export(f),
-            (EbiExporter::LogDiv, _) => Err(anyhow!("Cannot export {} as logdiv", self.get_name())),
             (EbiExporter::LogPolynomial, EbiOutput::LogPolynomial(object)) => object.export(f),
             (EbiExporter::LogPolynomial, _) => Err(anyhow!(
                 "Cannot export {} as log polynomial",
                 self.get_name()
             )),
-            (EbiExporter::ContainsRoot, EbiOutput::ContainsRoot(object)) => object.export(f),
-            (EbiExporter::ContainsRoot, _) => {
-                Err(anyhow!("Cannot export {} as containsroot", self.get_name()))
-            }
-            (EbiExporter::RootLogDiv, EbiOutput::RootLogDiv(object)) => object.export(f),
-            (EbiExporter::RootLogDiv, _) => {
-                Err(anyhow!("Cannot export {} as rootlogdiv", self.get_name()))
-            }
             (EbiExporter::Bool, EbiOutput::Bool(object)) => object.export(f),
             (EbiExporter::Bool, _) => Err(anyhow!("Cannot export {} as bool", self.get_name())),
         }
@@ -530,10 +483,7 @@ impl EbiExporter {
             EbiExporter::Usize => "an",
             EbiExporter::Fraction => "a",
             EbiExporter::Real => "a",
-            EbiExporter::LogDiv => "a",
             EbiExporter::LogPolynomial => "a",
-            EbiExporter::ContainsRoot => "a",
-            EbiExporter::RootLogDiv => "a",
             EbiExporter::Bool => "a",
         }
     }
@@ -545,10 +495,7 @@ impl EbiExporter {
             EbiExporter::Usize => "integer",
             EbiExporter::Fraction => "fraction",
             EbiExporter::Real => "real",
-            EbiExporter::LogDiv => "logdiv",
             EbiExporter::LogPolynomial => "logpolynomial",
-            EbiExporter::ContainsRoot => "containsroot",
-            EbiExporter::RootLogDiv => "rootlogdiv",
             EbiExporter::Bool => "boolean",
         }
     }
@@ -560,10 +507,7 @@ impl EbiExporter {
             EbiExporter::Usize => JAVA_OBJECT_HANDLERS_USIZE,
             EbiExporter::Fraction => JAVA_OBJECT_HANDLERS_FRACTION,
             EbiExporter::Real => JAVA_OBJECT_HANDLERS_REAL,
-            EbiExporter::LogDiv => JAVA_OBJECT_HANDLERS_LOGDIV,
             EbiExporter::LogPolynomial => JAVA_OBJECT_HANDLERS_LOGPOLYNOMIAL,
-            EbiExporter::ContainsRoot => JAVA_OBJECT_HANDLERS_CONTAINSROOT,
-            EbiExporter::RootLogDiv => JAVA_OBJECT_HANDLERS_ROOTLOGDIV,
             EbiExporter::Bool => JAVA_OBJECT_HANDLERS_BOOL,
         }
     }
@@ -575,10 +519,7 @@ impl EbiExporter {
             EbiExporter::Usize => "int",
             EbiExporter::Fraction => "frac",
             EbiExporter::Real => "real",
-            EbiExporter::LogDiv => "logdiv",
             EbiExporter::LogPolynomial => "logpol",
-            EbiExporter::ContainsRoot => "croot",
-            EbiExporter::RootLogDiv => "rldiv",
             EbiExporter::Bool => "bool",
         }
     }
@@ -590,10 +531,7 @@ impl EbiExporter {
             EbiExporter::Usize => false,
             EbiExporter::Fraction => false,
             EbiExporter::Real => false,
-            EbiExporter::LogDiv => false,
             EbiExporter::LogPolynomial => false,
-            EbiExporter::ContainsRoot => false,
-            EbiExporter::RootLogDiv => false,
             EbiExporter::Bool => false,
         }
     }
@@ -607,10 +545,7 @@ impl Display for EbiExporter {
             EbiExporter::Usize => Display::fmt(&"integer", f),
             EbiExporter::Fraction => Display::fmt(&"fraction", f),
             EbiExporter::Real => Display::fmt(&"real", f),
-            EbiExporter::LogDiv => Display::fmt(&"logarithm", f),
             EbiExporter::LogPolynomial => Display::fmt(&"logarithm", f),
-            EbiExporter::ContainsRoot => Display::fmt(&"root", f),
-            EbiExporter::RootLogDiv => Display::fmt(&"rootlog", f),
             EbiExporter::Bool => Display::fmt(&"boolean", f),
         }
     }
@@ -887,30 +822,6 @@ mod tests {
     fn unreachable_fraction() {
         let mut f = vec![];
         assert!(EbiExporter::Fraction
-            .export_from_object(EbiOutput::Usize(10), &mut f)
-            .is_err());
-    }
-
-    #[test]
-    fn unreachable_logdiv() {
-        let mut f = vec![];
-        assert!(EbiExporter::LogDiv
-            .export_from_object(EbiOutput::Usize(10), &mut f)
-            .is_err());
-    }
-
-    #[test]
-    fn unreachable_containsroot() {
-        let mut f = vec![];
-        assert!(EbiExporter::ContainsRoot
-            .export_from_object(EbiOutput::Usize(10), &mut f)
-            .is_err());
-    }
-
-    #[test]
-    fn unreachable_rootlogdiv() {
-        let mut f = vec![];
-        assert!(EbiExporter::RootLogDiv
             .export_from_object(EbiOutput::Usize(10), &mut f)
             .is_err());
     }
