@@ -1,5 +1,6 @@
 use crate::{
-    ebi_framework::{EbiCommand, EbiInput, EbiInputType, EbiOutput, EbiOutputType}, helpers::build_embedded_snfa,
+    ebi_framework::{EbiCommand, EbiInput, EbiInputType, EbiOutput, EbiOutputType},
+    helpers::build_embedded_snfa,
 };
 use ebi_objects::{
     anyhow::anyhow, BusinessProcessModelAndNotation, EbiObject, EbiObjectType, EventLog,

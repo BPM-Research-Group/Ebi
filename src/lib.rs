@@ -298,23 +298,6 @@ pub mod helpers {
     pub use weighted_triangular_distance_matirx::WeightedTriangularDistanceMatrix;
 }
 
-pub mod python {
-    pub mod python;
-    #[cfg(feature = "python")]
-    pub mod python_export;
-    #[cfg(feature = "python")]
-    pub mod python_handle;
-    #[cfg(feature = "python")]
-    pub mod python_import;
-    #[cfg(feature = "python")]
-    pub mod python_link;
-    // Not built for tests: it exports PyInit__ebi, which would be defined twice in a test binary.
-    #[cfg(all(feature = "python", not(test)))]
-    pub mod python_module_autogen;
-    #[cfg(feature = "surface_generation")]
-    pub mod python_module_generator;
-}
-
 /// Semantics provide meaning and interpretation to behaviour.
 /// This module contains code that defines the behaviour of objects, if that is not included in the [ebi_objects] crate.
 pub mod semantics {
@@ -337,7 +320,9 @@ pub mod semantics {
 
 /// Ebi can be used through a surface, such as as a Python or Javascript library.
 /// In this module, these surfaces are provided.
-pub mod surfaces {
+pub(crate) mod surfaces {
+
+    /// Machinery to generate, test and execute Ebi commands from Javascript.
     pub mod javascript {
         #[cfg(feature = "javascript")]
         pub mod javascript_autogen;
@@ -351,6 +336,8 @@ pub mod surfaces {
         #[cfg(feature = "javascript")]
         pub mod javascript_runner;
     }
+
+    /// Machinery to generate, test and execute Ebi commands from Java.
     pub mod java {
         #[cfg(feature = "java")]
         pub mod java_autogen;
@@ -363,11 +350,32 @@ pub mod surfaces {
         pub mod java_module_generator_rust;
         pub mod java_object_handler;
     }
+
+    pub mod python {
+        pub mod python;
+        #[cfg(feature = "python")]
+        pub mod python_export;
+        #[cfg(feature = "python")]
+        pub mod python_handle;
+        #[cfg(feature = "python")]
+        pub mod python_import;
+        #[cfg(feature = "python")]
+        pub mod python_link;
+        // Not built for tests: it exports PyInit__ebi, which would be defined twice in a test binary.
+        #[cfg(all(feature = "python", not(test)))]
+        pub mod python_module_autogen;
+        #[cfg(feature = "surface_generation")]
+        pub mod python_module_generator;
+    }
+
+    /// Machinery to generate, test and execute Ebi commands from its website.
     pub mod website {
         #[cfg(feature = "surface_generation")]
         pub mod website_generation;
         pub mod website_link;
     }
+
+    /// Machinery to generate, test and execute Ebi commands from ProM.
     pub mod prom {
         pub mod prom_link;
         #[cfg(feature = "surface_generation")]
@@ -514,7 +522,7 @@ pub mod techniques {
 }
 
 /// Ebi generates some of its own tests, for which generation code is found in this module.
-pub mod tests {
+pub(crate) mod tests {
     #[cfg(test)]
     pub mod cli_test_support;
     #[cfg(any(test, feature = "test_generation"))]

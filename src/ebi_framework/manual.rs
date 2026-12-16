@@ -4,10 +4,10 @@ use crate::{
         ebi_importer_parameters, EbiCommand, EbiInputType, EbiInputTypes, EbiObjectTypeHelper,
         EbiTrait, EBI_COMMANDS, {EbiExporter, EbiOutput, EbiOutputType},
     },
-    python::python::{pm4py_function_name, PYTHON_PACKAGE},
     surfaces::java::java_object_handler::{
         JavaObjectHandlerQueryExport, JavaObjectHandlerQueryImport,
     },
+    surfaces::python::python::{pm4py_function_name, PYTHON_PACKAGE},
     text::{Joiner, LatexEscaper, Rank},
 };
 use clap::Command;

@@ -1,4 +1,7 @@
-use crate::{ebi_framework::EbiCommand, text::JavaEscaper};
+#[cfg(any(feature = "surface_generation", feature = "java"))]
+use crate::ebi_framework::EbiCommand;
+#[cfg(feature = "surface_generation")]
+use crate::text::JavaEscaper;
 #[cfg(feature = "java")]
 use crate::{
     ebi_framework::{EbiInput, EbiInputType, EbiInputTypes},
@@ -14,6 +17,7 @@ use jni::{
     EnvUnowned,
 };
 
+#[cfg(feature = "surface_generation")]
 pub fn java_function_name(path: &Vec<&EbiCommand>) -> String {
     let raw_name = EbiCommand::path_to_string(path);
     raw_name

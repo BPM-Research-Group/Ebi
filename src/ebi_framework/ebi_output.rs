@@ -477,6 +477,7 @@ impl EbiExporter {
         }
     }
 
+    /// Returns the article (a/an) for the file format exported by the exporter.
     pub fn get_article(&self) -> &str {
         match self {
             EbiExporter::Object(_, file_handler) => file_handler.article,
@@ -489,6 +490,7 @@ impl EbiExporter {
         }
     }
 
+    /// Returns the name of the file format exported by the exporter.
     pub fn get_name(&self) -> &str {
         match self {
             EbiExporter::Object(_, file_handler) => file_handler.name,
@@ -501,6 +503,7 @@ impl EbiExporter {
         }
     }
 
+    /// Returns the Java handles to handle this file type.
     pub fn get_java_object_handlers(&self) -> &'static [JavaObjectHandler] {
         match self {
             EbiExporter::Object(_, file_handler) => file_handler.java_object_handlers,
@@ -513,6 +516,7 @@ impl EbiExporter {
         }
     }
 
+    /// Returns the file extension (without period) of the file handler of this exporter.
     pub fn get_extension(&self) -> &str {
         match self {
             EbiExporter::Object(_, file_handler) => file_handler.file_extension,
@@ -525,6 +529,7 @@ impl EbiExporter {
         }
     }
 
+    /// Returns whether the file should be written in a binary fashion.
     pub fn is_binary(&self) -> bool {
         match self {
             EbiExporter::Object(_, file_handler) => file_handler.is_binary,

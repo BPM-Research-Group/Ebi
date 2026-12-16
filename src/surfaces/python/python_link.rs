@@ -1,7 +1,7 @@
 use crate::{
     ebi_framework::{EbiInput, EbiInputType, EbiInputTypes},
     multiple_reader::MultipleReader,
-    python::{
+    surfaces::python::{
         python_handle::{Log, Model},
         python_import::PYTHON_IMPORTERS,
     },

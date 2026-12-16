@@ -1,6 +1,6 @@
 use crate::{
     ebi_framework::{EbiCommand, EbiOutput, EBI_COMMANDS},
-    python::python::pm4py_function_name,
+    surfaces::python::python::pm4py_function_name,
     tests::find_source::search_command_in_source_files,
 };
 use ebi_objects::anyhow::Result;
@@ -46,7 +46,7 @@ use crate::ebi_framework::EbiCommand;"
 #[cfg(test)]
 mod tests {
     use super::generate_pm4py_module;
-    use crate::ebi_framework::ebi_output::EbiOutput;
+    use crate::ebi_framework::EbiOutput;
     use std::fs;
 
     #[test]

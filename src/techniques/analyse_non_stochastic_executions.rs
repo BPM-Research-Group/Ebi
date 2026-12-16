@@ -1,5 +1,11 @@
 use crate::{
-    ebi_framework::{Displayable, EbiCommand}, ebi_traits::{EbiTraitEventLogEventAttributes, EbiTraitSemantics}, semantics::UnboundedSemantics, techniques::{analyse_non_stochastic_executions::resource_utilisation::set_resource_utilisations, conformance_non_stochastic_align::ConformanceNonStochasticAlign},
+    ebi_framework::{Displayable, EbiCommand},
+    ebi_traits::{EbiTraitEventLogEventAttributes, EbiTraitSemantics},
+    semantics::UnboundedSemantics,
+    techniques::{
+        analyse_non_stochastic_executions::resource_utilisation::set_resource_utilisations,
+        conformance_non_stochastic_align::ConformanceNonStochasticAlign,
+    },
 };
 use chrono::{DateTime, FixedOffset};
 use ebi_objects::{
@@ -753,10 +759,16 @@ pub mod resource_utilisation {
 #[cfg(test)]
 mod tests {
     use crate::{
-        ebi_framework::trait_importers::ToSemanticsTrait, techniques::analyse_non_stochastic_executions::{AnalyseNonStochasticFindExecutions, resource_utilisation::ResourceModel},
+        ebi_framework::trait_importers::ToSemanticsTrait,
+        techniques::analyse_non_stochastic_executions::{
+            resource_utilisation::ResourceModel, AnalyseNonStochasticFindExecutions,
+        },
     };
     use ebi_objects::{
-        Executions, LabelledPetriNet, StochasticDeterministicFiniteAutomaton, StochasticNondeterministicFiniteAutomaton, ebi_arithmetic::is_exact_globally, ebi_objects::event_log_event_attributes::EventLogEventAttributes,
+        ebi_arithmetic::is_exact_globally,
+        ebi_objects::event_log_event_attributes::EventLogEventAttributes, Executions,
+        LabelledPetriNet, StochasticDeterministicFiniteAutomaton,
+        StochasticNondeterministicFiniteAutomaton,
     };
     use std::fs;
 
@@ -823,4 +835,3 @@ mod tests {
         println!("{}", resource_model);
     }
 }
-

@@ -1,4 +1,4 @@
-use crate::helpers::{FixedDenominatorFraction, distances::TriangularDistanceMatrix};
+use crate::helpers::{distances::TriangularDistanceMatrix, FixedDenominatorFraction};
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{Fraction, Zero},

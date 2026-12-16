@@ -4,7 +4,7 @@ use crate::{
         EbiInputTypes, EbiOutput, EbiOutputType, EBI_COMMANDS, EBI_FILE_HANDLERS,
     },
     multiple_reader::MultipleReader,
-    python::python::pm4py_function_name,
+    surfaces::python::python::pm4py_function_name,
     surfaces::{
         javascript::{
             javascript_generator_html::{javascript_html_form, javascript_html_header},

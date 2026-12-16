@@ -108,6 +108,7 @@ impl JavaInputTypes for EbiInputType {
     }
 }
 
+#[cfg(feature = "surface_generation")]
 pub fn get_possible_inputs_with_java(traits: &[&EbiInputType]) -> Vec<JavaObjectHandler> {
     let mut result = HashSet::new();
 

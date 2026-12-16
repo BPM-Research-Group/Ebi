@@ -38,8 +38,8 @@ pub trait LatexEscaper {
     fn escape_latex(&self) -> String;
 }
 
+#[cfg(feature = "surface_generation")]
 pub trait JavaEscaper {
-    #[cfg(feature = "surface_generation")]
     fn escape_java_string(&self) -> String;
     fn escape_java_code(&self) -> String;
 }
@@ -97,11 +97,11 @@ where
     }
 }
 
+#[cfg(feature = "surface_generation")]
 impl<T> JavaEscaper for T
 where
     T: AsRef<str>,
 {
-    #[cfg(feature = "surface_generation")]
     fn escape_java_string(&self) -> String {
         let str = self.as_ref().replace("\"", "\\\"").replace("\n", "");
         let re = Regex::new(r"~\\cite\{[^\}]*\}").unwrap();

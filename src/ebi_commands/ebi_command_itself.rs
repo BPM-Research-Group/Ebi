@@ -244,7 +244,7 @@ pub const EBI_ITSELF_SURFACE_PYTHON: EbiCommand = EbiCommand::Command {
     input_types: &[],
     input_names: &[],
     input_helps: &[],
-    execute: |_, _| Ok(crate::python::python_module_generator::generate_pm4py_module()?),
+    execute: |_, _| Ok(crate::surfaces::python::python_module_generator::generate_pm4py_module()?),
     output_type: &EbiOutputType::String,
 };
 

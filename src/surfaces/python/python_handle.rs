@@ -5,7 +5,7 @@ use crate::{
         EbiTrait, EbiTraitObject,
     },
     multiple_reader::MultipleReader,
-    python::python_import::ImportableFromPM4Py,
+    surfaces::python::python_import::ImportableFromPM4Py,
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},

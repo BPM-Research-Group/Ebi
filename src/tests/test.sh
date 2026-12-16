@@ -11,7 +11,7 @@ set -e
 > src/tests/command_tests_autogen.rs
 > src/tests/io_tests_autogen.rs
 > src/surfaces/javascript/javascript_autogen.rs
-> src/python/python_module_autogen.rs
+> src/surfaces/python/python_module_autogen.rs
 > src/surfaces/java/java_autogen.rs
 
 cargo fmt
@@ -23,7 +23,7 @@ cargo run --features test_generation itself tests cli -o src/tests/cli_tests_aut
 cargo run --features test_generation itself tests commands -o src/tests/command_tests_autogen.rs
 cargo run --features test_generation itself tests io -o src/tests/io_tests_autogen.rs
 cargo run --features surface_generation -- itself surface javascript -o src/surfaces/javascript/javascript_autogen.rs
-cargo run --features surface_generation -- itself surface python -o src/python/python_module_autogen.rs
+cargo run --features surface_generation -- itself surface python -o src/surfaces/python/python_module_autogen.rs
 cargo run --features surface_generation -- itself surface java rust -o src/surfaces/java/java_autogen.rs
 
 # Check compilation
@@ -44,7 +44,7 @@ cargo test --features javascript --package ebi --lib -- tests::tests_autogen::te
 > src/tests/command_tests_autogen.rs
 > src/tests/io_tests_autogen.rs
 > src/surfaces/javascript/javascript_autogen.rs
-> src/python/python_module_autogen.rs
+> src/surfaces/python/python_module_autogen.rs
 > src/surfaces/java/java_autogen.rs
 
 cargo fmt

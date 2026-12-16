@@ -79,7 +79,9 @@ impl ConformanceMarkovian for StochasticMarkovianAbstraction {
 #[cfg(test)]
 mod tests {
     use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage, helpers::AbstractStochasticMarkovian, techniques::conformance_markovian::{ConformanceMarkovian, DistanceMeasure},
+        ebi_traits::EbiTraitFiniteStochasticLanguage,
+        helpers::AbstractStochasticMarkovian,
+        techniques::conformance_markovian::{ConformanceMarkovian, DistanceMeasure},
     };
     use ebi_objects::{
         ebi_arithmetic::Fraction, FiniteStochasticLanguage, StochasticLabelledPetriNet,
