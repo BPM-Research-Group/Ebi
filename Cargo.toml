@@ -63,12 +63,11 @@ python = [
     "dep:pyo3",
     "dep:polars",
     "dep:num-traits",
-    "dep:syn",
     "dep:num-bigint",
 ]
 
 ## Enable the compilation of a library for Java.
-java = ["dep:jni", "dep:syn", "dep:jni-macros"]
+java = ["dep:jni", "dep:jni-macros"]
 
 ## Enable the compilation of a library for Javascript.
 javascript = ["dep:wasm-bindgen", "dep:console_error_panic_hook", "dep:js-sys"]
@@ -76,8 +75,8 @@ extension-module = ["pyo3/extension-module"]
 
 
 [dependencies]
-ebi_optimisation = { git = "https://github.com/BPM-Research-Group/Ebi_optimisation.git", version = "0.3.11" }
-ebi_objects = { git = "https://github.com/BPM-Research-Group/Ebi_objects.git", version = "0.3.207" }
+ebi_optimisation = { git = "https://github.com/BPM-Research-Group/Ebi_optimisation.git", version = "0.3.12" }
+ebi_objects = { git = "https://github.com/BPM-Research-Group/Ebi_objects.git", version = "0.3.208" }
 ebi_derive = "0.2.15"
 bitvec = "1.0.1"
 clap = { version = "4.6.6", features = ["derive", "cargo", "string"] }

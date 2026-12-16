@@ -393,7 +393,7 @@ EbiCommand::get_progress_bar_message(message);
 				For the output: Ebi supports only a single output.
 				Ebi deliberately does not support floating point numbers (f32, f64) as these are not exact (see \cref{sec:exact}).
 				
-				For our example, the output of uEMSC is a fraction.
+				For our example, the output of uEMSC is a Fraction.
 				
 				\item Second, create a Rust trait that will contain the method to call.
 				The idea is that this trait will be implemented on one of the Ebi traits, such that it can be called for each Rust struct for which it is available.
@@ -567,29 +567,9 @@ mod tests {
 
     \section{Exact Computation}
     \label{sec:exact}
-        In Ebi, several computations are performed without rounding.
-        To this end, it uses positive fractions: 
-        $$\mathbb{Q} = \{ \frac{x}{y} \mid x, y \in \mathbb{N} \}$$
-    
-        Fractions are well-supported by standard libraries.
-        Even for seemingly small fractions, the natural numbers that compose the fraction can get \emph{huge}.
-        Therefore, simple 32 or 64 bit integers do not suffice for $x$ and $y$, and a large, unbounded, integer library is necessary.
-    
-        By default, Ebi uses exact arithmetic, unless it is disabled by a function explicitly.
-        This can be done with \verb=Fraction::set_exact_globally(exact: bool)=.
-        Please note that exact and approximate (double precision) arithmetic cannot be combined, thus functions should set this function as early as possible.
+        Ebi uses exact arithmetic whenever possible.
 
-        \subsection{Square roots}
-            Square roots can only be expressed in $\mathbb{N}$ or in $\mathbb{I}$.
-            Thus, we need to represent square roots symbolically.
-            For this, we use the following operations:
-            \begin{align*}
-                \frac{a}{b} ={}& \sqrt{\frac{a^2}{b^2}}\\
-                \sqrt{a} \sqrt{b} ={}& \sqrt{a b}\\
-                \frac{\sqrt{a}}{\sqrt{b}} ={}& \sqrt{\frac{a}{b}}
-            \end{align*}
-    
-            Thus, we can represent all of these square root operations with the square root of a fractional number.
+        A Fraction, Real or FractionMatrix are based on third-party crates, while LogPolynomial is explained here.
 
         \subsection{LogPolynomial}
             Logarithms can often not be expressed in $\mathbb{Q}$.
@@ -627,148 +607,6 @@ mod tests {
                 & \frac{1}{be} \log_2(c^{ea} f^{bd})
             \end{align*}
             Experience has shown that such a single term quickly gets uncomprehensibly and unfeasibly large.
-
-        \subsection{Logdiv}
-            Logarithms can often not be expressed in $\mathbb{Q}$.
-            For instance, $\log_2(3) \notin \mathbb{Q}$ is not a rational number.
-            To perform computations exactly and to delay rounding to the very last moment, Ebi uses \emph{log division} objects.
-            That is, computations that involve logarithms are performed symbolically in order not to have to evaluate the logarithm.
-            
-            A log division object ($\logdiv$) is a base-2 logarithm of a positive fraction, divided by a natural number:
-            \begin{align*}
-                \logdiv &{}\colon \mathbb{Q} \times \mathbb{N} \rightarrow \mathbb{I}\\
-                \logdiv(\frac{a}{b}, c) &{}= \frac{\log(\frac{a}{b})}{c}\\
-                &{}= \log \sqrt[\leftroot{-1}\uproot{2}\scriptstyle c]{\frac{a}{b}}
-            \end{align*}
-
-            \paragraph*{From a fraction}
-                Any non-negative fraction can be written as a $\logdiv$:
-                \begin{align*}
-                    \frac{a}{b} ={}& \frac{\log(2^a)}{b} \\
-                    {}={}& \logdiv(\frac{2^a}{1}, b)
-                \end{align*}
-    
-            \paragraph*{Sum \& Difference}
-                $\Logdiv$s are closed under addition:
-                \begin{align*}
-                    \logdiv(\frac{a}{b}, c) + \logdiv(\frac{d}{e}, f) = {}& 
-                    \frac{\log(\frac{a}{b})}{c} + \frac{\log(\frac{d}{e})}{f}\\
-                    {}={}& \frac{f\log(\frac{a}{b}) + c\log(\frac{d}{e})}{cf}\\
-                    {}={}& \frac{\log(\frac{a^f}{b^f}) + \log(\frac{d^c}{e^c})}{cf}\\
-                    {}={}& \frac{\log(\frac{a^f d^c}{b^f e^c})}{cf}\\
-                    {}={}& \logdiv(\frac{a^f d^c}{b^f e^c}, cf)
-                \end{align*}
-                As $a$, $b$, $c$, $d$, $e$ and $f$ are all positive integers, the sum of two $\logdiv$s is also a $\logdiv$.
-                Similarly, for subtraction:
-                \begin{align*}
-                    \logdiv(\frac{a}{b}, c) - \logdiv(\frac{d}{e}, f) = {}& 
-                    \frac{\log(\frac{a}{b})}{c} - \frac{\log(\frac{d}{e})}{f}\\
-                    {}={}& \frac{\log(\frac{a^f}{b^f}) - \log(\frac{d^c}{e^c})}{cf}\\
-                    {}={}& \frac{\log(\frac{a^f}{b^f} / \frac{d^c}{e^c})}{cf}\\
-                    {}={}& \logdiv(\frac{a^f e^c}{b^f d^c}, cf)\\
-                \end{align*}
-                As $a$, $b$, $d$ and $e$ are all positive integers, the difference between two $\logdiv$s is also a $\logdiv$.
-
-            \paragraph*{Additive identity (0)}
-                The additive identity of $\logdiv$ is $\logdiv(\frac{1}{1}, 1) = 0$.
-                
-                While there are infinitely many $\logdiv$s that equal 0, such as $\logdiv(\frac{5}{5}, 100) = 0$, only a second argument of 1 guarantees that addition and subtraction work as intended.
-                
-            \paragraph*{$n \log n$}
-                Given a fraction $\frac{a}{b} \in \mathbb{Q}$, the value $\frac{a}{b} \log \frac{a}{b}$ can be represented by
-                \begin{align*}
-                    \frac{a}{b} \log \frac{a}{b} ={} & 
-                    \frac{a \log(\frac{a}{b})}{b}\\
-                    {}={}& \frac{\log(\frac{a^a}{b^a})}{b}\\
-                    {}={}& \logdiv(\frac{a^a}{b^a}, b)\\
-                \end{align*}
-
-            \paragraph*{Approximation}
-                In order to provide readable results that can be used in other tools, at the end of the computation chain, $\logdiv$s need to be approximated to a fraction.
-                To this end, we consider that:
-                \begin{align*}
-                    \logdiv(\frac{a}{b}, c) ={}& \frac{\log(\frac{a}{b})}{c}
-                \end{align*}
-    
-                Thus, we need to compute $\log(q)$ with $q \in \mathbb{Q}$.
-                As the libraries we use do not support computing logarithms on fractions with arbitrary large representations, we must implement this ourselves.
-
-                \subparagraph{Taylor expansion}
-                    Using Taylor expansion, we translate the approximation of the logarithm base 2 to $q$ to smaller and smaller values, until we end up with a $q' \leq 2$.
-                    That is, we repeatedly divide $q$ by two and add one to the result, until $q$ drops below 2.
-                    Then, we can approximate $\log_2(q)$ with a Taylor series on the natural logarithm\footnote{\url{https://en.wikipedia.org/wiki/Logarithm}}.
-                    
-                    \begin{align*}
-                        \log(q) ={}& \begin{cases}
-                            1 + \log(\frac{q}{2}) & \text{ if } q > 2\\ 
-                            \frac{\ln(q)}{\ln(2)} & \text{ if } 0 < q \leq 2
-                        \end{cases}\\
-                        \ln(q) ={}& \sum_{k=1}^{\infty} (-1)^{k+1} \frac{(z-1)^k}{k} \text{ for } 0 < q \leq 2
-                    \end{align*}
-                    We then approximate $\ln(q)$ up until the terms become small enough for the required precision.
-
-                \subparagraph{Bits}
-                    As even standard multiplications are expensive for fractions, we need a more efficient strategy to bring the approximation to acceptable speed:
-                    \begin{itemize}
-                        \item If $\frac{a}{b} < \frac{1}{2}$:
-                        \begin{align*}
-                            \log(\frac{a}{b}) ={}& \log(a) - \log(b)\\
-                            {}={}& -(\log(b) - \log(a))\\
-                            {}={}& -\log(\frac{b}{a})
-                        \end{align*}
-                        In which $\frac{b}{a}$ is larger than 2.
-    
-                        Complexity: pointer swap.
-                        
-                        \item While $\frac{a}{b} > 1$:
-                        \begin{align*}
-                            \log(\frac{a}{b}) ={}& \begin{cases}
-                                1 + \log(\frac{a}{2b}) & \text{if } a \text{ is odd}\\
-                                1 + \log(\frac{a/2}{b}) & \text{if } a \text{ is even} \end{cases}
-                        \end{align*}
-                        Complexity: for each iteration a left or right bit shift plus a comparison (right bit shift).
-                        
-                        \item Then, $\frac{1}{2} < \frac{a}{b} < 1$.
-                        %https://math.stackexchange.com/questions/1706939/approximation-log-2x
-                        As $a$ and $b$ may be \emph{huge}, we cannot easily translate our fraction to a standard floating-point number.
-                        Therefore, we use the following procedure to obtain as many digits as necessary for the required precision (where 3.3 bits yield one decimal):
-                        \begin{align*}
-                            \log(\frac{a}{b})_n ={}& \begin{cases}
-                                1 & \text{if } a = b\\
-                                \log(\frac{a^2}{2 b^2})_{n+1} - \frac{1}{2^n} & \text{if } \frac{a^2}{b^2} > 2 \qquad \text{report a binary } 1\\
-                                \log(\frac{a^2}{b^2})_{n+1} & \text{otherwise} \qquad \text{report a binary } 0\\
-                            \end{cases}
-                        \end{align*}
-                        In which $n$ denotes the iteration.
-    
-                        Complexity: two multiplications and at most one bit shift per bit precision.
-                        As multiplications are prohibitively expensive, and squaring roughly doubles the number of bits each iteration, we truncate $a$ and $b$ by the same number of bit-shifts every iteration, such that in each number enough bits are left.
-                    \end{itemize}
-
-        \subsection{RootLogDiv}
-            A RootLogDiv is the following:
-            \begin{align*}
-                \text{RootLogDiv}(\frac{a}{b},c) ={}& \sqrt{\logdiv(\frac{a}{b}, c)}\\
-                {}={}& \sqrt{\frac{\log\frac{a}{b}}{c}}& 
-            \end{align*}
-
-            There is an option to perform the 1- operation on a RootLogDiv.
-
-    \section{ProM support}
-        Ebi automatically exports the commands it supports to ProM.
-        A command is automatically supported if:
-        \begin{enumerate}
-            \item The command does not access the command line directly.
-            That is, \verb=cli_command= of the command must be \verb=None=.
-            \item There is a combination of inputs to the command that are all supported by ProM.
-            The following input types are supported by ProM:
-            \ebiprominput
-            
-            \item The output of the command is supported by ProM.
-            The following output types are supported by ProM:
-            \ebipromoutput
-        \end{enumerate}
-        For each combination of input parameter types and output types, one plug-in is added to ProM automatically.
             
     \bibliographystyle{plain}
     \bibliography{bibliography}

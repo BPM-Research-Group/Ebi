@@ -17,16 +17,16 @@ Ebi provides process mining and stochastic process mining algorithms, and suppor
 
 More information on its use can be found in its [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 
-## Using Ebi
+# Using Ebi
 
-### Use Ebi from a browser
+## Use Ebi from a browser
 
 Most commands of Ebi can be used directly from the browser on the [commands page](https://bpm-research-group.github.io/Ebi/commands.html).
 
 This will run fully on your computer, is limited to 4GB of RAM and single-threaded.
 Ebi does not upload or store files; everything is ran locally on your computer or smart device.
 
-### Use Ebi as a command line utility
+## Use Ebi as a command line utility
 
 1. Download Ebi CLI for [Windows](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/Ebi-x86_64-windows.exe), for [Linux](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/Ebi-x86_64-linux) or for [Mac](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/Ebi-arm-apple).
     Older versions are available [here](https://github.com/BPM-Research-Group/Ebi/releases/).
@@ -44,7 +44,7 @@ Ebi runs on many other platforms by self-compilation; please see the [developmen
 
 A good way to get started is to try `ebi info` followed by the name of a file, which will parse the file and print some information about it.
 
-### Use Ebi in ProM
+## Use Ebi in ProM
 
 Ebi is also available in the [ProM framework](https://promtools.org) on Windows and Linux.
 In the ProM Package Manager, install Ebi. 
@@ -53,12 +53,14 @@ As Ebi is extremely flexible in its inputs and outputs, please ensure you choose
 
 The [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf) indicates which commands are available in ProM.
 
-### Use Ebi in the Knime analytics platform
+## Use Ebi in the Knime analytics platform
 
 Ebi is available in the Knime analytics platform on Windows and Linux.
 For instructions to install and use it, please refer to [here](https://github.com/humam-kourani/ebi-for-knime#installing-the-extension).
 
-### Call Ebi from Python
+# Call Ebi from other software
+
+## Call Ebi from Python
 
 Ebi can be used as a Python package, which integrates with [PM4Py](https://pypi.org/project/pm4py/).
 
@@ -89,7 +91,7 @@ The names of the Ebi functions can be found on the [commands page](https://bpm-r
 Some PM4Py objects, such as event logs, are read directly by Ebi, but most are passed as strings.
 If Ebi returns an exact fraction, it is returned as an array consisting of 1) a floating-point approximation, 2) the full numerator, and 3) the full denominator.
 
-### Call Ebi from Rust
+## Call Ebi from Rust
 
 Ebi can be used as a Rust crate, available from [crates.io](https://crates.io/crates/ebi).
 
@@ -124,7 +126,7 @@ Ebi can be used as a Rust crate, available from [crates.io](https://crates.io/cr
             .unwrap();
         assert_eq!(emsc, Fraction::one());
 
-### Call Ebi from Java
+## Call Ebi from Java
 
 To use Ebi from Java:
 1.  Download the Ebi [Java library](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/Ebi.jar) and add it to the Class Path of your program.
@@ -150,11 +152,11 @@ To use Ebi from Java:
 
 The [commands](https://bpm-research-group.github.io/Ebi/commands.html) page indicates the commands that can be called from Java.
 
-### Call Ebi from Javascript
+## Call Ebi from Javascript
 
 Ebi is available as an [NPM library](https://www.npmjs.com/package/ebi_pm).
 
-## Feedback & Development
+# Feedback & Development
 
 Got a feature request? Found a bug? 
 Please use our [Github issue page](https://github.com/BPM-Research-Group/Ebi/issues).
@@ -172,12 +174,26 @@ To get started with development, or to compile Ebi yourself:
 
 Information on the architecture of Ebi, including its sub-crates, can be found in the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf) and in the [code documentation](https://docs.rs/ebi/latest/).
 
+## Pull requests
 We welcome pull requests on [Github](https://github.com/BPM-Research-Group/Ebi).
 Before submitting a pull request:
 
 1. Run `cargo clippy` and address new lints if they are sensible.
 1. Check that Ebi compiles with all feature flags using `src/tests/compile_all.sh`.
-1. Test Ebi locally using `src/tests/test.sh`. On Windows, rename this file to .bat and remove the first 7 lines. Testing may take up to an hour to run, depending on your machine.
+1. Test Ebi locally using `src/tests/test.sh`. On Windows, rename this file to .bat and remove the first 7 lines.
+
+## Exact arithmetic
+
+Due to numeric instability of floats, Ebi uses exact arithmetic computations whenever possible.
+
+There are several exact number types available: 
+please use [Fraction](https://docs.rs/ebi_arithmetic/latest/ebi_arithmetic/type.Fraction.html) whenever possible, use [LogPolynomial](https://docs.rs/ebi_arithmetic/latest/ebi_arithmetic/type.LogPolynomial.html) if there are logarithms involved, and use [Real](https://docs.rs/ebi_arithmetic/latest/ebi_arithmetic/type.Real.html) if there are square roots involved.
+
+By default, Ebi uses exact arithmetic.
+Commands can opt out by setting the `exact_arithmetic` flag to `false`.
+Users can also opt out by providing the `--approximate` flag on the command-line interface, or by compiling with the feature `approximatearithmetic`.
+
+Please note that exact and approximate (double precision) arithmetic cannot be combined, thus functions should set this function as early as possible.
 
 ## License
 
