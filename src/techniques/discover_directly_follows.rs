@@ -1,5 +1,7 @@
-use super::directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
-use crate::ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage};
+use crate::{
+    ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage},
+    helpers::DirectlyFollowsAbstractor,
+};
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{Fraction, One},

@@ -1,4 +1,4 @@
-use crate::math::distances::WeightedDistances;
+use crate::helpers::WeightedDistances;
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::{

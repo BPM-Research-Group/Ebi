@@ -1,6 +1,4 @@
-use crate::ebi_framework::EbiCommand;
-use crate::ebi_traits::EbiTraitFiniteStochasticLanguage;
-use crate::math::levenshtein;
+use crate::{ebi_framework::EbiCommand, helpers::Levenshtein};
 #[cfg(any(
     all(
         not(feature = "eexactarithmetic"),
@@ -19,14 +17,15 @@ use ebi_objects::anyhow::Result;
     all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")),
 ))]
 use ebi_objects::ebi_arithmetic::malachite::Natural;
-use ebi_objects::ebi_arithmetic::Fraction;
-use ebi_objects::ebi_arithmetic::Zero;
-use ebi_objects::{IntoRefTraceIterator, NumberOfTraces};
+use ebi_objects::{
+    ebi_arithmetic::{Fraction, Zero},
+    IntoRefTraceIterator, NumberOfTraces,
+};
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
-use std::fmt;
 use std::fmt::Debug;
 use std::{iter::FusedIterator, sync::Arc};
 
+/// Operations and methods on a matrix of distances.
 pub trait WeightedDistances: Send + Sync + Debug {
     fn len_a(&self) -> usize;
 
@@ -75,6 +74,7 @@ pub trait WeightedDistances: Send + Sync + Debug {
     fn lowest_common_multiple_denominators_weights(&self) -> Result<Natural>;
 }
 
+/// A matrix of distances between a language and itself.
 pub struct TriangularDistanceMatrix {
     len: usize, //length of one side of the matrix
     pub(crate) distances: Vec<Arc<Fraction>>,
@@ -104,7 +104,7 @@ impl TriangularDistanceMatrix {
                 let trace1 = log.iter_traces().nth(i).unwrap();
                 let trace2 = log.iter_traces().nth(j).unwrap();
 
-                let result = levenshtein::normalised(trace1, trace2);
+                let result = trace1.normalised_levenshtein(trace2);
                 progress_bar.inc(1);
                 result
             })
@@ -244,134 +244,3 @@ impl<'a> Iterator for TriangularIterator<'a> {
 impl<'a> FusedIterator for TriangularIterator<'a> {}
 
 impl<'a> ExactSizeIterator for TriangularIterator<'a> {}
-
-pub struct DistanceMatrix {
-    len_a: usize, // number of traces in the first language
-    len_b: usize, // number of traces in the second language
-    pub(crate) distances: Vec<Vec<Arc<Fraction>>>,
-    zero: Arc<Fraction>,
-}
-
-impl DistanceMatrix {
-    pub fn new<L, K>(lang_a: &mut L, lang_b: &mut K) -> Self
-    where
-        L: EbiTraitFiniteStochasticLanguage + ?Sized,
-        K: EbiTraitFiniteStochasticLanguage + ?Sized,
-    {
-        log::info!("Translate second language to first");
-        lang_b.translate_using_activity_key(lang_a.activity_key_mut());
-
-        log::info!("Compute distances");
-        let len_a = lang_a.number_of_traces();
-        let len_b = lang_b.number_of_traces();
-
-        let progress_bar = EbiCommand::get_progress_bar_ticks(len_a * len_b);
-
-        // Compute in chunks for better cache utilization
-        let distances = lang_a
-            .par_iter_traces()
-            .map(|trace_a| {
-                let row: Vec<Arc<Fraction>> = lang_b
-                    .par_iter_traces()
-                    .map(|trace_b| {
-                        let result = levenshtein::normalised(trace_a, trace_b);
-                        progress_bar.inc(1);
-                        Arc::new(result)
-                    })
-                    .collect();
-                row
-            })
-            .collect();
-
-        progress_bar.finish_and_clear();
-
-        Self {
-            len_a,
-            len_b,
-            distances,
-            zero: Arc::new(Fraction::zero()),
-        }
-    }
-
-    pub fn get(&self, i: usize, j: usize) -> &Arc<Fraction> {
-        &self.distances[i][j]
-    }
-
-    pub fn len_a(&self) -> usize {
-        self.len_a
-    }
-
-    pub fn len_b(&self) -> usize {
-        self.len_b
-    }
-
-    pub fn get_zero(&self) -> Arc<Fraction> {
-        self.zero.clone()
-    }
-}
-
-impl<'a> IntoIterator for &'a DistanceMatrix {
-    type Item = (usize, usize, Arc<Fraction>);
-    type IntoIter = DistanceMatrixIterator<'a>;
-
-    fn into_iter(self) -> Self::IntoIter {
-        DistanceMatrixIterator::new(self)
-    }
-}
-
-impl Debug for DistanceMatrix {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("DistanceMatrix")
-            .field("len_a", &self.len_a)
-            .field("len_b", &self.len_b)
-            .field("distances", &self.distances)
-            .field("zero", &self.zero)
-            .finish()
-    }
-}
-
-pub struct DistanceMatrixIterator<'a> {
-    i: usize,
-    j: usize,
-    index: usize,
-    distances: &'a DistanceMatrix,
-}
-
-impl<'a> DistanceMatrixIterator<'a> {
-    pub fn new(distances: &'a DistanceMatrix) -> Self {
-        Self {
-            i: 0,
-            j: 0,
-            index: 0,
-            distances,
-        }
-    }
-}
-
-impl<'a> Iterator for DistanceMatrixIterator<'a> {
-    type Item = (usize, usize, Arc<Fraction>);
-
-    fn next(&mut self) -> Option<Self::Item> {
-        if self.i >= self.distances.len_a {
-            return None;
-        }
-
-        let result = Some((self.i, self.j, self.distances.get(self.i, self.j).clone()));
-
-        self.j += 1;
-        if self.j >= self.distances.len_b {
-            self.i += 1;
-            self.j = 0;
-        }
-
-        result
-    }
-
-    fn size_hint(&self) -> (usize, Option<usize>) {
-        let remaining = (self.distances.len_a * self.distances.len_b) - self.index;
-        (remaining, Some(remaining))
-    }
-}
-
-impl<'a> ExactSizeIterator for DistanceMatrixIterator<'a> {}
-impl<'a> std::iter::FusedIterator for DistanceMatrixIterator<'a> {}

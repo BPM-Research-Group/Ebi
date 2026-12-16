@@ -261,45 +261,41 @@ pub mod ebi_traits {
     pub use ebi_trait_stochastic_semantics::EbiTraitStochasticSemantics;
 }
 
-/// The math module contains helper code for mathematical operations.
-pub mod math {
-    pub mod average;
-    pub mod components;
-    pub mod correlation;
-    pub mod distances;
-    pub mod distances_matrix;
-    pub mod distances_triangular;
-    pub mod fixed_denominator_fraction;
-    #[cfg(any(
-        all(
-            not(feature = "eexactarithmetic"),
-            not(feature = "eapproximatearithmetic")
-        ),
-        all(feature = "eexactarithmetic", feature = "eapproximatearithmetic")
-    ))]
-    pub mod fixed_denominator_fraction_enum;
-    #[cfg(all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")))]
-    pub mod fixed_denominator_fraction_exact;
-    #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
-    pub mod fixed_denominator_fraction_f64;
-    pub mod levenshtein;
-    pub mod log_div;
-    #[cfg(any(
-        all(
-            not(feature = "eexactarithmetic"),
-            not(feature = "eapproximatearithmetic")
-        ),
-        all(feature = "eexactarithmetic", feature = "eapproximatearithmetic")
-    ))]
-    pub mod log_div_enum;
-    #[cfg(all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")))]
-    pub mod log_div_exact;
-    #[cfg(all(not(feature = "eexactarithmetic"), feature = "eapproximatearithmetic"))]
-    pub mod log_div_f64;
-    pub mod markov_model;
-    pub mod root;
-    pub mod root_log_div;
-    pub mod sign;
+/// Contains algorithms and helper code for operations that are not directly commands.
+pub mod helpers {
+    mod average;
+    mod components;
+    mod correlation;
+    mod directly_follows_graph_abstractor;
+    mod distances;
+    mod fixed_denominator_fraction;
+    mod fixed_denominator_fraction_enum;
+    mod fixed_denominator_fraction_exact;
+    mod fixed_denominator_fraction_f64;
+    mod levenshtein;
+    mod markov_model;
+    mod partially_ordered_trace_distance;
+    mod stochastic_markovian_abstraction;
+    mod weighted_distances_matrix;
+    mod weighted_triangular_distance_matirx;
+
+    pub use average::Average;
+    pub use components::Components;
+    pub use correlation::Correlation;
+    pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
+    pub use distances::{TriangularDistanceMatrix, WeightedDistances};
+    pub use fixed_denominator_fraction::FixedDenominatorFraction;
+    pub use fixed_denominator_fraction_enum::FixedDenominatorFractionEnum;
+    pub use fixed_denominator_fraction_exact::FixedDenominatorFractionExact;
+    pub use fixed_denominator_fraction_f64::FixedDenominatorFractionF64;
+    pub use levenshtein::Levenshtein;
+    pub use markov_model::MarkovModel;
+    pub use partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
+    pub use stochastic_markovian_abstraction::{
+        build_embedded_snfa, AbstractStochasticMarkovian, StochasticMarkovianAbstraction,
+    };
+    pub use weighted_distances_matrix::WeightedDistanceMatrix;
+    pub use weighted_triangular_distance_matirx::WeightedTriangularDistanceMatrix;
 }
 
 pub mod python {
@@ -428,7 +424,6 @@ pub mod techniques {
     mod conformance_non_stochastic_fitting_traces;
     mod conformance_partially_ordered_earth_movers;
     mod conformance_unit_earth_movers;
-    mod directly_follows_graph_abstractor;
     mod discover_alergia;
     mod discover_alignment;
     mod discover_cibdo;
@@ -443,15 +438,12 @@ pub mod techniques {
     mod discover_uniform;
     mod filter_stochastic_trace;
     pub(crate) mod filter_trace;
-    mod partially_ordered_trace_distance;
     mod probability_explain_trace;
     mod probability_trace;
     mod reduce;
     mod reduce_tau;
-    mod resource_utilisation;
     mod sample;
     mod sample_folds;
-    pub(crate) mod stochastic_markovian_abstraction;
     mod test_bootstrap;
     mod test_permutation;
     mod test_permutation_log_model;
@@ -492,7 +484,6 @@ pub mod techniques {
     pub use conformance_non_stochastic_fitting_traces::ConformanceNonStochasticFittingTraces;
     pub use conformance_partially_ordered_earth_movers::ConformancePartiallyOrderedEarthMovers;
     pub use conformance_unit_earth_movers::ConformanceUnitEarthMovers;
-    pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
     pub use discover_alergia::DiscoverAlergia;
     pub use discover_alignment::DiscoverAlignment;
     pub use discover_cibdo::DiscoverCIBDO;
@@ -512,16 +503,11 @@ pub mod techniques {
     pub use discover_uniform::DiscoverUniform;
     pub use filter_stochastic_trace::FilterStochasticTraces;
     pub use filter_trace::FilterTrace;
-    pub use partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
     pub use probability_explain_trace::ProbabilityExplainTrace;
     pub use reduce::{ReduceLanguageEquivalently, ReduceLanguageEquivalentlyForPetriNets};
     pub use reduce_tau::ReduceTau;
-    pub use resource_utilisation::{ResourceMarking, ResourceModel};
     pub use sample::{Sample, SamplePartiallyOrdered};
     pub use sample_folds::SplitFolds;
-    pub use stochastic_markovian_abstraction::{
-        StochasticMarkovianAbstract, StochasticMarkovianAbstraction,
-    };
     pub use test_bootstrap::{TestBootstrap, TestBootstrapCategoricalAttribute};
     pub use test_permutation::TestPermutation;
     pub use test_permutation_log_model::TestPermutationLogModel;

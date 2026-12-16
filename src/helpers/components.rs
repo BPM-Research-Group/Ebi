@@ -3,6 +3,8 @@ use std::{
     hash::Hash,
 };
 
+use fnv::FnvBuildHasher;
+
 /// Keep track of groups.
 pub struct Components<T>
 where
@@ -46,8 +48,8 @@ where
         }
     }
 
-    pub fn build_components(&self) -> HashMap<usize, HashSet<T>> {
-        let mut map: HashMap<usize, HashSet<T>> = HashMap::new();
+    pub fn build_components(&self) -> HashMap<usize, HashSet<T>, FnvBuildHasher> {
+        let mut map: HashMap<usize, HashSet<T>, FnvBuildHasher> = HashMap::default();
         for (index, activity) in self.activities.iter().enumerate() {
             map.entry(self.groups[index])
                 .or_default()

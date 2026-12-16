@@ -7,6 +7,7 @@ use ebi_objects::{
     ebi_arithmetic::{ConstFraction, Fraction, One, OneMinus, Round, Signed, Zero},
     Activity, LabelledPetriNet, StochasticLabelledPetriNet, TranslateActivityKey,
 };
+use fnv::FnvBuildHasher;
 use rayon::iter::ParallelIterator;
 use rayon::prelude::*;
 use std::time::{Duration, Instant};
@@ -136,7 +137,7 @@ pub struct LinearSystem {
     pub equations: Vec<LinearEquation>,
     pub initial_variable: usize,
     /// Maps each symbolic coefficient name (e.g. "a_0") to its transition semantics
-    pub coeff_to_prob: HashMap<String, SymbolicProbability>,
+    pub coeff_to_prob: HashMap<String, SymbolicProbability, FnvBuildHasher>,
 }
 
 impl fmt::Display for LinearSystem {
@@ -239,13 +240,13 @@ where
     let initial = semantics.get_initial_state()?;
     let start = (0usize, initial);
 
-    let mut state_to_var: HashMap<(usize, State), usize> = HashMap::new();
+    let mut state_to_var: HashMap<(usize, State), usize, FnvBuildHasher> = HashMap::default();
     let mut variables: Vec<String> = Vec::new();
     let mut equations: Vec<LinearEquation> = Vec::new();
     let mut queue: VecDeque<(usize, State)> = VecDeque::new();
 
     let get_or_create_var = |state: &(usize, State),
-                             state_to_var: &mut HashMap<(usize, State), usize>,
+                             state_to_var: &mut HashMap<(usize, State), usize, FnvBuildHasher>,
                              variables: &mut Vec<String>,
                              queue: &mut VecDeque<(usize, State)>|
      -> usize {
@@ -262,7 +263,7 @@ where
 
     let initial_var = get_or_create_var(&start, &mut state_to_var, &mut variables, &mut queue);
 
-    let mut coeff_to_prob: HashMap<String, SymbolicProbability> = HashMap::new();
+    let mut coeff_to_prob = HashMap::<_, _, FnvBuildHasher>::default();
     let mut coeff_counter: usize = 0;
 
     while let Some(current) = queue.pop_front() {

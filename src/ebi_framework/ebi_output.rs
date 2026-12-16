@@ -450,6 +450,7 @@ pub enum EbiExporter {
 }
 
 impl EbiExporter {
+    /// Export an object
     pub fn export_from_object(&self, output: EbiOutput, f: &mut dyn std::io::Write) -> Result<()> {
         match (self, output) {
             (EbiExporter::Object(exporter, _), object) => exporter.export(object, f),

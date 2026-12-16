@@ -35,7 +35,7 @@ pub fn alergia_algorithm(
     fpta: &mut FrequencyPrefixTree,
     min_visits: usize,
 ) -> StochasticDeterministicFiniteAutomaton {
-    let mut parents: HashMap<usize, usize> = HashMap::new();
+    let mut parents = HashMap::<_, _, FnvBuildHasher>::default();
     let mut red = vec![0];
     let mut blue = fpta.get_immediate_reachable_states(0);
     for &b in &blue {
@@ -95,7 +95,7 @@ pub fn alergia_algorithm(
 
 fn stochastic_merge(
     fpta: &mut FrequencyPrefixTree,
-    parents: &mut HashMap<usize, usize>,
+    parents: &mut HashMap<usize, usize, FnvBuildHasher>,
     q: usize,
     q_prime: usize,
 ) {
@@ -112,7 +112,7 @@ fn stochastic_merge(
 
 fn stochastic_fold(
     fpta: &mut FrequencyPrefixTree,
-    parents: &mut HashMap<usize, usize>,
+    parents: &mut HashMap<usize, usize, FnvBuildHasher>,
     q: usize,
     q_prime: usize,
 ) {

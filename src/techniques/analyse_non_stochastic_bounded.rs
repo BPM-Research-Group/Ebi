@@ -13,6 +13,7 @@ use ebi_objects::{
     StochasticDirectlyFollowsModel, StochasticLabelledPetriNet,
     StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
 };
+use fnv::FnvBuildHasher;
 use std::collections::{hash_map::Entry, HashMap};
 
 /// Compute whether the struct has a bounded state space.
@@ -80,7 +81,7 @@ macro_rules! for_LPNMarking {
 struct CoverabilityGraph {
     //edges are reversed to allow easy backward search
     index2state: Vec<LPNMarking>,
-    state2index: HashMap<LPNMarking, usize>,
+    state2index: HashMap<LPNMarking, usize, FnvBuildHasher>,
     edges: Vec<Vec<usize>>, //target, vec<source>
 }
 
@@ -88,7 +89,7 @@ impl CoverabilityGraph {
     fn new() -> Self {
         Self {
             index2state: vec![],
-            state2index: HashMap::new(),
+            state2index: HashMap::default(),
             edges: vec![],
         }
     }

@@ -1,4 +1,4 @@
-use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, math::levenshtein};
+use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, helpers::Levenshtein};
 use ebi_objects::ebi_arithmetic::Fraction;
 use rayon::iter::{IndexedParallelIterator, ParallelIterator};
 
@@ -16,7 +16,7 @@ impl AnalyseDiversity for dyn EbiTraitFiniteStochasticLanguage {
                 self.par_iter_traces_probabilities()
                     .skip(i)
                     .map(|(trace_j, probability_j)| {
-                        let mut d = Fraction::from(levenshtein::distance(trace_i, trace_j));
+                        let mut d = Fraction::from(trace_i.levensthein(trace_j));
                         d *= probability_i;
                         d *= probability_j;
                         d

@@ -1,10 +1,7 @@
 use crate::{
     ebi_framework::EbiCommand,
     ebi_traits::EbiTraitFiniteStochasticLanguage,
-    math::{
-        distances::WeightedDistances, distances_matrix::WeightedDistanceMatrix,
-        distances_triangular::WeightedTriangularDistanceMatrix,
-    },
+    helpers::{WeightedDistanceMatrix, WeightedDistances, WeightedTriangularDistanceMatrix},
     techniques::sample::Resampler,
 };
 use ebi_objects::{

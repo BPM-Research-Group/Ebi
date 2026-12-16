@@ -1,6 +1,6 @@
 use crate::{
     ebi_traits::EbiTraitFiniteStochasticLanguage,
-    math::{distances::WeightedDistances, distances_matrix::WeightedDistanceMatrix},
+    helpers::{WeightedDistanceMatrix, WeightedDistances},
 };
 use ebi_objects::{anyhow::Result, ebi_arithmetic::Fraction};
 

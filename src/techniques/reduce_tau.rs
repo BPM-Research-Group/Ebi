@@ -3,6 +3,7 @@ use ebi_objects::{
     ebi_arithmetic::{EbiMatrix, Fraction, FractionMatrix, Inversion, One, Zero},
     Activity, AutomatonState, StochasticNondeterministicFiniteAutomaton,
 };
+use fnv::FnvBuildHasher;
 use std::collections::{HashMap, VecDeque};
 
 /// Reduce by removing tau/silent transitions.
@@ -173,7 +174,8 @@ impl ReduceTau for StochasticNondeterministicFiniteAutomaton {
 
         // Merge parallel edges
         for item in new_transitions.iter_mut().take(n) {
-            let mut map: HashMap<(AutomatonState, Option<Activity>), Fraction> = HashMap::new();
+            let mut map: HashMap<(AutomatonState, Option<Activity>), Fraction, FnvBuildHasher> =
+                HashMap::default();
             for tr in item.drain(..) {
                 *map.entry((tr.target, tr.label))
                     .or_insert_with(Fraction::zero) += tr.probability.clone();
@@ -387,8 +389,8 @@ mod tests {
     /// Collapse parallel visible edges into (src,label,dst) -> probability.
     fn collect(
         snfa: &StochasticNondeterministicFiniteAutomaton,
-    ) -> HashMap<(AutomatonState, Option<Activity>, AutomatonState), Fraction> {
-        let mut m = HashMap::new();
+    ) -> HashMap<(AutomatonState, Option<Activity>, AutomatonState), Fraction, FnvBuildHasher> {
+        let mut m = HashMap::default();
         for transition in 0..snfa.sources.len() {
             let source = snfa.sources[transition];
             let target = snfa.targets[transition];
@@ -436,7 +438,7 @@ mod tests {
         assert!(snfa.activities.iter().all(|label| label.is_some()));
 
         // expected exact result
-        let mut expect = HashMap::new();
+        let mut expect = HashMap::default();
         expect.insert((a!(0), acta, a!(0)), frac!(3, 4));
         expect.insert((a!(0), actb, a!(1)), frac!(1, 4));
         expect.insert((a!(1), actc, a!(1)), frac!(6, 7));

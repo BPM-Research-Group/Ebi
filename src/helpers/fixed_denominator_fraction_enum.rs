@@ -13,6 +13,8 @@ use std::{
     sync::Arc,
 };
 
+/// A fixed denominator fraction is a fraction on which a limited set of operations is available.
+/// In return, the denominator is fixed and operations are much cheaper.
 #[derive(Clone)]
 pub enum FixedDenominatorFractionEnum {
     Zero, //an exact zero value for which the denominator is not known (yet)

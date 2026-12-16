@@ -273,6 +273,7 @@ mod log_splitting {
         techniques::discover_non_stochastic_inductive_miner::cut_finding::Cut,
     };
     use ebi_objects::{Activity, FiniteStochasticLanguage};
+    use fnv::FnvBuildHasher;
     use std::collections::{HashMap, HashSet};
 
     pub(super) trait SplitLog<T> {
@@ -309,8 +310,8 @@ mod log_splitting {
             .collect();
 
         //map activities to sigmas
-        let mut eventclass2sigma_index = HashMap::new();
-        let mut sigma_index2sigma = HashMap::new();
+        let mut eventclass2sigma_index = HashMap::<_, _, FnvBuildHasher>::default();
+        let mut sigma_index2sigma = HashMap::<_, _, FnvBuildHasher>::default();
         {
             for (p, sigma) in parts.iter().enumerate() {
                 sigma_index2sigma.insert(p, sigma);
@@ -521,7 +522,7 @@ mod log_splitting {
 
 mod cut_finding {
     use crate::{
-        math::components::Components,
+        helpers::Components,
         techniques::discover_non_stochastic_inductive_miner::{
             build_operator_node, log_info::LogInfo,
         },
@@ -1055,10 +1056,7 @@ mod find_fall_throughs {
 }
 
 mod log_info {
-    use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::directly_follows_graph_abstractor::DirectlyFollowsAbstractor,
-    };
+    use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, helpers::DirectlyFollowsAbstractor};
     use ebi_objects::{
         ebi_arithmetic::{Fraction, Zero},
         Activity, DirectlyFollowsGraph, FiniteStochasticLanguage, IntoRefTraceIterator,

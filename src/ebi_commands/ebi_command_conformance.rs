@@ -1,16 +1,12 @@
 use super::ebi_command_sample::{self, SAMPLED_OBJECT_INPUTS};
 use crate::{
-    ebi_framework::{
-        EbiCommand, EbiTrait, EbiTraitObject, {EbiInput, EbiInputType}, {EbiOutput, EbiOutputType},
-    },
-    ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
-    techniques::{
+    EbiInputTypeEnum, ebi_framework::{
+        EbiCommand, EbiInput, EbiInputType, EbiOutput, EbiOutputType, EbiTrait, EbiTraitObject,
+    }, ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage}, helpers::AbstractStochasticMarkovian, techniques::{
         ChiSquareStochasticConformance, ConformanceEarthMovers, ConformanceEntropicRelvance,
         ConformanceGain, ConformanceHellinger, ConformanceJensenShannon, ConformanceMarkovian,
         ConformancePartiallyOrderedEarthMovers, ConformanceUnitEarthMovers, DistanceMeasure,
-        StochasticMarkovianAbstraction,
     },
-    EbiInputTypeEnum,
 };
 use ebi_objects::{
     anyhow::{anyhow, Context},

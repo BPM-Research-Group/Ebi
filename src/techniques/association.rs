@@ -1,6 +1,6 @@
 use crate::{
     ebi_traits::EbiTraitEventLogTraceAttributes,
-    math::{correlation::correlation, levenshtein},
+    helpers::{Correlation, Levenshtein},
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
@@ -96,7 +96,7 @@ impl dyn EbiTraitEventLogTraceAttributes {
         for (i, j) in &sample_space {
             let (value1, trace1) = &pairs[i];
             let (value2, trace2) = &pairs[j];
-            let lev_dist = levenshtein::normalised(trace1, trace2);
+            let lev_dist = trace1.normalised_levenshtein(trace2);
 
             let dif = *value1 - value2;
             let adif = dif.num_milliseconds().abs();
@@ -104,7 +104,7 @@ impl dyn EbiTraitEventLogTraceAttributes {
             pairs_numeric.push((Fraction::from(adif), lev_dist));
         }
 
-        correlation(&pairs_numeric)
+        Correlation::correlation(&pairs_numeric)
     }
 
     pub fn association_categorical(
@@ -151,7 +151,7 @@ impl dyn EbiTraitEventLogTraceAttributes {
                 let mut sum_different = Fraction::zero();
                 for i in &sample {
                     for j in &sample {
-                        let trace_dist = levenshtein::normalised(pairs[*i].1, pairs[*j].1);
+                        let trace_dist = pairs[*i].1.normalised_levenshtein(pairs[*j].1);
 
                         if pairs[*i].0 != pairs[*j].0 {
                             count_same += 1;
@@ -176,7 +176,7 @@ impl dyn EbiTraitEventLogTraceAttributes {
             })
             .collect(); // end parallel execution
 
-        Ok(correlation(&pairs_categorical)?.one_minus())
+        Ok(Correlation::correlation(&pairs_categorical)?.one_minus())
     }
 
     pub fn association_numerical(
@@ -209,13 +209,13 @@ impl dyn EbiTraitEventLogTraceAttributes {
         for (i, j) in &sample_space {
             let (value1, trace1) = &pairs[i];
             let (value2, trace2) = &pairs[j];
-            let lev_dist = levenshtein::normalised(trace1, trace2);
+            let lev_dist = trace1.normalised_levenshtein(trace2);
 
             // pairs_numeric.push((&Fraction::from(value1 - value2).abs() / &maxx, lev_dist));
             pairs_numeric.push((Fraction::from(value1 - value2).abs(), lev_dist));
         }
 
-        correlation(&pairs_numeric)
+        Correlation::correlation(&pairs_numeric)
     }
 }
 

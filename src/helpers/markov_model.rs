@@ -4,6 +4,7 @@ use ebi_objects::{
 };
 use std::fmt::{Debug, Display};
 
+/// A Markov model struct.
 pub struct MarkovModel<S> {
     edges: FractionMatrix,
     states: Vec<S>,

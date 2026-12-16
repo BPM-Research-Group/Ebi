@@ -184,10 +184,10 @@ Before submitting a pull request:
 
 ## Exact arithmetic
 
-Due to numeric instability of floats, Ebi uses exact arithmetic computations whenever possible.
+To avoid the numeric instability of floats, Ebi uses exact arithmetic computations whenever possible.
 
 There are several exact number types available: 
-please use [Fraction](https://docs.rs/ebi_arithmetic/latest/ebi_arithmetic/type.Fraction.html) whenever possible, use [LogPolynomial](https://docs.rs/ebi_arithmetic/latest/ebi_arithmetic/type.LogPolynomial.html) if there are logarithms involved, and use [Real](https://docs.rs/ebi_arithmetic/latest/ebi_arithmetic/type.Real.html) if there are square roots involved.
+please use [Fraction](https://docs.rs/ebi_arithmetic/latest/ebi_arithmetic/type.Fraction.html) whenever possible, use [LogPolynomial](https://docs.rs/ebi_arithmetic/latest/ebi_arithmetic/type.LogPolynomial.html) if there are logarithms involved, and use [Real](https://docs.rs/ebi_arithmetic/latest/ebi_arithmetic/type.Real.html) only if there are square roots involved.
 
 By default, Ebi uses exact arithmetic.
 Commands can opt out by setting the `exact_arithmetic` flag to `false`.

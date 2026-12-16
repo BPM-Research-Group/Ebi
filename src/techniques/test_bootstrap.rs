@@ -1,11 +1,9 @@
 use crate::{
     ebi_framework::EbiCommand,
     ebi_traits::{EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage},
-    math::{
-        average::Average,
-        distances::{TriangularDistanceMatrix, WeightedDistances},
-        distances_matrix::WeightedDistanceMatrix,
-        distances_triangular::WeightedTriangularDistanceMatrix,
+    helpers::{
+        Average, TriangularDistanceMatrix, WeightedDistanceMatrix, WeightedDistances,
+        WeightedTriangularDistanceMatrix,
     },
     techniques::sample::{self, Resampler},
 };

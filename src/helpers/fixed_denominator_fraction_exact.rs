@@ -12,6 +12,8 @@ use std::{
     sync::Arc,
 };
 
+/// A fixed denominator fraction is a fraction on which a limited set of operations is available.
+/// In return, the denominator is fixed and operations are much cheaper.
 #[derive(Clone)]
 pub struct FixedDenominatorFractionExact(Natural, Arc<Natural>);
 

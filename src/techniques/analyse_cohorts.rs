@@ -1,7 +1,7 @@
 use crate::{
     ebi_framework::EbiCommand,
     ebi_traits::{EbiTraitEventLog, EbiTraitEventLogTraceAttributes},
-    math::{distances::WeightedDistances, distances_triangular::WeightedTriangularDistanceMatrix},
+    helpers::{WeightedDistances, WeightedTriangularDistanceMatrix},
 };
 use ebi_objects::{
     anyhow::Result,
@@ -295,7 +295,7 @@ fn elicit_features(
     for attribute in log.attribute_key().attributes() {
         match log.attribute_key().attribute_to_data_type(attribute) {
             Some(DataType::Categorical) => {
-                let mut value_counts = HashMap::new();
+                let mut value_counts = HashMap::<_, _, FnvBuildHasher>::default();
                 for opt_val in log.iter_categorical(attribute) {
                     *value_counts.entry(opt_val).or_insert(0) += 1;
                 }

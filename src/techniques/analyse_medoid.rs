@@ -1,6 +1,4 @@
-use crate::{
-    ebi_traits::EbiTraitFiniteStochasticLanguage, math::distances::TriangularDistanceMatrix,
-};
+use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, helpers::TriangularDistanceMatrix};
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{f, Fraction, One, Zero},

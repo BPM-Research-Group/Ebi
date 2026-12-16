@@ -1,9 +1,9 @@
 use crate::{
     ebi_framework::{EbiInput, FromEbiTraitObject},
     ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitQueriableStochasticLanguage},
+    helpers::StochasticMarkovianAbstraction,
     techniques::{
         ChiSquareStochasticConformance, ConformanceHellinger, ConformanceUnitEarthMovers,
-        StochasticMarkovianAbstract,
     },
 };
 use ebi_objects::{
@@ -43,15 +43,15 @@ pub trait ConformanceMarkovian {
      */
     fn markovian_conformance(
         self,
-        other: StochasticMarkovianAbstract,
+        other: StochasticMarkovianAbstraction,
         measure: DistanceMeasure,
     ) -> Result<Fraction>;
 }
 
-impl ConformanceMarkovian for StochasticMarkovianAbstract {
+impl ConformanceMarkovian for StochasticMarkovianAbstraction {
     fn markovian_conformance(
         mut self,
-        mut other: StochasticMarkovianAbstract,
+        mut other: StochasticMarkovianAbstraction,
         measure: DistanceMeasure,
     ) -> Result<Fraction> {
         // Check that the orders match
@@ -79,11 +79,7 @@ impl ConformanceMarkovian for StochasticMarkovianAbstract {
 #[cfg(test)]
 mod tests {
     use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::{
-            conformance_markovian::{ConformanceMarkovian, DistanceMeasure},
-            StochasticMarkovianAbstraction,
-        },
+        ebi_traits::EbiTraitFiniteStochasticLanguage, helpers::AbstractStochasticMarkovian, techniques::conformance_markovian::{ConformanceMarkovian, DistanceMeasure},
     };
     use ebi_objects::{
         ebi_arithmetic::Fraction, FiniteStochasticLanguage, StochasticLabelledPetriNet,

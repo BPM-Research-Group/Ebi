@@ -214,7 +214,7 @@ mod sdfa {
 mod impls {
     use crate::{
         ebi_framework::Displayable,
-        math::markov_model::MarkovModel,
+        helpers::MarkovModel,
         semantics::{PMarking, StochasticSemantics, UnboundedSemantics},
         techniques::AnalyseNonStochasticIsNonDecreasingLivelock,
     };

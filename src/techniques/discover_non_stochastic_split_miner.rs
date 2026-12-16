@@ -1,7 +1,4 @@
-use crate::{
-    ebi_traits::EbiTraitFiniteStochasticLanguage,
-    techniques::directly_follows_graph_abstractor::DirectlyFollowsAbstractor,
-};
+use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, helpers::DirectlyFollowsAbstractor};
 use ebi_objects::{
     anyhow::Result,
     ebi_arithmetic::{f, Fraction, Signed, ToNative, Zero},

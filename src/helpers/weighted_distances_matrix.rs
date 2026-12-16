@@ -1,3 +1,11 @@
+use crate::{
+    ebi_framework::EbiCommand,
+    ebi_traits::EbiTraitFiniteStochasticLanguage,
+    helpers::{
+        distances::WeightedDistances,
+        partially_ordered_trace_distance::TraceDistancePartiallyOrdered, Levenshtein,
+    },
+};
 #[cfg(any(
     all(
         not(feature = "eexactarithmetic"),
@@ -7,6 +15,15 @@
     all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")),
 ))]
 use ebi_objects::ebi_arithmetic::malachite::Natural;
+#[cfg(any(
+    all(
+        not(feature = "eexactarithmetic"),
+        not(feature = "eapproximatearithmetic")
+    ),
+    all(feature = "eexactarithmetic", feature = "eapproximatearithmetic"),
+    all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")),
+))]
+use ebi_objects::ebi_arithmetic::MaybeExact;
 use ebi_objects::{
     ebi_arithmetic::{Fraction, Zero},
     FiniteStochasticPartiallyOrderedLanguage, NumberOfTraces,
@@ -22,26 +39,7 @@ use ebi_objects::{
 use rayon::iter::IntoParallelIterator;
 use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 
-#[cfg(any(
-    all(
-        not(feature = "eexactarithmetic"),
-        not(feature = "eapproximatearithmetic")
-    ),
-    all(feature = "eexactarithmetic", feature = "eapproximatearithmetic"),
-    all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")),
-))]
-use ebi_objects::ebi_arithmetic::MaybeExact;
-
-use crate::{
-    ebi_framework::EbiCommand,
-    ebi_traits::EbiTraitFiniteStochasticLanguage,
-    math::{distances::WeightedDistances, levenshtein},
-    techniques::TraceDistancePartiallyOrdered,
-};
-
-/**
- * A standard weighted distance matrix.
- */
+/// A matrix of distances, with weights for the traces.
 #[derive(Clone, Debug)]
 pub struct WeightedDistanceMatrix {
     pub(crate) weights_a: Vec<Fraction>,
@@ -75,7 +73,7 @@ impl WeightedDistanceMatrix {
                 let row: Vec<Fraction> = lang_b
                     .par_iter_traces()
                     .map(|trace_b| {
-                        let result = levenshtein::normalised(trace_a, trace_b);
+                        let result = trace_a.normalised_levenshtein(trace_b);
                         progress_bar.inc(1);
                         result
                     })

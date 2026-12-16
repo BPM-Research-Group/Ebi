@@ -1,16 +1,13 @@
-use super::fixed_denominator_fraction::FixedDenominatorFraction;
-use crate::math::distances::TriangularDistanceMatrix;
+use crate::helpers::{FixedDenominatorFraction, distances::TriangularDistanceMatrix};
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{Fraction, Zero},
 };
 use std::{fmt::Debug, sync::Arc};
 
-/**
- * Class to compute the weighted average distance over distances, where these weights are integers and all distances are not negative.
- *
- * Internally, makes all the denominators equal, such that addition can be done without gcd computations.
- */
+/// Class to compute the weighted average distance over distances, where these weights are integers and all distances are not negative.
+///
+/// Internally, makes all the denominators equal, such that addition can be done without gcd computations.
 #[derive(Clone)]
 pub struct Average {
     distances: Arc<MatchedDistances>,

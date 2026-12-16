@@ -28,11 +28,8 @@ impl ExportableToPM4Py for EbiOutput {
             // default: no exporter available (not implemented yet or no equivalent in PM4Py) -> return string representation
             EbiOutput::Object(_)
             | EbiOutput::String(_)
-            | EbiOutput::LogDiv(_)
             | EbiOutput::Real(_)
-            | EbiOutput::LogPolynomial(_)
-            | EbiOutput::ContainsRoot(_)
-            | EbiOutput::RootLogDiv(_) => {
+            | EbiOutput::LogPolynomial(_) => {
                 let exporter =
                     EbiCommand::select_exporter(&self.get_type(), None, None).map_err(|e| {
                         pyo3::exceptions::PyException::new_err(format!("Export error: {}", e))

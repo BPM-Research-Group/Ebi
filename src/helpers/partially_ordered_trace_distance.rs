@@ -209,12 +209,13 @@ impl Display for PartiallyOrderedTraceMarking {
 
 #[cfg(test)]
 mod tests {
-    use crate::techniques::partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One, Zero},
         FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage, HasActivityKey,
     };
     use std::fs;
+
+    use crate::helpers::partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
 
     #[test]
     fn po_trace_distance() {

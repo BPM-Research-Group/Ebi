@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 #[cfg(any(
     all(
         not(feature = "eexactarithmetic"),
@@ -14,7 +12,13 @@ use ebi_objects::{
     Activity,
 };
 use rayon::iter::{IndexedParallelIterator, IntoParallelRefIterator, ParallelIterator};
+use std::sync::Arc;
 
+use crate::{
+    ebi_framework::EbiCommand,
+    ebi_traits::{EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage},
+    helpers::{distances::WeightedDistances, Levenshtein},
+};
 #[cfg(any(
     all(
         not(feature = "eexactarithmetic"),
@@ -25,17 +29,10 @@ use rayon::iter::{IndexedParallelIterator, IntoParallelRefIterator, ParallelIter
 ))]
 use ebi_objects::ebi_arithmetic::MaybeExact;
 
-use crate::{
-    ebi_framework::EbiCommand,
-    ebi_traits::{EbiTraitEventLogTraceAttributes, EbiTraitFiniteStochasticLanguage},
-    math::{distances::WeightedDistances, levenshtein},
-};
-
-/**
- * A weighted distance matrix for a language with itself.
- * Computes each distance once, and supports changing the weights of the language in the comparison with itself.
- * Cloning will not clone the distances, but will clone the weights, which can be changed.
- */
+/// A weighted distance matrix for a language with itself, with weights on the traces.
+///
+/// Computes each distance once, and supports changing the weights of the language in the comparison with itself.
+/// Cloning will not clone the distances, but will clone the weights, which can be changed.
 #[derive(Clone, Debug)]
 pub struct WeightedTriangularDistanceMatrix {
     weights_a: Vec<Fraction>,
@@ -69,7 +66,7 @@ impl WeightedTriangularDistanceMatrix {
                 let row: Vec<Arc<Fraction>> = lang
                     .par_iter_traces()
                     .map(|trace_b| {
-                        let result = levenshtein::normalised(trace_a, trace_b);
+                        let result = trace_a.normalised_levenshtein(trace_b);
                         progress_bar.inc(1);
                         Arc::new(result)
                     })
@@ -118,7 +115,7 @@ impl WeightedTriangularDistanceMatrix {
                 let row: Vec<Arc<Fraction>> = traces
                     .par_iter()
                     .map(|trace_b| {
-                        let result = levenshtein::normalised(trace_a.0, trace_b.0);
+                        let result = trace_a.0.normalised_levenshtein(trace_b.0);
                         Arc::new(result)
                     })
                     .collect();
@@ -156,7 +153,7 @@ impl WeightedTriangularDistanceMatrix {
                 let row: Vec<Arc<Fraction>> = log
                     .par_iter_traces()
                     .map(|trace_b| {
-                        let result = levenshtein::normalised(trace_a, trace_b);
+                        let result = trace_a.normalised_levenshtein(trace_b);
                         progress_bar.inc(1);
                         Arc::new(result)
                     })
