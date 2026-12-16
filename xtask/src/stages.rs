@@ -115,7 +115,7 @@ pub fn generate_step(what: &str) -> Option<Step> {
                 "itself",
                 "python",
                 "-o",
-                "src/python/python_module_autogen.rs",
+                "src/surfaces/python/python_module_autogen.rs",
             ],
         )),
         _ => None,
@@ -208,7 +208,7 @@ mod tests {
         assert_eq!(step.label, "generate-python");
         assert_eq!(
             command(&step),
-            "cargo run --locked --features python -- itself python -o src/python/python_module_autogen.rs"
+            "cargo run --locked --features python -- itself python -o src/surfaces/python/python_module_autogen.rs"
         );
     }
 

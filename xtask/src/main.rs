@@ -18,7 +18,7 @@ const USAGE: &str = "\
 Developer tasks for Ebi. Run from the repository root.
 
     cargo xtask test [stage|step ...]   run test stages, logging each step to var/test-<step>.log
-    cargo xtask generate python         regenerate src/python/python_module_autogen.rs
+    cargo xtask generate python         regenerate src/surfaces/python/python_module_autogen.rs
     cargo xtask python env lock         resolve the dependencies of pyproject.toml, rewrite xtask/python/requirements.txt
     cargo xtask python env rebuild      recreate the ebi-pm environment from xtask/python/requirements.txt
 

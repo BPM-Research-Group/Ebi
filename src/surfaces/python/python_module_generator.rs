@@ -54,7 +54,8 @@ mod tests {
         let EbiOutput::String(generated) = generate_pm4py_module().unwrap() else {
             panic!("the generator must produce a string");
         };
-        let checked_in = fs::read_to_string("src/python/python_module_autogen.rs").unwrap();
+        let checked_in =
+            fs::read_to_string("src/surfaces/python/python_module_autogen.rs").unwrap();
         assert!(
             generated.replace("\r\n", "\n").trim_end()
                 == checked_in.replace("\r\n", "\n").trim_end(),
