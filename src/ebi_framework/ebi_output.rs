@@ -560,47 +560,107 @@ impl Display for EbiExporter {
 /// Wrapper enum for exporters of objects.
 #[derive(IntoStaticStr, Eq, EnumIs)]
 pub enum EbiObjectExporter {
+    /// BPMN.
     BusinessProcessModelAndNotation(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Even log (activities only).
     EventLog(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Event log in CSV format.
     EventLogCsv(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Event log with event attributes.
     EventLogEventAttributes(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Event log in Ocel format.
     EventLogOcel(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Event log with trace attributes.
     EventLogTraceAttributes(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Event log in Xes format.
     EventLogXes(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Event log in Python in-memory format.
     EventLogPython(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Directly follows model.
     DirectlyFollowsModel(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Non-deterministic finite automaton.
     NondeterministicFiniteAutomaton(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Stochastic directly follows model.
     StochasticDirectlyFollowsModel(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Finite language.
     FiniteLanguage(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Finite stochastic language.
     FiniteStochasticLanguage(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Finite stochastic partially ordered language.
     FiniteStochasticPartiallyOrderedLanguage(
         fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>,
     ),
+
+    /// Labelled Petri net
     LabelledPetriNet(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// SBPMN
     StochasticBusinessProcessModelAndNotation(
         fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>,
     ),
+
+    /// Stochastic deterministic finite automaton.
     StochasticDeterministicFiniteAutomaton(
         fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>,
     ),
+
+    /// Stochastic non-deterministic finite automaton.
     StochasticNondeterministicFiniteAutomaton(
         fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>,
     ),
+
+    /// Stochastic labelled Petri net.
     StochasticLabelledPetriNet(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Language of alignments.
     LanguageOfAlignments(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Stochastic language of alignments.
     StochasticLanguageOfAlignments(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Deterministic finite automaton.
     DeterministicFiniteAutomaton(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Process tree.
     ProcessTree(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Stochastic process tree.
     StochasticProcessTree(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Partially ordered workflow language.
     PartiallyOrderedWorkflowLanguage(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Executions.
     Executions(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// Directly follows graph.
     DirectlyFollowsGraph(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// SVG
     ScalableVectorGraphics(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// PDF
     PortableDocumentFormat(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
+    /// PNG
     PortableNetworkGraphics(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
 }
 
 impl EbiObjectExporter {
+    /// Returns the [EbiObjectType] of this exporter.
     pub fn get_type(&self) -> EbiObjectType {
         match self {
             EbiObjectExporter::BusinessProcessModelAndNotation(_) => {
@@ -660,6 +720,7 @@ impl EbiObjectExporter {
         }
     }
 
+    /// Perform the exportation.
     pub fn export(&self, object: EbiOutput, f: &mut dyn std::io::Write) -> Result<()> {
         if let EbiOutput::Object(object) = object {
             match self {

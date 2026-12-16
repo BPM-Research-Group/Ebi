@@ -12,6 +12,7 @@ use layout::backends::svg::SVGWriter;
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub trait EbiTraitGraphable: Graphable {
+    /// Returns an explanation of the trait.
     fn trait_explanation() -> &'static str
     where
         Self: Sized,

@@ -8,6 +8,7 @@ use ebi_objects::{
 
 /// Detects livelocks in which there is no choice: at each step, only one transition is enabled.
 pub trait AnalyseNonStochasticIsNonDecreasingLivelock {
+    /// The state type on which the analyses function.
     type LivState: Displayable;
 
     /// Returns whether the state is a livelock in which there is no choice: at each step, only one transition is enabled.

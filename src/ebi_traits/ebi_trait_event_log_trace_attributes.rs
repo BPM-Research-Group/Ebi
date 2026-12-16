@@ -36,6 +36,7 @@ pub trait EbiTraitEventLogTraceAttributes:
         f: Box<dyn Fn(&(Vec<Activity>, IntMap<Attribute, AttributeValue>)) -> bool + 'static>,
     );
 
+    /// Returns an explanation of the trait.
     fn trait_explanation() -> &'static str
     where
         Self: Sized,

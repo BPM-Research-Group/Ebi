@@ -1,25 +1,19 @@
 use ebi_objects::Activity;
 
-/// Expresses a limited, passive semantics.
+/// Expresses a limited, passive semantics, that can be followed.
 #[derive(Clone, Debug)]
 pub enum FollowerSemantics<'a> {
+    /// Follow a trace.
     Trace(&'a Vec<Activity>),
 }
 
 impl FollowerSemantics<'_> {
-    /**
-     *
-     * @return The initial state.
-     */
+    /// Returns the initial state.
     pub fn get_initial_state(&self) -> usize {
         0
     }
 
-    /**
-     *
-     * @param label
-     * @return The new state, or None if the step cannot be taken.
-     */
+    /// The new state, or None if the step cannot be taken.
     pub fn take_step(&self, state: &usize, label: &Activity) -> Option<usize> {
         match self {
             FollowerSemantics::Trace(trace) => {
@@ -31,6 +25,7 @@ impl FollowerSemantics<'_> {
         }
     }
 
+    /// Returns whether the state is a final state.
     pub fn is_final_state(&self, state: &usize) -> bool {
         match self {
             FollowerSemantics::Trace(trace) => *state == trace.len(),

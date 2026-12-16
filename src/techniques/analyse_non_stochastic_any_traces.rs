@@ -21,11 +21,10 @@ use ebi_objects::{
 
 /// Compute whether the struct expresses any traces.
 pub trait HasAnyTraces {
+    /// The state type on which the analyses function.
     type LivState: Displayable;
 
-    /**
-     * Returns whether the object has any traces.
-     */
+    /// Returns whether the object has any traces.
     fn any_traces(&self) -> Result<bool>;
 }
 

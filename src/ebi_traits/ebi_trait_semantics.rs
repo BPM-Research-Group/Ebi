@@ -67,6 +67,7 @@ pub enum EbiTraitSemantics {
 }
 
 impl EbiTraitSemantics {
+    /// Returns an explanation of the trait.
     pub fn trait_explanation() -> &'static str
     where
         Self: Sized,

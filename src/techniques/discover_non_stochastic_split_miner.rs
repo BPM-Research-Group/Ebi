@@ -23,6 +23,10 @@ pub trait DiscoverNonStochasticSplitMiner {
         parameters: &SplitMinerParameters,
     ) -> Result<BusinessProcessModelAndNotation>;
 
+    /// Discover a BPMN model using (Augusto, Conforti, Dumas, La Rosa, Polyvyanyy, 2019).
+    ///
+    /// This implementation should discovery language-equivalent models as the original paper's version,
+    /// however, for now, does not reduce splits or SESE fragments (Algorithms 8 and 9).
     fn split_miner_default(&self) -> Result<BusinessProcessModelAndNotation> {
         self.split_miner(&SplitMinerParameters::default())
     }

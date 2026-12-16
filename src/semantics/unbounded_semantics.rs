@@ -20,6 +20,7 @@ pub trait UnboundedSemantics:
     + HasActivityKey
     + ValidateAlignments
 {
+    /// The state type on which analyses are performed.
     type SemState: Displayable;
 
     /// Returns the initial state, if it exists.
@@ -40,6 +41,7 @@ pub trait UnboundedSemantics:
     /// Depending on the implementation, it may be more efficient ot call `is_final_state` rather than `get_enabled_transitions`.
     fn is_final_state(&self, state: &<Self as UnboundedSemantics>::SemState) -> bool;
 
+    /// Returns whether the transition in `state` is silent.
     fn is_transition_silent(
         &self,
         transition: TransitionIndex,

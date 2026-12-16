@@ -10,6 +10,7 @@ use std::collections::VecDeque;
 
 /// Compute whether a given state is reachable.
 pub trait AnalyseNonStochasticIsReachable {
+    /// The state type on which the analyses function.
     type ReaState: Displayable;
 
     /// Returns a cache to compute whether states are reachable from the initial state.

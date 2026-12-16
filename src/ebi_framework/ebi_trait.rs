@@ -110,6 +110,7 @@ impl EbiTrait {
         result
     }
 
+    /// Returns an explanation of the trait.
     pub fn get_explanation(&self) -> &str {
         match self {
             EbiTrait::BoundedSemantics => EbiTraitBoundedSemantics::trait_explanation(),

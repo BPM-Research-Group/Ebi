@@ -26,6 +26,7 @@ pub trait BoundedSemantics:
     + AnalyseNonStochasticHasEmptyTrace
     + AnalyseNonStochasticIsPartOfLivelock<LivState = Self::SemState>
 {
+    /// Converts to a [NondeterministicFiniteAutomaton]
     fn to_nondeterministic_automaton(self) -> NondeterministicFiniteAutomaton;
 }
 

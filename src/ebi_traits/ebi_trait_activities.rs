@@ -10,6 +10,7 @@ use ebi_objects::{
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub trait EbiTraitActivities: HasActivityKey {
+    /// Returns an explanation of the trait.
     fn trait_explanation() -> &'static str
     where
         Self: Sized,

@@ -39,6 +39,7 @@ const OBJECTIVE_TOLERANCE: ConstFraction = ConstFraction::of(1, 1_000_000_000);
 
 /// Annotate stochastic information such that it optimises a conformance measure using (Leemans, Li, Montali, Polyvyanyy, 2024).
 pub trait DiscoverCIBDO {
+    /// The return type.
     type T;
 
     /// Annotate stochastic information such that it optimises a conformance measure using (Leemans, Li, Montali, Polyvyanyy, 2024).

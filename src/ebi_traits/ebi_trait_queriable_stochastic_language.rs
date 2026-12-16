@@ -73,6 +73,7 @@ pub trait EbiTraitQueriableStochasticLanguage: HasActivityKey + Sync {
         Ok(sum)
     }
 
+    /// Returns an explanation of the trait.
     fn trait_explanation() -> &'static str
     where
         Self: Sized,

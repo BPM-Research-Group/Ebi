@@ -14,6 +14,7 @@ use std::fmt::Display;
 pub trait EbiTraitFiniteLanguage:
     IntoRefTraceIterator + HasActivityKey + Display + NumberOfTraces + Send + Sync
 {
+    /// Converts to a [FiniteLanguage].
     fn to_finite_language(&self) -> FiniteLanguage;
 
     /// Remove traces for which the function returns false.
@@ -22,6 +23,7 @@ pub trait EbiTraitFiniteLanguage:
     /// Otherwise, Rust may give weird compile errors.
     fn retain_traces<'a>(&'a mut self, f: Box<dyn Fn(&Vec<Activity>) -> bool + 'static>);
 
+    /// Returns an explanation of the trait.
     fn trait_explanation() -> &'static str
     where
         Self: Sized,

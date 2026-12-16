@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 
 /// Compute the chi-squared stochastic conformance.
 pub trait ChiSquareStochasticConformance {
+    /// Returns the chi-squared stochastic conformance.
     fn chi_square_stochastic_conformance(
         &self,
         language2: Box<dyn EbiTraitQueriableStochasticLanguage>,

@@ -86,6 +86,7 @@ pub trait EbiTraitEventLog: HasActivityKey + IntoRefTraceIterator + NumberOfTrac
         FiniteStochasticLanguage::new_raw(map, self.activity_key().clone())
     }
 
+    /// Returns an explanation of the trait.
     fn trait_explanation() -> &'static str
     where
         Self: Sized,
@@ -102,6 +103,7 @@ pub trait EbiTraitEventLog: HasActivityKey + IntoRefTraceIterator + NumberOfTrac
 }
 
 impl dyn EbiTraitEventLog {
+    /// Converts the log into a multiset of traces.
     pub fn to_multiset(&self) -> HashMap<Vec<Activity>, u64, FnvBuildHasher> {
         let mut map = HashMap::default();
         for trace in self.iter_traces() {

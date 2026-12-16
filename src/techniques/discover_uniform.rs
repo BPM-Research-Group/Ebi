@@ -6,8 +6,10 @@ use ebi_objects::{
 
 /// Annotate a model with unit stochastic information.
 pub trait DiscoverUniform {
+    /// The return type.
     type T;
 
+    /// Annotate a model with unit stochastic information.
     fn discover_uniform(self) -> Self::T;
 }
 

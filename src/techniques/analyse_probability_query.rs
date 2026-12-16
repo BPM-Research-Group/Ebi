@@ -238,6 +238,7 @@ impl AnalyseProbabilityQuery for dyn EbiTraitFiniteStochasticLanguage {
 }
 
 impl<DState: Displayable> dyn StochasticDeterministicSemantics<DetState = DState> {
+    /// Iterate over the traces in decreasing order of likelihood.
     pub fn iterate_most_likely_traces<F>(
         &self,
         mut stop: F,

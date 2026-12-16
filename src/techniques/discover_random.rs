@@ -7,6 +7,7 @@ use ebi_objects::{
 
 /// Annotate a model with random stochastic information.
 pub trait DiscoverRandom {
+    /// The return type.
     type T;
 
     /// Annotate a model with random stochastic information.

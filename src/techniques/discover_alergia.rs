@@ -12,6 +12,8 @@ use std::collections::{HashMap, HashSet};
 /// Learns a stochastic deterministic finite automaton from an event log
 /// using the Alergia state-merging algorithm (Carrasco, Oncina, 1994).
 pub trait DiscoverAlergia {
+    /// Learns a stochastic deterministic finite automaton from an event log
+    /// using the Alergia state-merging algorithm (Carrasco, Oncina, 1994).
     fn alergia(&self, alpha: Fraction) -> Result<StochasticDeterministicFiniteAutomaton>;
 }
 

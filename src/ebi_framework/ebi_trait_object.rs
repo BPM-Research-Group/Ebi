@@ -11,22 +11,48 @@ use crate::{
 
 /// Wrapper enum for an object of which we only know its trait.
 pub enum EbiTraitObject {
+    /// Activities trait.
     Activities(Box<dyn EbiTraitActivities>),
+
+    /// Bounded semantics trait.
     BoundedSemantics(EbiTraitBoundedSemantics),
+
+    /// Event log trait.
     EventLog(Box<dyn EbiTraitEventLog>),
+
+    /// Event log with event attributes trait.
     EventLogEventAttributes(Box<dyn EbiTraitEventLogEventAttributes>),
+
+    /// Event log with trace attributes trait.
     EventLogTraceAttributes(Box<dyn EbiTraitEventLogTraceAttributes>),
+
+    /// Finite language trait.
     FiniteLanguage(Box<dyn EbiTraitFiniteLanguage>),
+
+    /// Finite stochastic language trait.
     FiniteStochasticLanguage(Box<dyn EbiTraitFiniteStochasticLanguage>),
+
+    /// Queriable stochastic language trait.
     QueriableStochasticLanguage(Box<dyn EbiTraitQueriableStochasticLanguage>),
+
+    /// Stochastic deterministic semantics trait.
     StochasticDeterministicSemantics(EbiTraitStochasticDeterministicSemantics),
+
+    /// Stochastic partially ordered semantics trait.
     StochasticPartiallyOrderedSemantics(EbiTraitStochasticPartiallyOrderedSemantics),
+
+    /// Stochastic semantics trait.
     StochasticSemantics(EbiTraitStochasticSemantics),
+
+    /// Semantics trait.
     Semantics(EbiTraitSemantics),
+
+    /// Graphable trait.
     Graphable(Box<dyn EbiTraitGraphable>),
 }
 
 impl EbiTraitObject {
+    /// Returns the trait of the trait object.
     pub fn get_trait(&self) -> EbiTrait {
         match self {
             EbiTraitObject::BoundedSemantics(_) => EbiTrait::BoundedSemantics,

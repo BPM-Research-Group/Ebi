@@ -11,6 +11,7 @@ use std::collections::HashMap;
 
 /// Annotate a model with stochastic information based on how often activity labels appeared in the stochastic language (Burke, Leemans, Wynn, 2020).
 pub trait DiscoverOccurrence {
+    /// The return type.
     type T;
 
     /// Annotate a model with stochastic information based on how often activity labels appeared in the stochastic language (Burke, Leemans, Wynn, 2020).

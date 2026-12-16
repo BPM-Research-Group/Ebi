@@ -8,6 +8,7 @@ use ebi_objects::{ebi_arithmetic::Fraction, ebi_objects::labelled_petri_net::Tra
 pub trait StochasticPartiallyOrderedSemantics:
     UnboundedSemantics<SemState = <Self as StochasticPartiallyOrderedSemantics>::StoPOSemState>
 {
+    /// The state on which the semantics function.
     type StoPOSemState;
 
     /// Returns the probabilistic penalty of firing the transition when in the state.

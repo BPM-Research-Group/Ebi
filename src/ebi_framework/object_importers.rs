@@ -20,10 +20,13 @@ use std::io::BufRead;
 macro_rules! import_as_object {
     ($t:ident, $u:expr) => {
         paste! {
+            /// Convert to an [EbiObject] of the trait.
             pub trait [<To $t Object>] {
+                /// Converts to an [EbiObject] of the trait.
                 fn [<to_ $u _object>](self) -> EbiObject;
             }
 
+            /// Import as an [EbiObject] of the trait.
             pub trait [<ImportAs $t Object>] {
                 /// A To will first import, and then convert. The latter conversion may not fail.
                 fn [<import_as_ $u _object>](reader: &mut dyn BufRead, parameter_values: &ImporterParameterValues) -> Result<EbiObject>;
@@ -46,6 +49,7 @@ macro_rules! import_as_object {
                 }
             }
 
+            /// A TryTo will first import, and then try to convert. The latter conversion may fail.
             pub trait [<TryTo $t Object>] {
                 /// A TryTo will first import, and then try to convert. The latter conversion may fail.
                 fn [<try_import_as_ $u _object>](reader: &mut dyn BufRead, parameter_values: &ImporterParameterValues) ->  Result<EbiObject, FallibleImporterError>;

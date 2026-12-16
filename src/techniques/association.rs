@@ -19,7 +19,10 @@ pub trait Associations {
     fn associations(&self, number_of_samples: usize) -> Vec<(String, Result<Real>)>;
 }
 
-impl Associations for dyn EbiTraitEventLogTraceAttributes {
+impl<T> Associations for T
+where
+    T: EbiTraitEventLogTraceAttributes + ?Sized,
+{
     fn association(&self, number_of_samples: usize, attribute: Attribute) -> Result<Real> {
         match self.attribute_key().attribute_to_data_type(attribute) {
             Some(d_type) => self.association_type(number_of_samples, attribute, d_type),
@@ -47,7 +50,7 @@ impl Associations for dyn EbiTraitEventLogTraceAttributes {
     }
 }
 
-impl dyn EbiTraitEventLogTraceAttributes {
+trait AssociationsInternal {
     fn association_type(
         &self,
         number_of_samples: usize,
@@ -59,13 +62,33 @@ impl dyn EbiTraitEventLogTraceAttributes {
             DataType::Numerical(_, _) => self.association_numerical(attribute, number_of_samples),
             DataType::Time(_, _) => self.association_time(attribute, number_of_samples),
             DataType::Undefined => Err(anyhow!(
-                "attribute is missing, attribute type is not consistent, or attribute type is not supported"
+                "Attribute is missing, attribute type is not consistent, or attribute type is not supported."
             )),
         };
         log::info!("association {:?}", result);
         result
     }
 
+    fn association_time(&self, case_attribute: Attribute, number_of_samples: usize)
+        -> Result<Real>;
+
+    fn association_categorical(
+        &self,
+        case_attribute: Attribute,
+        number_of_samples: usize,
+    ) -> Result<Real>;
+
+    fn association_numerical(
+        &self,
+        case_attribute: Attribute,
+        number_of_samples: usize,
+    ) -> Result<Real>;
+}
+
+impl<T> AssociationsInternal for T
+where
+    T: EbiTraitEventLogTraceAttributes + ?Sized,
+{
     fn association_time(
         &self,
         case_attribute: Attribute,
@@ -107,7 +130,7 @@ impl dyn EbiTraitEventLogTraceAttributes {
         Correlation::correlation(&pairs_numeric)
     }
 
-    pub fn association_categorical(
+    fn association_categorical(
         &self,
         case_attribute: Attribute,
         number_of_samples: usize,
@@ -179,7 +202,7 @@ impl dyn EbiTraitEventLogTraceAttributes {
         Ok(Correlation::correlation(&pairs_categorical)?.one_minus())
     }
 
-    pub fn association_numerical(
+    fn association_numerical(
         &self,
         case_attribute: Attribute,
         number_of_samples: usize,

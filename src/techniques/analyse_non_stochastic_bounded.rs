@@ -18,6 +18,7 @@ use std::collections::{hash_map::Entry, HashMap};
 
 /// Compute whether the struct has a bounded state space.
 pub trait AnalyseNonStochasticIsBounded {
+    /// The state on which the analyses function.
     type LivState: Displayable;
 
     /// Returns whether the model has a bounded state space.

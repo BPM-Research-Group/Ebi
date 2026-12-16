@@ -23,6 +23,7 @@ pub trait EbiTraitFiniteStochasticLanguage:
     + IntoRefProbabilityIterator
     + IntoRefTraceProbabilityIterator
 {
+    /// Returns the sum of probabilities of all traces.
     fn get_probability_sum(&self) -> Fraction;
 
     /// Creates a finite stochastic language.
@@ -59,6 +60,7 @@ pub trait EbiTraitFiniteStochasticLanguage:
     /// Make the sum of probabilities one, unless there are no traces.
     fn normalise(&mut self);
 
+    /// Returns an explanation of the trait.
     fn trait_explanation() -> &'static str
     where
         Self: Sized,

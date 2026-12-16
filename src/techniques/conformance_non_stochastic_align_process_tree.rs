@@ -35,6 +35,7 @@ struct NodeMetadata {
 }
 
 impl<'a> ProcessTreeAligner<'a> {
+    /// Create a new tree aligner.
     pub fn new(tree: &'a ProcessTree) -> Result<Self> {
         ensure!(
             !tree.is_empty(),

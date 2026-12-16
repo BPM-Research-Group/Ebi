@@ -8,6 +8,7 @@ pub trait StochasticSemantics:
     UnboundedSemantics<SemState = <Self as StochasticSemantics>::StoSemState>
     + AnalyseNonStochasticIsPartOfLivelock<LivState = <Self as StochasticSemantics>::StoSemState>
 {
+    /// The state type on which the semantics function.
     type StoSemState;
 
     /// Returns the weight of the transition. This might depend on the state.
