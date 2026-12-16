@@ -1,5 +1,6 @@
 use ebi_objects::{
-    anyhow::{Result, anyhow}, ebi_arithmetic::{Fraction, FractionToReal, Real, Sqrt, Zero},
+    anyhow::{anyhow, Result},
+    ebi_arithmetic::{Fraction, FractionToReal, Real, Sqrt, Zero},
 };
 
 pub fn correlation(pairs: &[(Fraction, Fraction)]) -> Result<Real> {

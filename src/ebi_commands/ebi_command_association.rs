@@ -6,7 +6,10 @@ use crate::{
     ebi_traits::EbiTraitEventLogTraceAttributes,
     techniques::Associations,
 };
-use ebi_objects::{anyhow::{Context, anyhow}, ebi_arithmetic::Approximate};
+use ebi_objects::{
+    anyhow::{anyhow, Context},
+    ebi_arithmetic::Approximate,
+};
 use std::io::Write;
 
 /// The default number of samples.
