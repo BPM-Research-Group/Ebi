@@ -56,3 +56,6 @@ venv/
 src/surfaces/java/target
 pkg
 website/
+
+# Agents
+.claude

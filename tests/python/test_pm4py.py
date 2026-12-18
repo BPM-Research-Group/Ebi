@@ -31,7 +31,7 @@ class LogHandles(unittest.TestCase):
         self.log = ebi.Log.from_pm4py(self.pm4py_log)
 
     def test_a_log_gives_the_same_answers_as_the_pm4py_log(self):
-        self.assertEqual(ebi.analyse_variety(self.log), ebi.analyse_variety(self.pm4py_log))
+        self.assertEqual(ebi.analyse_diversity(self.log), ebi.analyse_diversity(self.pm4py_log))
 
     def test_a_log_is_a_language_of_traces(self):
         self.assertEqual(
@@ -39,7 +39,7 @@ class LogHandles(unittest.TestCase):
         )
 
     def test_a_pm4py_log_is_still_accepted_directly(self):
-        self.assertEqual(ebi.analyse_variety(self.pm4py_log), ebi.analyse_variety(self.log))
+        self.assertEqual(ebi.analyse_diversity(self.pm4py_log), ebi.analyse_diversity(self.log))
 
     def test_a_log_is_not_taken_for_a_number(self):
         model = ebi.Model.from_text((TESTFILES / "aa-ab-ba_occ.slpn").read_text())
