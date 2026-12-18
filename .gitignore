@@ -56,4 +56,6 @@ venv/
 src/surfaces/java/target
 pkg
 website/
-.gitignore
+
+# Agents
+.claude

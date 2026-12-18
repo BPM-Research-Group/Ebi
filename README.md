@@ -89,7 +89,9 @@ Ebi can be used as a Python package, which integrates with [PM4Py](https://pypi.
 The names of the Ebi functions can be found on the [commands page](https://bpm-research-group.github.io/Ebi/commands.html) or in the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 
 Some PM4Py objects, such as event logs, are read directly by Ebi, but most are passed as strings.
-If Ebi returns an exact fraction, it is returned as an array consisting of 1) a floating-point approximation, 2) the full numerator, and 3) the full denominator.
+If Ebi returns an exact fraction, it is returned as an `ebi.EbiFraction`, which is a Python `fractions.Fraction` from the standard library.
+`ebi.Fraction` was introduced in 0.3.41 and includes support for indexing results as the array `[approximation, numerator, denominator]`. This array format is also deprecated from 0.3.41.
+
 
 ## Call Ebi from Rust
 
@@ -198,3 +200,4 @@ Please note that exact and approximate (double precision) arithmetic cannot be c
 ## License
 
 Ebi has a dual MIT and GPL license.
+

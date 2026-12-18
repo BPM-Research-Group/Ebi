@@ -200,7 +200,7 @@ class FractionResults(unittest.TestCase):
     def test_other_fraction_results_are_python_fractions_too(self):
         model = (TESTFILES / "aa-ab-ba_ali.slpn").read_text()
         language = (TESTFILES / "aa.lang").read_text()
-        self.assertEqual(ebi.probability_log(model, language), Fraction(0))
+        self.assertEqual(ebi.probability_lang(model, language), Fraction(0))
 
     def test_indexing_still_gives_the_old_float_numerator_denominator_but_is_deprecated(self):
         for index, expected in enumerate([0.6, 3, 5]):
