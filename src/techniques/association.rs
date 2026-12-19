@@ -304,9 +304,7 @@ impl<'a> Iterator for SamplePairsSpaceIterator<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{
-        ebi_traits::EbiTraitEventLogTraceAttributes, techniques::association::Associations,
-    };
+    use crate::techniques::association::Associations;
     use ebi_objects::EventLogTraceAttributes;
     use std::fs;
 
@@ -314,7 +312,6 @@ mod tests {
     fn zero() {
         let fin = fs::read_to_string("testfiles/a-b-double.xes").unwrap();
         let log = fin.parse::<EventLogTraceAttributes>().unwrap();
-        let log: Box<dyn EbiTraitEventLogTraceAttributes> = Box::new(log);
         log.associations(500);
     }
 }

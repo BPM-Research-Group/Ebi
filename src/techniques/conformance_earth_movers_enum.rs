@@ -1,4 +1,7 @@
-use crate::helpers::WeightedDistances;
+use crate::{
+    helpers::WeightedDistances,
+    techniques::conformance_earth_movers::ConformanceEarthMoversOnDistances,
+};
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::{
@@ -19,7 +22,10 @@ use rayon::prelude::*;
 /// Implementation of the Earth Movers Stochastic Conformance Cheching (EMSC) described in
 /// Leemans et al. *Earth movers’ stochastic conformance checking.* BPM Forum 2019.
 /// Leemans et al. *Stochastic process mining: Earth movers’ stochastic conformance.* Information Systems 102 2021.
-impl dyn WeightedDistances {
+impl<T> ConformanceEarthMoversOnDistances for T
+where
+    T: WeightedDistances + ?Sized,
+{
     /// # Algorithm
     /// 1. **Compute all pairwise distances** between the traces of the two languages (parallelized, see `DistanceMatrix`).
     ///
@@ -44,7 +50,7 @@ impl dyn WeightedDistances {
     ///   iii. Create an edge between each pair of traces with the respective distance as cost.<br>
     ///  b. Run the `NetworkSimplex` algorithm to find the optimal flow between the supply and demand nodes.<br>
     ///  c. Calculate the EMSC value as `1 - result`.
-    pub fn earth_movers_stochastic_conformance(&self) -> Result<FractionEnum> {
+    fn earth_movers_stochastic_conformance(&self) -> Result<FractionEnum> {
         if self.len_a() == 0 || self.len_b() == 0 {
             return Err(anyhow!("One of the languages is empty."));
         }
@@ -351,7 +357,7 @@ impl dyn WeightedDistances {
 
 #[cfg(test)]
 mod tests {
-    use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::ConformanceEarthMovers};
+    use crate::techniques::ConformanceEarthMovers;
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One, Zero},
         FiniteStochasticLanguage,
@@ -361,8 +367,7 @@ mod tests {
     #[test]
     fn emsc_one() {
         let fin1 = fs::read_to_string("testfiles/aa.slang").unwrap();
-        let mut slang1: Box<dyn EbiTraitFiniteStochasticLanguage> =
-            Box::new(fin1.parse::<FiniteStochasticLanguage>().unwrap());
+        let mut slang1 = fin1.parse::<FiniteStochasticLanguage>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/aa.slang").unwrap();
         let mut slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
@@ -377,8 +382,7 @@ mod tests {
     #[test]
     fn emsc_zero() {
         let fin1 = fs::read_to_string("testfiles/aa.slang").unwrap();
-        let mut slang1: Box<dyn EbiTraitFiniteStochasticLanguage> =
-            Box::new(fin1.parse::<FiniteStochasticLanguage>().unwrap());
+        let mut slang1 = fin1.parse::<FiniteStochasticLanguage>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/bb.slang").unwrap();
         let mut slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();

@@ -76,15 +76,15 @@ pub const EBI_CONFORMANCE_UEMSC: EbiCommand = EbiCommand::Command {
         "A queriable stochastic language (model) to compare.",
     ],
     execute: |mut inputs, _| {
-        let log: Box<dyn EbiTraitFiniteStochasticLanguage> = inputs
+        let log = inputs
             .remove(0)
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>(
         )?;
-        let model = inputs
+        let mut model = inputs
             .remove(0)
             .to_type::<dyn EbiTraitQueriableStochasticLanguage>()?;
         let uemsc = log
-            .unit_earth_movers_stochastic_conformance(model)
+            .unit_earth_movers_stochastic_conformance(model.as_mut())
             .context("cannot compute uEMSC")?;
         Ok(EbiOutput::Fraction(uemsc))
     },
@@ -120,19 +120,18 @@ pub const EBI_CONFORMANCE_UEMSC_SAMPLE: EbiCommand = EbiCommand::Command {
         let object2 = inputs.remove(0);
         let number_of_traces = inputs.remove(0).to_type::<usize>()?;
 
-        let lang1 = Box::new(ebi_command_sample::get_sampled_object(
+        let lang1 = ebi_command_sample::get_sampled_object(
             object1,
             *number_of_traces,
-        )?);
-        let lang2 = Box::new(ebi_command_sample::get_sampled_object(
+        )?;
+        let mut lang2 = ebi_command_sample::get_sampled_object(
             object2,
             *number_of_traces,
-        )?);
+        )?;
 
-        let lang1: Box<dyn EbiTraitFiniteStochasticLanguage> = lang1;
         Ok(EbiOutput::Fraction(
             lang1
-                .unit_earth_movers_stochastic_conformance(lang2)
+                .unit_earth_movers_stochastic_conformance(&mut lang2)
                 .context("Compute JSSC by sampling.")?,
         ))
     },
@@ -179,11 +178,12 @@ pub const EBI_CONFORMANCE_ENTROPIC_RELEVANCE: EbiCommand = EbiCommand::Command {
         let log = inputs
             .remove(0)
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
-        let model = inputs
+        let mut model = inputs
             .remove(0)
             .to_type::<dyn EbiTraitQueriableStochasticLanguage>()?;
         Ok(EbiOutput::LogPolynomial(
-            log.entropic_relevance(model).context("cannot compute ER")?,
+            log.entropic_relevance(model.as_mut())
+                .context("cannot compute ER")?,
         ))
     },
     output_type: &EbiOutputType::LogPolynomial,
@@ -277,19 +277,18 @@ pub const EBI_CONFORMANCE_JSSC_SAMPLE: EbiCommand = EbiCommand::Command {
         let object2 = inputs.remove(0);
         let number_of_traces = inputs.remove(0).to_type::<usize>()?;
 
-        let lang1 = Box::new(ebi_command_sample::get_sampled_object(
+        let mut lang1 = ebi_command_sample::get_sampled_object(
             object1,
             *number_of_traces,
-        )?);
-        let mut lang2 = Box::new(ebi_command_sample::get_sampled_object(
+        )?;
+        let mut lang2 = ebi_command_sample::get_sampled_object(
             object2,
             *number_of_traces,
-        )?);
+        )?;
 
-        let mut lang1: Box<dyn EbiTraitFiniteStochasticLanguage> = lang1;
         Ok(EbiOutput::Real(
             lang1
-                .jssc_log2log(lang2.as_mut())
+                .jssc_log2log(&mut lang2)
                 .context("Compute JSSC by sampling.")?,
         ))
     },
@@ -474,11 +473,12 @@ pub const EBI_CONFORMANCE_HELLINGER: EbiCommand = EbiCommand::Command {
         let log = inputs
             .remove(0)
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
-        let model = inputs
+        let mut model = inputs
             .remove(0)
             .to_type::<dyn EbiTraitQueriableStochasticLanguage>()?;
         let hsc = log
-            .hellinger_stochastic_conformance(model)
+            .as_ref()
+            .hellinger_stochastic_conformance(model.as_mut())
             .context("cannot compute HSC")?;
         Ok(EbiOutput::Fraction(hsc))
     },
@@ -514,19 +514,18 @@ pub const EBI_CONFORMANCE_HELLINGER_SAMPLE: EbiCommand = EbiCommand::Command {
         let object2 = inputs.remove(0);
         let number_of_traces = inputs.remove(0).to_type::<usize>()?;
 
-        let lang1 = Box::new(ebi_command_sample::get_sampled_object(
+        let lang1 = ebi_command_sample::get_sampled_object(
             object1,
             *number_of_traces,
-        )?);
-        let lang2 = Box::new(ebi_command_sample::get_sampled_object(
+        )?;
+        let mut lang2 = ebi_command_sample::get_sampled_object(
             object2,
             *number_of_traces,
-        )?);
+        )?;
 
-        let lang1: Box<dyn EbiTraitFiniteStochasticLanguage> = lang1;
         Ok(EbiOutput::Fraction(
             lang1
-                .hellinger_stochastic_conformance(lang2)
+                .hellinger_stochastic_conformance(&mut lang2)
                 .context("Compute HSC by sampling.")?,
         ))
     },
@@ -566,11 +565,11 @@ pub const EBI_CONFORMANCE_CHI_SQUARED: EbiCommand = EbiCommand::Command {
         let log = inputs
             .remove(0)
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
-        let model = inputs
+        let mut model = inputs
             .remove(0)
             .to_type::<dyn EbiTraitQueriableStochasticLanguage>()?;
         let cssc = log
-            .chi_square_stochastic_conformance(model)
+            .chi_square_stochastic_conformance(model.as_mut())
             .context("cannot compute CSSC")?;
         Ok(EbiOutput::Fraction(cssc))
     },
@@ -607,19 +606,12 @@ pub const EBI_CONFORMANCE_CHI_SQUARED_SAMPLE: EbiCommand = EbiCommand::Command {
         let object2 = inputs.remove(0);
         let number_of_traces = inputs.remove(0).to_type::<usize>()?;
 
-        let lang1 = Box::new(ebi_command_sample::get_sampled_object(
-            object1,
-            *number_of_traces,
-        )?);
-        let lang2 = Box::new(ebi_command_sample::get_sampled_object(
-            object2,
-            *number_of_traces,
-        )?);
+        let lang1 = ebi_command_sample::get_sampled_object(object1, *number_of_traces)?;
+        let mut lang2 = ebi_command_sample::get_sampled_object(object2, *number_of_traces)?;
 
-        let lang1: Box<dyn EbiTraitFiniteStochasticLanguage> = lang1;
         Ok(EbiOutput::Fraction(
             lang1
-                .chi_square_stochastic_conformance(lang2)
+                .chi_square_stochastic_conformance(&mut lang2)
                 .context("Compute CSSC by sampling.")?,
         ))
     },
@@ -805,23 +797,21 @@ pub const EBI_CONFORMANCE_GAIN_RECALL: EbiCommand = EbiCommand::Command {
 
 #[cfg(test)]
 mod tests {
-    use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::ConformanceEarthMovers};
+    use crate::techniques::ConformanceEarthMovers;
     use ebi_objects::FiniteStochasticLanguage;
     use std::fs;
 
     #[test]
     fn emsc_empty_traces() {
         let fin1 = fs::read_to_string("testfiles/empty_trace.slang").unwrap();
-        let mut object_a: Box<dyn EbiTraitFiniteStochasticLanguage> =
-            Box::new(fin1.parse::<FiniteStochasticLanguage>().unwrap());
+        let mut object_a = fin1.parse::<FiniteStochasticLanguage>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/empty_trace.slang").unwrap();
-        let mut object_b: Box<dyn EbiTraitFiniteStochasticLanguage> =
-            Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
+        let mut object_b = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
         // Compute EMSC
         object_a
-            .earth_movers_stochastic_conformance(object_b.as_mut())
+            .earth_movers_stochastic_conformance(&mut object_b)
             .unwrap();
     }
 }

@@ -176,17 +176,20 @@ use ebi::ebi_objects::{
     techniques::earth_movers_stochastic_conformance::EarthMoversStochasticConformance,
 };
 
-let fin1 = fs::read_to_string("log1.slang").unwrap();
-let mut object_a: Box<dyn EbiTraitFiniteStochasticLanguage> =
-    Box::new(fin1.parse::<FiniteStochasticLanguage>().unwrap());
+// Read the first file, box it and cast it as a trait
+let fin1 = fs::read_to_string("testfiles/empty_trace.slang").unwrap();
+let mut slang1 = fin1.parse::<FiniteStochasticLanguage>().unwrap();
 
-let fin2 = fs::read_to_string("log2.slang").unwrap();
-let mut object_b: Box<dyn EbiTraitFiniteStochasticLanguage> =
-    Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
+// Read the second file, box it and cast it as a trait
+let fin2 = fs::read_to_string("testfiles/empty_trace.slang").unwrap();
+let mut slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
 // Compute EMSC
-let emsc = object_a
-    .earth_movers_stochastic_conformance(object_b.as_mut())?;\end{lstlisting}
+let emsc = slang1
+    .earth_movers_stochastic_conformance(slang2.as_mut())
+    .unwrap();
+assert_eq!(emsc, Fraction::one());
+\end{lstlisting}
 
 	\section{Speed tricks}
 	\label{sec:speedtricks}
@@ -405,7 +408,7 @@ use anyhow::Result;
 pub trait UnitEarthMoversStochasticConformance {
     fn unit_earth_movers_stochastic_conformance(
     	&self, 
-    	language2: Box<dyn EbiTraitQueriableStochasticLanguage>
+    	language2: &mut dyn EbiTraitQueriableStochasticLanguage
     ) -> Result<Fraction>;
 }
 \end{lstlisting}				
@@ -419,7 +422,7 @@ impl<T> UnitEarthMoversStochasticConformance
         where T:  EbiTraitFiniteStochasticLanguage + ?Sized {
     fn unit_earth_movers_stochastic_conformance(
     	&self, 
-    	mut language2: Box<dyn EbiTraitQueriableStochasticLanguage>
+    	language2: &mut dyn EbiTraitQueriableStochasticLanguage
     ) -> Result<Fraction> {   
     	... here comes the algorithm ...
     }

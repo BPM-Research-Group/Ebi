@@ -99,10 +99,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::conformance_jensen_shannon::ConformanceJensenShannon,
-    };
+    use crate::techniques::conformance_jensen_shannon::ConformanceJensenShannon;
     use ebi_objects::{
         ebi_arithmetic::{r, r0, OneMinus, Sqrt},
         EventLog, FiniteStochasticLanguage, StochasticLabelledPetriNet,
@@ -117,8 +114,7 @@ mod tests {
         let fin2 = fs::read_to_string("testfiles/a-b.xes").unwrap();
         let log = fin2.parse::<EventLog>().unwrap();
 
-        let mut slang: Box<dyn EbiTraitFiniteStochasticLanguage> =
-            Box::new(Into::<FiniteStochasticLanguage>::into(log));
+        let mut slang = Into::<FiniteStochasticLanguage>::into(log);
 
         let mut x = r!(2);
         x /= 2;
@@ -130,12 +126,10 @@ mod tests {
     #[test]
     fn jssc_activity_key() {
         let fin1 = fs::read_to_string("testfiles/aa.slang").unwrap();
-        let slang1 = fin1.parse::<FiniteStochasticLanguage>().unwrap();
+        let mut slang1 = fin1.parse::<FiniteStochasticLanguage>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/aa.slang").unwrap();
         let mut slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
-
-        let mut slang1: Box<dyn EbiTraitFiniteStochasticLanguage> = Box::new(slang1);
 
         let jssc = slang1.jssc_log2log(&mut slang2).unwrap();
 

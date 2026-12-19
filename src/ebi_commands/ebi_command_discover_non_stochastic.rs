@@ -16,7 +16,7 @@ use crate::{
 use ebi_objects::{
     anyhow::anyhow,
     ebi_arithmetic::{ConstFraction, Fraction},
-    EbiObject, EbiObjectType, HasActivityKey,
+    EbiObject, EbiObjectType,
 };
 
 /// Discover a non-stochastic process model.
@@ -63,10 +63,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER_DFA: EbiCommand = EbiCommand::Comma
     execute: |mut inputs, _| {
         Ok(EbiOutput::Object(EbiObject::DeterministicFiniteAutomaton(
             match inputs.remove(0) {
-                EbiInput::Trait(EbiTraitObject::Activities(lang), _) => {
-                    let lang: Box<dyn HasActivityKey> = lang;
-                    lang.mine_flower_model()
-                }
+                EbiInput::Trait(EbiTraitObject::Activities(lang), _) => lang.mine_flower_model(),
                 object => {
                     return Err(anyhow!(
                         "Unsupported object {:?} provided.",
@@ -95,10 +92,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_FLOWER_TREE: EbiCommand = EbiCommand::Comm
     execute: |mut inputs, _| {
         Ok(EbiOutput::Object(EbiObject::ProcessTree(
             match inputs.remove(0) {
-                EbiInput::Trait(EbiTraitObject::Activities(lang), _) => {
-                    let lang: Box<dyn HasActivityKey> = lang;
-                    lang.mine_flower_model()
-                }
+                EbiInput::Trait(EbiTraitObject::Activities(lang), _) => lang.mine_flower_model(),
                 object => {
                     return Err(anyhow!(
                         "Unsupported object {:?} provided.",

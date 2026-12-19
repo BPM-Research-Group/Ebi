@@ -48,9 +48,7 @@ pub struct WeightedDistanceMatrix {
 }
 
 impl WeightedDistanceMatrix {
-    /**
-     * It is the responsibility of the caller to ensure that the two input languages use the same activity key, for instance using `translate_using_activity_key`.
-     */
+    /// It is the responsibility of the caller to ensure that the two input languages use the same activity key, for instance using `translate_using_activity_key`.
     pub fn new<L, K>(lang_a: &L, lang_b: &K) -> Self
     where
         L: EbiTraitFiniteStochasticLanguage + ?Sized,

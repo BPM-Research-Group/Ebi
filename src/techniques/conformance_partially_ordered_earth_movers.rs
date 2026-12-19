@@ -1,6 +1,6 @@
 use crate::{
-    ebi_traits::EbiTraitFiniteStochasticLanguage,
-    helpers::{WeightedDistanceMatrix, WeightedDistances},
+    ebi_traits::EbiTraitFiniteStochasticLanguage, helpers::WeightedDistanceMatrix,
+    techniques::conformance_earth_movers::ConformanceEarthMoversOnDistances,
 };
 use ebi_objects::{
     anyhow::Result, ebi_arithmetic::Fraction, FiniteStochasticPartiallyOrderedLanguage,
@@ -25,7 +25,6 @@ impl ConformancePartiallyOrderedEarthMovers for FiniteStochasticPartiallyOrdered
     ) -> Result<Fraction> {
         lang_b.translate_using_activity_key(self.activity_key_mut());
         let distances = WeightedDistanceMatrix::from_partially_ordered_languages(self, lang_b);
-        let distances: Box<dyn WeightedDistances> = Box::new(distances);
         distances.earth_movers_stochastic_conformance()
     }
 }
@@ -40,7 +39,6 @@ impl ConformancePartiallyOrderedEarthMovers for dyn EbiTraitFiniteStochasticLang
         lang_b.translate_using_activity_key(self.activity_key_mut());
         let distances =
             WeightedDistanceMatrix::from_total_and_partially_ordered_languages(self, lang_b);
-        let distances: Box<dyn WeightedDistances> = Box::new(distances);
         distances.earth_movers_stochastic_conformance()
     }
 }

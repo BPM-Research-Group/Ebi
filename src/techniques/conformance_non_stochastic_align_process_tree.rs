@@ -110,10 +110,7 @@ impl<'a> ProcessTreeAligner<'a> {
 }
 
 impl ConformanceNonStochasticAlign for ProcessTreeAligner<'_> {
-    fn align_language(
-        &mut self,
-        log: Box<dyn EbiTraitFiniteLanguage>,
-    ) -> Result<LanguageOfAlignments> {
+    fn align_language(&mut self, log: &dyn EbiTraitFiniteLanguage) -> Result<LanguageOfAlignments> {
         align_language_with(self.tree.activity_key(), log, |trace| {
             self.align_trace(trace)
         })
@@ -121,7 +118,7 @@ impl ConformanceNonStochasticAlign for ProcessTreeAligner<'_> {
 
     fn align_stochastic_language(
         &mut self,
-        log: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        log: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> Result<StochasticLanguageOfAlignments> {
         align_stochastic_language_with(self.tree.activity_key(), log, |trace| {
             self.align_trace(trace)
@@ -920,7 +917,7 @@ impl InterleavedSearch<'_> {
 
 fn align_language_with<F>(
     model_activity_key: &ActivityKey,
-    log: Box<dyn EbiTraitFiniteLanguage>,
+    log: &dyn EbiTraitFiniteLanguage,
     align_trace: F,
 ) -> Result<LanguageOfAlignments>
 where
@@ -958,7 +955,7 @@ where
 
 fn align_stochastic_language_with<F>(
     model_activity_key: &ActivityKey,
-    log: Box<dyn EbiTraitFiniteStochasticLanguage>,
+    log: &dyn EbiTraitFiniteStochasticLanguage,
     align_trace: F,
 ) -> Result<StochasticLanguageOfAlignments>
 where

@@ -27,7 +27,6 @@ impl ConformanceNonStochasticEscapingEdgesPrecision for EbiTraitSemantics {
         alignments: StochasticLanguageOfAlignments,
     ) -> Result<Fraction> {
         match self {
-            EbiTraitSemantics::Usize(semantics) => semantics.escaping_edges_precision(alignments),
             EbiTraitSemantics::AutomatonState(semantics) => {
                 semantics.escaping_edges_precision(alignments)
             }

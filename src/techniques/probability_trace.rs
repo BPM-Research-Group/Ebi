@@ -699,9 +699,9 @@ mod tests {
             fin1.parse::<StochasticLabelledPetriNet>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/aa.lang").unwrap();
-        let slang2 = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
+        let slang2 = fin2.parse::<FiniteLanguage>().unwrap();
 
-        let probability = slpn.get_probability_language(slang2).unwrap();
+        let probability = slpn.get_probability_language(&slang2).unwrap();
 
         assert_eq!(probability, Fraction::zero());
     }

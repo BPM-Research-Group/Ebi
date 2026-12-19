@@ -244,7 +244,7 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_EXECUTIONS: EbiCommand = EbiCommand::Comman
     input_names: &["LOG", "MODEL"],
     input_helps: &["The event log.", "The model."],
     execute: |mut objects, _| {
-        let mut log: Box<dyn EbiTraitEventLogEventAttributes> = objects.remove(0).to_type::<dyn EbiTraitEventLogEventAttributes>()?;
+        let mut log = objects.remove(0).to_type::<dyn EbiTraitEventLogEventAttributes>()?;
         let mut model = objects.remove(0).to_type::<EbiTraitSemantics>()?;
 
         let result = model.find_executions(log.as_mut())?;
@@ -452,7 +452,6 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_MEDOID: EbiCommand = EbiCommand::Command {
     execute: |mut objects, _| {
         let language = objects.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
         let number_of_traces = objects.remove(0).to_type::<usize>()?;
-        let language: Box<dyn EbiTraitFiniteLanguage> = language;
         let result = language.medoid_non_stochastic(*number_of_traces)?;
         Ok(EbiOutput::Object(EbiObject::FiniteLanguage(result)))
     },

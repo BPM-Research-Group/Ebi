@@ -68,7 +68,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_ALIGNMENTS: EbiCommand = EbiCommand::Co
         let algorithm = objects.remove(0).to_type::<AlignmentAlgorithm>()?;
 
         Ok(EbiOutput::Object(
-            EbiObject::StochasticLanguageOfAlignments(algorithm.execute(log, model)?),
+            EbiObject::StochasticLanguageOfAlignments(algorithm.execute(log.as_ref(), model)?),
         ))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLanguageOfAlignments),
@@ -107,7 +107,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_ESCAPING_EDGES_PRECISION: EbiCommand =
             //obtain alignments
             let sali = match sali_or_slang{
                 EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                    model.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
+                    model.align_stochastic_language(slang.as_ref()).with_context(|| anyhow!("Computing alignments."))?
                 },
                 EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
                     model.translate_using_activity_key(sali.activity_key_mut());
@@ -175,7 +175,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_SET_ALIGNMENTS: EbiCommand = EbiCommand
         let log = objects.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
         let mut model = objects.remove(0).to_type::<EbiTraitSemantics>()?;
 
-        let result = model.align_language(log)?;
+        let result = model.align_language(log.as_ref())?;
 
         Ok(EbiOutput::Object(EbiObject::LanguageOfAlignments(result)))
     },

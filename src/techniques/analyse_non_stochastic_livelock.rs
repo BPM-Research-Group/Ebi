@@ -14,6 +14,7 @@ use std::collections::{hash_map::Entry, HashMap, HashSet};
 
 /// Compute whether a given state is part of a livelock.
 pub trait AnalyseNonStochasticIsPartOfLivelock {
+    /// The state type on which to compute livelocks.
     type LivState: Displayable;
 
     /// Returns whether a state is part of a livelock.
@@ -30,8 +31,10 @@ pub trait AnalyseNonStochasticIsPartOfLivelock {
 ///
 /// May precompute for all states at creation.  
 pub trait LiveLockCache {
+    /// The state type on which to compute livelocks.
     type LivState;
 
+    /// Returns whether `state` is part of a livelock.
     fn is_state_part_of_livelock(&mut self, state: &Self::LivState) -> Result<bool>;
 }
 

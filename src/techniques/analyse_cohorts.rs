@@ -2,6 +2,7 @@ use crate::{
     ebi_framework::EbiCommand,
     ebi_traits::{EbiTraitEventLog, EbiTraitEventLogTraceAttributes},
     helpers::{WeightedDistances, WeightedTriangularDistanceMatrix},
+    techniques::conformance_earth_movers::ConformanceEarthMoversOnDistances,
 };
 use ebi_objects::{
     anyhow::Result,

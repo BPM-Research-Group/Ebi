@@ -17,6 +17,7 @@ use ebi_objects::{
 
 /// Allows for traversal of a state space, which is guaranteed to be finite.
 pub enum EbiTraitBoundedSemantics {
+    /// Bounded semantics on [AutomatonState]s.
     AutomatonState(
         Box<
             dyn BoundedSemantics<
@@ -26,6 +27,7 @@ pub enum EbiTraitBoundedSemantics {
             >,
         >,
     ),
+    /// Bounded semantics on a finite stochastic partially ordered language.
     FspolangMarking(
         Box<
             dyn BoundedSemantics<
@@ -35,6 +37,7 @@ pub enum EbiTraitBoundedSemantics {
             >,
         >,
     ),
+    /// Bounded semantics on a process tree.
     TreeMarking(
         Box<
             dyn BoundedSemantics<
@@ -44,7 +47,6 @@ pub enum EbiTraitBoundedSemantics {
             >,
         >,
     ),
-    Usize(Box<dyn BoundedSemantics<SemState = usize, AliState = usize, LivState = usize>>),
 }
 
 impl EbiTraitBoundedSemantics {

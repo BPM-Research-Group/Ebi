@@ -27,12 +27,8 @@ use std::{
 };
 
 impl ConformanceNonStochasticAlign for EbiTraitSemantics {
-    fn align_language(
-        &mut self,
-        log: Box<dyn EbiTraitFiniteLanguage>,
-    ) -> Result<LanguageOfAlignments> {
+    fn align_language(&mut self, log: &dyn EbiTraitFiniteLanguage) -> Result<LanguageOfAlignments> {
         match self {
-            EbiTraitSemantics::Usize(sem) => sem.align_language(log),
             EbiTraitSemantics::AutomatonState(sem) => sem.align_language(log),
             EbiTraitSemantics::Marking(sem) => sem.align_language(log),
             EbiTraitSemantics::TreeMarking(sem) => sem.align_language(log),
@@ -44,10 +40,9 @@ impl ConformanceNonStochasticAlign for EbiTraitSemantics {
 
     fn align_stochastic_language(
         &mut self,
-        log: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        log: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> Result<StochasticLanguageOfAlignments> {
         match self {
-            EbiTraitSemantics::Usize(sem) => sem.align_stochastic_language(log),
             EbiTraitSemantics::AutomatonState(sem) => sem.align_stochastic_language(log),
             EbiTraitSemantics::Marking(sem) => sem.align_stochastic_language(log),
             EbiTraitSemantics::TreeMarking(sem) => sem.align_stochastic_language(log),
@@ -59,7 +54,6 @@ impl ConformanceNonStochasticAlign for EbiTraitSemantics {
 
     fn align_trace(&self, trace: &[Activity]) -> Result<(Vec<Move>, usize)> {
         match self {
-            EbiTraitSemantics::Usize(sem) => sem.align_trace(trace),
             EbiTraitSemantics::AutomatonState(sem) => sem.align_trace(trace),
             EbiTraitSemantics::Marking(sem) => sem.align_trace(trace),
             EbiTraitSemantics::TreeMarking(sem) => sem.align_trace(trace),
@@ -75,10 +69,7 @@ where
     T: UnboundedSemantics<SemState = State> + Send + Sync + ?Sized,
     State: Displayable,
 {
-    fn align_language(
-        &mut self,
-        log: Box<dyn EbiTraitFiniteLanguage>,
-    ) -> Result<LanguageOfAlignments> {
+    fn align_language(&mut self, log: &dyn EbiTraitFiniteLanguage) -> Result<LanguageOfAlignments> {
         if self.get_initial_state().is_none() {
             return Err(anyhow!(
                 "Model has the empty language, and can therefore not be aligned."
@@ -140,7 +131,7 @@ where
 
     fn align_stochastic_language(
         &mut self,
-        log: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        log: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> Result<StochasticLanguageOfAlignments> {
         if self.get_initial_state().is_none() {
             return Err(anyhow!(
@@ -725,12 +716,12 @@ mod tests {
         let mut semantics = sdfa.to_semantics_trait();
 
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
-        let lang = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
+        let lang = fin2.parse::<FiniteLanguage>().unwrap();
 
         let a = semantics.activity_key_mut().label_to_activity("a");
         let b = semantics.activity_key_mut().label_to_activity("b");
 
-        let alignment = semantics.align_language(lang).unwrap();
+        let alignment = semantics.align_language(&lang).unwrap();
 
         let correct_1 = vec![
             Move::SynchronousMove {
@@ -767,12 +758,12 @@ mod tests {
         let mut semantics = sdfa.to_semantics_trait();
 
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
-        let lang = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
+        let lang = fin2.parse::<FiniteLanguage>().unwrap();
 
         let a = semantics.activity_key_mut().label_to_activity("a");
         let b = semantics.activity_key_mut().label_to_activity("b");
 
-        let alignment = semantics.align_language(lang).unwrap();
+        let alignment = semantics.align_language(&lang).unwrap();
 
         let correct_1 = vec![
             Move::SilentMove { transition: 2 },
@@ -812,12 +803,12 @@ mod tests {
         let mut semantics = lang1.to_semantics_trait();
 
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
-        let lang2 = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
+        let lang2 = fin2.parse::<FiniteLanguage>().unwrap();
 
         let a = semantics.activity_key_mut().label_to_activity("a");
         let b = semantics.activity_key_mut().label_to_activity("b");
 
-        let alignment = semantics.align_language(lang2).unwrap();
+        let alignment = semantics.align_language(&lang2).unwrap();
 
         let correct_1 = vec![
             Move::SilentMove { transition: 2 },
@@ -843,12 +834,12 @@ mod tests {
         let mut semantics = dfa.to_semantics_trait();
 
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
-        let lang = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
+        let lang = fin2.parse::<FiniteLanguage>().unwrap();
 
         let a = semantics.activity_key_mut().label_to_activity("a");
         let b = semantics.activity_key_mut().label_to_activity("b");
 
-        let alignment = semantics.align_language(lang).unwrap();
+        let alignment = semantics.align_language(&lang).unwrap();
 
         let correct_1 = vec![
             Move::SynchronousMove {
@@ -868,14 +859,14 @@ mod tests {
     #[test]
     fn align_dfa_lang_translate() {
         let fin2 = fs::read_to_string("testfiles/bb.lang").unwrap();
-        let mut lang = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
+        let mut lang = fin2.parse::<FiniteLanguage>().unwrap();
 
         let fin1 = fs::read_to_string("testfiles/aa-ab-ba.dfa").unwrap();
         let mut dfa = fin1.parse::<DeterministicFiniteAutomaton>().unwrap();
         dfa.translate_using_activity_key(lang.activity_key_mut());
         let mut semantics = dfa.to_semantics_trait();
 
-        let alignment = semantics.align_language(lang).unwrap();
+        let alignment = semantics.align_language(&lang).unwrap();
 
         let a = semantics.activity_key_mut().label_to_activity("a");
         let b = semantics.activity_key_mut().label_to_activity("b");
@@ -898,13 +889,13 @@ mod tests {
     #[test]
     fn align_flower() {
         let fin2 = fs::read_to_string("testfiles/aa.slang").unwrap();
-        let mut lang = Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
+        let mut lang = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
         let fin1 = fs::read_to_string("testfiles/flower.bpmn").unwrap();
         let mut bpmn = fin1.parse::<BusinessProcessModelAndNotation>().unwrap();
         bpmn.translate_using_activity_key(lang.activity_key_mut());
 
-        let alignment = bpmn.align_stochastic_language(lang).unwrap();
+        let alignment = bpmn.align_stochastic_language(&lang).unwrap();
         println!("{}", alignment);
         assert_eq!(alignment.trace_fitness(), Fraction::one());
     }

@@ -115,7 +115,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
             //obtain alignments
             let sali = match sali_or_slang{
                 EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                    bpmn.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
+                    bpmn.align_stochastic_language(slang.as_ref()).with_context(|| anyhow!("Computing alignments."))?
                 },
                 EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
                     bpmn.translate_using_activity_key(sali.activity_key_mut());
@@ -171,7 +171,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
         //obtain alignments
         let sali = match sali_or_slang{
             EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                lpn.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
+                lpn.align_stochastic_language(slang.as_ref()).with_context(|| anyhow!("Computing alignments."))?
             },
             EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
                 lpn.translate_using_activity_key(sali.activity_key_mut());
@@ -222,7 +222,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_TREE: EbiCommand = EbiCommand::Command {
         //obtain alignments
         let sali = match sali_or_slang{
             EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                tree.align_stochastic_language(slang).with_context(|| anyhow!("Computing alignments."))?
+                tree.align_stochastic_language(slang.as_ref()).with_context(|| anyhow!("Computing alignments."))?
             },
             EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
                 tree.translate_using_activity_key(sali.activity_key_mut());
@@ -263,7 +263,7 @@ pub const EBI_DISCOVER_CIBDO: EbiCommand = EbiCommand::Command {
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
-            lpn.discover_cibdo(language)?,
+            lpn.discover_cibdo(language.as_ref())?,
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
@@ -361,7 +361,7 @@ pub const EBI_DISCOVER_OCCURRENCE_BPMN: EbiCommand = EbiCommand::Command {
             .to_type::<BusinessProcessModelAndNotation>()?;
         Ok(EbiOutput::Object(
             EbiObject::StochasticBusinessProcessModelAndNotation(
-                bpmn.discover_occurrence(language),
+                bpmn.discover_occurrence(language.as_ref()),
             ),
         ))
     },
@@ -394,7 +394,7 @@ pub const EBI_DISCOVER_OCCURRENCE_LPN: EbiCommand = EbiCommand::Command {
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
-            lpn.discover_occurrence(language),
+            lpn.discover_occurrence(language.as_ref()),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
@@ -424,7 +424,7 @@ pub const EBI_DISCOVER_OCCURRENCE_TREE: EbiCommand = EbiCommand::Command {
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let lpn = inputs.remove(0).to_type::<ProcessTree>()?;
         Ok(EbiOutput::Object(EbiObject::StochasticProcessTree(
-            lpn.discover_occurrence(language),
+            lpn.discover_occurrence(language.as_ref()),
         )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),

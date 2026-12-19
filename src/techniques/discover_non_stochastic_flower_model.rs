@@ -12,7 +12,10 @@ pub trait DiscoverNonStochasticFlower<T> {
 }
 
 /// This implementation relies on the [crate::ActivityKey] being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .
-impl DiscoverNonStochasticFlower<DeterministicFiniteAutomaton> for dyn HasActivityKey {
+impl<T> DiscoverNonStochasticFlower<DeterministicFiniteAutomaton> for T
+where
+    T: HasActivityKey + ?Sized,
+{
     /// This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .
     fn mine_flower_model(&self) -> DeterministicFiniteAutomaton {
         let mut result = DeterministicFiniteAutomaton::default();
@@ -35,7 +38,10 @@ impl DiscoverNonStochasticFlower<DeterministicFiniteAutomaton> for dyn HasActivi
 }
 
 /// This implementation relies on the [ebi_objects::ActivityKey] being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .
-impl DiscoverNonStochasticFlower<ProcessTree> for dyn HasActivityKey {
+impl<T> DiscoverNonStochasticFlower<ProcessTree> for T
+where
+    T: HasActivityKey + ?Sized,
+{
     /// This method relies on the activityKey being set properly. That is, a flower model will be returned that contains all -declared- activities, even if they are not used in the model, not reachable, or .. .
     fn mine_flower_model(&self) -> ProcessTree {
         let activity_key = self.activity_key().clone();

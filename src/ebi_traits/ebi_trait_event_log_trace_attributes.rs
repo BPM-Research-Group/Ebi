@@ -48,13 +48,9 @@ pub trait EbiTraitEventLogTraceAttributes:
                 A \\emph{trace with attributes} $\\sigma^{A} \\in \\Sigma^* \\times \\mathcal{A}$ is a finite sequence of activities, where the sequence is annotated with attributes.
                 An \\emph{event log with trace attributes} $L^A \\in (\\Sigma^* \\times \\mathcal{A})^*$ is a sequence of traces with attributes.", trait_definition_logs!())
     }
-}
 
-impl dyn EbiTraitEventLogTraceAttributes {
-    /**
-     * Returns a map from trace to with which attribute values that trace appeared how often
-     */
-    pub fn get_traces_with_categorical_attribute(
+    /// Returns a map from trace to with which attribute values that trace appeared how often
+    fn get_traces_with_categorical_attribute(
         &self,
         attribute: Attribute,
     ) -> HashMap<Vec<Activity>, HashMap<String, u64, FnvBuildHasher>, FnvBuildHasher> {

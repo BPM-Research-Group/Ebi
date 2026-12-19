@@ -256,7 +256,10 @@ impl AbstractStochasticMarkovian for StochasticNondeterministicFiniteAutomaton {
     }
 }
 
-impl AbstractStochasticMarkovian for dyn EbiTraitFiniteStochasticLanguage {
+impl<T> AbstractStochasticMarkovian for T
+where
+    T: EbiTraitFiniteStochasticLanguage + ?Sized,
+{
     /// This implements the calculation of the k-th order Stochastic Markovian abstraction
     /// for a finite stochastic language. First it computes the k-th order multiset
     /// markovian abstraction by adding the special start '+' and end '-' markers and then
@@ -871,9 +874,7 @@ mod tests {
     #[test]
     fn log_abstract() {
         let fin = fs::read_to_string("testfiles/simple_log_markovian_abstraction.xes").unwrap();
-        let mut slang: Box<dyn EbiTraitFiniteStochasticLanguage> = Box::new(
-            FiniteStochasticLanguage::from(fin.parse::<EventLog>().unwrap()),
-        );
+        let mut slang = FiniteStochasticLanguage::from(fin.parse::<EventLog>().unwrap());
         let abst = slang.abstract_markovian(2).unwrap();
         abst.to_string();
     }

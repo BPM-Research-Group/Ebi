@@ -148,10 +148,9 @@ pub const EBI_TEST_BOOTSTRAP: EbiCommand = EbiCommand::Command {
         let mut log1 = inputs
             .remove(0)
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
-        let mut log2: Box<dyn EbiTraitFiniteStochasticLanguage + 'static> =
-            inputs
-                .remove(0)
-                .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
+        let mut log2 = inputs
+            .remove(0)
+            .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let number_of_samples = inputs.remove(0).to_type::<usize>()?;
         let p_value = inputs.remove(0).to_type::<Fraction>()?;
 
@@ -216,10 +215,9 @@ pub const EBI_PERMUTATION_TEST: EbiCommand = EbiCommand::Command {
         let mut log1 = inputs
             .remove(0)
             .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
-        let mut log2: Box<dyn EbiTraitFiniteStochasticLanguage + 'static> =
-            inputs
-                .remove(0)
-                .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
+        let mut log2 = inputs
+            .remove(0)
+            .to_type::<dyn EbiTraitFiniteStochasticLanguage>()?;
         let number_of_samples = inputs.remove(0).to_type::<usize>()?;
         let p_value = inputs.remove(0).to_type::<Fraction>()?;
 

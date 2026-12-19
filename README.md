@@ -112,17 +112,15 @@ Ebi can be used as a Rust crate, available from [crates.io](https://crates.io/cr
 
         // Read the first file, box it and cast it as a trait
         let fin1 = fs::read_to_string("testfiles/empty_trace.slang").unwrap();
-        let slang1 = fin1.parse::<FiniteStochasticLanguage>().unwrap();
-        let mut object1: Box<dyn EbiTraitFiniteStochasticLanguage> = Box::new(slang1);
+        let mut slang1 = fin1.parse::<FiniteStochasticLanguage>().unwrap();
 
         // Read the second file, box it and cast it as a trait
         let fin2 = fs::read_to_string("testfiles/empty_trace.slang").unwrap();
-        let slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
-        let mut object2: Box<dyn EbiTraitFiniteStochasticLanguage> = Box::new(slang2);
+        let mut slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
         // Compute EMSC
-        let emsc = object1
-            .earth_movers_stochastic_conformance(object2.as_mut())
+        let emsc = slang1
+            .earth_movers_stochastic_conformance(slang2.as_mut())
             .unwrap();
         assert_eq!(emsc, Fraction::one());
 

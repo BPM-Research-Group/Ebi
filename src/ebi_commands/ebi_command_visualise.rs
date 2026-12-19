@@ -128,8 +128,7 @@ pub const EBI_VISUALISE_GRAPH: EbiCommand = EbiCommand::Command {
     input_names: &["FILE"],
     input_helps: &["Any file that can be visualised as a graph."],
     execute: |mut inputs, _| {
-        let result: Box<dyn EbiTraitGraphable + 'static> =
-            inputs.remove(0).to_type::<dyn EbiTraitGraphable>()?;
+        let result = inputs.remove(0).to_type::<dyn EbiTraitGraphable>()?;
 
         Ok(EbiOutput::Object(EbiObject::ScalableVectorGraphics(
             result.to_svg()?,

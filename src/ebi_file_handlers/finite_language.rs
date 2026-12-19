@@ -93,7 +93,7 @@ mod tests {
         let fin = fs::read_to_string("testfiles/empty.lang").unwrap();
         let log = fin.parse::<FiniteLanguage>().unwrap();
 
-        if let EbiTraitSemantics::Usize(semantics) = log.to_semantics_trait() {
+        if let EbiTraitSemantics::LangState(semantics) = log.to_semantics_trait() {
             assert!(semantics.get_initial_state().is_none());
         }
     }

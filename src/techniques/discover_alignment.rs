@@ -159,29 +159,23 @@ impl DiscoverAlignment for ProcessTree {
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
-
+    use crate::techniques::{discover_alignment::DiscoverAlignment, ConformanceNonStochasticAlign};
     use ebi_objects::{
         ebi_bpmn::{GlobalIndex, Token},
         BusinessProcessModelAndNotation, FiniteStochasticLanguage, HasActivityKey,
         LabelledPetriNet, TranslateActivityKey,
     };
-
-    use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::{discover_alignment::DiscoverAlignment, ConformanceNonStochasticAlign},
-    };
+    use std::fs;
 
     #[test]
     fn lpn_uniform() {
         let fin = fs::read_to_string("testfiles/aa-ab-ba.lpn").unwrap();
-        let mut lpn = Box::new(fin.parse::<LabelledPetriNet>().unwrap());
+        let mut lpn = fin.parse::<LabelledPetriNet>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/ba.slang").unwrap();
-        let slang: Box<dyn EbiTraitFiniteStochasticLanguage> =
-            Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
+        let slang = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
-        let sali = lpn.align_stochastic_language(slang).unwrap();
+        let sali = lpn.align_stochastic_language(&slang).unwrap();
 
         let slpn = lpn.discover_alignment(&sali).unwrap();
         let fout = fs::read_to_string("testfiles/aa-ab-ba_ali.slpn").unwrap();
@@ -192,7 +186,7 @@ mod tests {
     #[test]
     fn bpmn_alignment_estimator() {
         let fin2 = fs::read_to_string("testfiles/aa.slang").unwrap();
-        let mut slang = Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
+        let mut slang = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
         let fin1 = fs::read_to_string("testfiles/flower.bpmn").unwrap();
         let mut bpmn = fin1.parse::<BusinessProcessModelAndNotation>().unwrap();
@@ -218,7 +212,7 @@ mod tests {
             bpmn.execute_transition(&mut marking, 2).unwrap();
         }
 
-        let sali = bpmn.align_stochastic_language(slang).unwrap();
+        let sali = bpmn.align_stochastic_language(&slang).unwrap();
 
         let _sbpmn = bpmn.discover_alignment(&sali).unwrap();
         // dbg!(sbpmn);

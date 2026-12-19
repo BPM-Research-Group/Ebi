@@ -12,14 +12,15 @@ use ebi_objects::{
 
 /// Computes an optimal alignment between a trace or language and a struct, using one of several algorithms.
 pub trait ConformanceNonStochasticAlign {
-    fn align_language(
-        &mut self,
-        log: Box<dyn EbiTraitFiniteLanguage>,
-    ) -> Result<LanguageOfAlignments>;
+    /// Align a finite language.
+    ///
+    /// Note that [align_stochastic_language](ConformanceNonStochasticAlign::align_stochastic_language) is to be used to compute fitness and precision.
+    fn align_language(&mut self, log: &dyn EbiTraitFiniteLanguage) -> Result<LanguageOfAlignments>;
 
+    /// Align a finite stochastic language.
     fn align_stochastic_language(
         &mut self,
-        log: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        log: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> Result<StochasticLanguageOfAlignments>;
 
     /// Please note to ensure the trace and the semantics use the same [crate::ActivityKey], or they have been translated.
@@ -58,13 +59,11 @@ pub enum AlignmentAlgorithm {
 }
 
 impl AlignmentAlgorithm {
-    /**
-     * Execute the alignment algorithm. Input must be either a process tree or a semantics trait.
-     * Still, algorithms may be more strict.
-     */
+    /// Execute the alignment algorithm. Input must be either a process tree or a semantics trait.
+    /// Still, algorithms may be more strict.
     pub fn execute(
         &self,
-        log: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        log: &dyn EbiTraitFiniteStochasticLanguage,
         model: EbiInput,
     ) -> Result<StochasticLanguageOfAlignments> {
         match self {
@@ -112,9 +111,6 @@ pub mod validation {
     impl ValidateAlignments for EbiTraitSemantics {
         fn validate_alignments(&self, alignments: &LanguageOfAlignments) -> Result<()> {
             match self {
-                EbiTraitSemantics::Usize(unbounded_semantics) => {
-                    unbounded_semantics.validate_alignments(alignments)
-                }
                 EbiTraitSemantics::AutomatonState(unbounded_semantics) => {
                     unbounded_semantics.validate_alignments(alignments)
                 }
@@ -141,9 +137,6 @@ pub mod validation {
             alignments: &StochasticLanguageOfAlignments,
         ) -> Result<()> {
             match self {
-                EbiTraitSemantics::Usize(unbounded_semantics) => {
-                    unbounded_semantics.validate_stochastic_alignments(alignments)
-                }
                 EbiTraitSemantics::AutomatonState(unbounded_semantics) => {
                     unbounded_semantics.validate_stochastic_alignments(alignments)
                 }

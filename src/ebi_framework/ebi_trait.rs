@@ -57,9 +57,7 @@ pub enum EbiTrait {
 }
 
 impl EbiTrait {
-    /**
-     * Get all file handlers that can import to this trait.
-     */
+    /// Get all file handlers that can import to this trait.
     pub fn get_file_handlers(&self) -> Vec<&'static EbiFileHandler> {
         let mut result = HashSet::new();
         for file_handler in EBI_FILE_HANDLERS {
@@ -75,6 +73,7 @@ impl EbiTrait {
         result
     }
 
+    /// Return the article (a/an) of the name of the trait.
     pub fn get_article(&self) -> &str {
         match self {
             EbiTrait::EventLog => "an",
@@ -93,6 +92,7 @@ impl EbiTrait {
         }
     }
 
+    /// Return all commands that have this trait as an import.
     pub fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>> {
         let mut result = EBI_COMMANDS.all_command_paths();
         result.retain(|path| {
@@ -141,6 +141,7 @@ impl EbiTrait {
         }
     }
 
+    /// Attempt to read the trait from the CLI.
     pub fn try_read(
         &self,
         reader: &mut MultipleReader,

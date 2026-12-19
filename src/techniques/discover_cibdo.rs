@@ -43,8 +43,7 @@ pub trait DiscoverCIBDO {
     type T;
 
     /// Annotate stochastic information such that it optimises a conformance measure using (Leemans, Li, Montali, Polyvyanyy, 2024).
-    fn discover_cibdo(self, language: Box<dyn EbiTraitFiniteStochasticLanguage>)
-        -> Result<Self::T>;
+    fn discover_cibdo(self, language: &dyn EbiTraitFiniteStochasticLanguage) -> Result<Self::T>;
 }
 
 impl DiscoverCIBDO for LabelledPetriNet {
@@ -52,7 +51,7 @@ impl DiscoverCIBDO for LabelledPetriNet {
 
     fn discover_cibdo(
         mut self,
-        log: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        log: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> Result<StochasticLabelledPetriNet> {
         //if there is no initial marking, then the language is empty and we can return an SLPN with the empty language.
         if self.initial_marking.is_none() {
@@ -1157,13 +1156,12 @@ mod tests {
     #[test]
     fn lpn_uniform() {
         let fin = fs::read_to_string("testfiles/caise24_concurrency.lpn").unwrap();
-        let lpn = Box::new(fin.parse::<LabelledPetriNet>().unwrap());
+        let lpn = fin.parse::<LabelledPetriNet>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/caise24_concurrency.slang").unwrap();
-        let slang: Box<FiniteStochasticLanguage> =
-            Box::new(fin2.parse::<FiniteStochasticLanguage>().unwrap());
+        let slang = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
-        let slpn: ebi_objects::StochasticLabelledPetriNet = lpn.discover_cibdo(slang).unwrap();
+        let slpn: ebi_objects::StochasticLabelledPetriNet = lpn.discover_cibdo(&slang).unwrap();
         let fout = fs::read_to_string("testfiles/caise24_concurrency.slpn").unwrap();
 
         assert_eq!(fout, slpn.to_string())

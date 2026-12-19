@@ -411,7 +411,6 @@ mod semantics {
                 EbiTraitBoundedSemantics::AutomatonState(sem) => sem.infinitely_many_traces(),
                 EbiTraitBoundedSemantics::FspolangMarking(sem) => sem.infinitely_many_traces(),
                 EbiTraitBoundedSemantics::TreeMarking(sem) => sem.infinitely_many_traces(),
-                EbiTraitBoundedSemantics::Usize(sem) => sem.infinitely_many_traces(),
             }
         }
     }

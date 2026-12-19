@@ -18,14 +18,17 @@ pub trait ConformanceUnitEarthMovers {
     /// Compute the unit earth movers' stochastic conformance, which is 1 - the total variation distance, using (Leemans, Syring, van der Aalst, 2019).
     fn unit_earth_movers_stochastic_conformance(
         &self,
-        language2: Box<dyn EbiTraitQueriableStochasticLanguage>,
+        language2: &mut dyn EbiTraitQueriableStochasticLanguage,
     ) -> Result<Fraction>;
 }
 
-impl ConformanceUnitEarthMovers for dyn EbiTraitFiniteStochasticLanguage {
+impl<T> ConformanceUnitEarthMovers for T
+where
+    T: EbiTraitFiniteStochasticLanguage + ?Sized,
+{
     fn unit_earth_movers_stochastic_conformance(
         &self,
-        mut language2: Box<dyn EbiTraitQueriableStochasticLanguage>,
+        language2: &mut dyn EbiTraitQueriableStochasticLanguage,
     ) -> Result<Fraction> {
         let translator =
             ActivityKeyTranslator::new(self.activity_key(), language2.activity_key_mut());
@@ -69,10 +72,7 @@ impl ConformanceUnitEarthMovers for dyn EbiTraitFiniteStochasticLanguage {
 
 #[cfg(test)]
 mod tests {
-    use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::conformance_unit_earth_movers::ConformanceUnitEarthMovers,
-    };
+    use crate::techniques::conformance_unit_earth_movers::ConformanceUnitEarthMovers;
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One},
         FiniteStochasticLanguage,
@@ -85,12 +85,10 @@ mod tests {
         let slang1 = fin1.parse::<FiniteStochasticLanguage>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/ba-aa-ab.slang").unwrap();
-        let slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
-
-        let slang1: Box<dyn EbiTraitFiniteStochasticLanguage> = Box::new(slang1);
+        let mut slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
         let uemsc = slang1
-            .unit_earth_movers_stochastic_conformance(Box::new(slang2))
+            .unit_earth_movers_stochastic_conformance(&mut slang2)
             .unwrap();
         assert_eq!(uemsc, Fraction::one())
     }

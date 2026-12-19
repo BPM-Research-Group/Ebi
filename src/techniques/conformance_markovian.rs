@@ -26,8 +26,8 @@ impl DistanceMeasure {
     /// The caller must ensure that the activity keys match.
     pub fn apply(
         &self,
-        language1: Box<dyn EbiTraitFiniteStochasticLanguage>,
-        language2: Box<dyn EbiTraitQueriableStochasticLanguage>,
+        language1: &mut dyn EbiTraitFiniteStochasticLanguage,
+        language2: &mut dyn EbiTraitQueriableStochasticLanguage,
     ) -> Result<Fraction> {
         match self {
             DistanceMeasure::CSSC => language1.chi_square_stochastic_conformance(language2),
@@ -38,9 +38,7 @@ impl DistanceMeasure {
 }
 
 pub trait ConformanceMarkovian {
-    /**
-     * Compare `self` with a stochastic labelled Petri net using the selected distance measure over their k-th order Markovian abstractions, and return a conformance score between 0 and 1 (both inclusive) where 1 means a perfect match.
-     */
+    /// Compare `self` with a stochastic labelled Petri net using the selected distance measure over their k-th order Markovian abstractions, and return a conformance score between 0 and 1 (both inclusive) where 1 means a perfect match.
     fn markovian_conformance(
         self,
         other: StochasticMarkovianAbstraction,
@@ -69,17 +67,16 @@ impl ConformanceMarkovian for StochasticMarkovianAbstraction {
         self.harmonise_start_end(&mut other);
 
         //compute stochastic languages
-        let abslang1 = Box::new(FiniteStochasticLanguage::from(self));
-        let abslang2 = Box::new(FiniteStochasticLanguage::from(other));
+        let mut abslang1 = FiniteStochasticLanguage::from(self);
+        let mut abslang2 = FiniteStochasticLanguage::from(other);
 
-        measure.apply(abslang1, abslang2)
+        measure.apply(&mut abslang1, &mut abslang2)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage,
         helpers::AbstractStochasticMarkovian,
         techniques::conformance_markovian::{ConformanceMarkovian, DistanceMeasure},
     };
@@ -98,8 +95,7 @@ mod tests {
         println!("{}", slpn_abstraction);
 
         let fin4 = fs::read_to_string("testfiles/acb-abc-ad-aded-adeded-adededed.slang").unwrap();
-        let mut slang: Box<dyn EbiTraitFiniteStochasticLanguage> =
-            Box::new(fin4.parse::<FiniteStochasticLanguage>().unwrap());
+        let mut slang = fin4.parse::<FiniteStochasticLanguage>().unwrap();
 
         let slang_abstraction = slang.abstract_markovian(2).unwrap();
         println!("{}", slang_abstraction);

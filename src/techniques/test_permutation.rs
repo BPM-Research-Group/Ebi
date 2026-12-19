@@ -2,7 +2,7 @@ use crate::{
     ebi_framework::EbiCommand,
     ebi_traits::EbiTraitFiniteStochasticLanguage,
     helpers::{WeightedDistanceMatrix, WeightedDistances, WeightedTriangularDistanceMatrix},
-    techniques::sample::Resampler,
+    techniques::{conformance_earth_movers::ConformanceEarthMoversOnDistances, sample::Resampler},
 };
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
@@ -36,8 +36,7 @@ impl TestPermutation for dyn EbiTraitFiniteStochasticLanguage {
     ) -> Result<(Fraction, bool)> {
         //compute the distance between self and other
         log::info!("Compute the base log-log distance");
-        let self_other_distances: Box<dyn WeightedDistances> =
-            Box::new(WeightedDistanceMatrix::new(self, other));
+        let self_other_distances = WeightedDistanceMatrix::new(self, other);
         let base_conformance = Arc::new(
             self_other_distances
                 .earth_movers_stochastic_conformance()

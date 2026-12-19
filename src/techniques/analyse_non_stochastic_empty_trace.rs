@@ -91,7 +91,6 @@ impl AnalyseNonStochasticHasEmptyTrace for EbiTraitBoundedSemantics {
             EbiTraitBoundedSemantics::AutomatonState(sem) => sem.has_empty_trace(),
             EbiTraitBoundedSemantics::FspolangMarking(sem) => sem.has_empty_trace(),
             EbiTraitBoundedSemantics::TreeMarking(sem) => sem.has_empty_trace(),
-            EbiTraitBoundedSemantics::Usize(sem) => sem.has_empty_trace(),
         }
     }
 }

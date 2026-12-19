@@ -1,7 +1,4 @@
-use crate::{
-    ebi_traits::EbiTraitFiniteStochasticLanguage,
-    helpers::{WeightedDistanceMatrix, WeightedDistances},
-};
+use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, helpers::WeightedDistanceMatrix};
 use ebi_objects::{anyhow::Result, ebi_arithmetic::Fraction};
 
 /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two finite stochastic languages, using (Leemans, van der Aalst, Brockhoff, Polyvyanyy, 2021).
@@ -15,7 +12,14 @@ pub trait ConformanceEarthMovers {
     ) -> Result<Fraction>;
 }
 
-impl ConformanceEarthMovers for dyn EbiTraitFiniteStochasticLanguage {
+pub trait ConformanceEarthMoversOnDistances {
+    fn earth_movers_stochastic_conformance(&self) -> Result<Fraction>;
+}
+
+impl<T> ConformanceEarthMovers for T
+where
+    T: EbiTraitFiniteStochasticLanguage + ?Sized,
+{
     /// Calculate the Earth Movers Stochastic Conformance (EMSC) between two finite stochastic languages.
     /// Return its value as a Fraction within the range [0, 1].
     ///
@@ -33,7 +37,6 @@ impl ConformanceEarthMovers for dyn EbiTraitFiniteStochasticLanguage {
     ) -> Result<Fraction> {
         lang_b.translate_using_activity_key(self.activity_key_mut());
         let distances = WeightedDistanceMatrix::new(self, lang_b);
-        let distances: Box<dyn WeightedDistances> = Box::new(distances);
         distances.earth_movers_stochastic_conformance()
     }
 }

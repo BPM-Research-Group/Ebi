@@ -53,7 +53,6 @@ pub(crate) use trait_definition_finalisation;
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub enum EbiTraitSemantics {
-    Usize(Box<dyn UnboundedSemantics<SemState = usize, AliState = usize>>),
     AutomatonState(
         Box<dyn UnboundedSemantics<SemState = AutomatonState, AliState = AutomatonState>>,
     ),
@@ -83,7 +82,6 @@ impl HasActivityKey for EbiTraitSemantics {
     fn activity_key(&self) -> &ActivityKey {
         match self {
             EbiTraitSemantics::Marking(semantics) => semantics.activity_key(),
-            EbiTraitSemantics::Usize(semantics) => semantics.activity_key(),
             EbiTraitSemantics::AutomatonState(semantics) => semantics.activity_key(),
             EbiTraitSemantics::TreeMarking(semantics) => semantics.activity_key(),
             EbiTraitSemantics::BPMNMarking(semantics) => semantics.activity_key(),
@@ -95,7 +93,6 @@ impl HasActivityKey for EbiTraitSemantics {
     fn activity_key_mut(&mut self) -> &mut ActivityKey {
         match self {
             EbiTraitSemantics::Marking(semantics) => semantics.activity_key_mut(),
-            EbiTraitSemantics::Usize(semantics) => semantics.activity_key_mut(),
             EbiTraitSemantics::AutomatonState(semantics) => semantics.activity_key_mut(),
             EbiTraitSemantics::TreeMarking(semantics) => semantics.activity_key_mut(),
             EbiTraitSemantics::BPMNMarking(semantics) => semantics.activity_key_mut(),
@@ -109,9 +106,6 @@ impl TranslateActivityKey for EbiTraitSemantics {
     fn translate_using_activity_key(&mut self, to_activity_key: &mut ActivityKey) {
         match self {
             EbiTraitSemantics::Marking(semantics) => {
-                semantics.translate_using_activity_key(to_activity_key)
-            }
-            EbiTraitSemantics::Usize(semantics) => {
                 semantics.translate_using_activity_key(to_activity_key)
             }
             EbiTraitSemantics::AutomatonState(semantics) => {
@@ -150,7 +144,6 @@ impl FromEbiTraitObject for EbiTraitSemantics {
 impl TestActivityKey for EbiTraitSemantics {
     fn test_activity_key(&self) {
         match self {
-            EbiTraitSemantics::Usize(semantics) => semantics.test_activity_key(),
             EbiTraitSemantics::AutomatonState(semantics) => semantics.test_activity_key(),
             EbiTraitSemantics::Marking(semantics) => semantics.test_activity_key(),
             EbiTraitSemantics::TreeMarking(semantics) => semantics.test_activity_key(),

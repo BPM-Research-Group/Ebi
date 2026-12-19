@@ -29,13 +29,8 @@ pub trait EbiTraitQueriableStochasticLanguage: HasActivityKey + Sync {
      */
     fn get_probability(&self, follower: &FollowerSemantics) -> Result<Fraction>;
 
-    /**
-     * Compute the probability that self produces a trace that is accepted by the language.
-     */
-    fn get_probability_language(
-        &mut self,
-        log: Box<dyn EbiTraitFiniteLanguage>,
-    ) -> Result<Fraction> {
+    /// Compute the probability that self produces a trace that is accepted by the language.
+    fn get_probability_language(&mut self, log: &dyn EbiTraitFiniteLanguage) -> Result<Fraction> {
         let translator = ActivityKeyTranslator::new(log.activity_key(), self.activity_key_mut());
 
         let progress_bar = EbiCommand::get_progress_bar_ticks(log.number_of_traces());
@@ -169,9 +164,9 @@ mod tests {
             fin1.parse::<StochasticLabelledPetriNet>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/aa.lang").unwrap();
-        let slang2 = Box::new(fin2.parse::<FiniteLanguage>().unwrap());
+        let slang2 = fin2.parse::<FiniteLanguage>().unwrap();
 
-        let probability = slpn.get_probability_language(slang2).unwrap();
+        let probability = slpn.get_probability_language(&slang2).unwrap();
 
         assert_eq!(probability, Fraction::zero());
     }

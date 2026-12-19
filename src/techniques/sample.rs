@@ -320,7 +320,7 @@ pub fn sample_indices_uniform(number_of_indices: usize, result: &mut [usize]) {
 mod tests {
     use crate::{
         ebi_framework::trait_importers::ToStochasticSemanticsTrait,
-        ebi_traits::{EbiTraitFiniteStochasticLanguage, EbiTraitStochasticSemantics},
+        ebi_traits::EbiTraitStochasticSemantics,
     };
     use ebi_objects::{FiniteStochasticLanguage, StochasticDirectlyFollowsModel};
     use std::fs;
@@ -331,8 +331,6 @@ mod tests {
     fn sample_finite_stochastic_language() {
         let fin = fs::read_to_string("testfiles/aa.slang").unwrap();
         let slpn = fin.parse::<FiniteStochasticLanguage>().unwrap();
-
-        let slpn: Box<dyn EbiTraitFiniteStochasticLanguage> = Box::new(slpn);
 
         let sample = slpn.sample(10).unwrap();
 
@@ -359,8 +357,6 @@ mod tests {
     fn sample_finite_stochastic_language_empty() {
         let fin = fs::read_to_string("testfiles/empty.slang").unwrap();
         let slpn = fin.parse::<FiniteStochasticLanguage>().unwrap();
-
-        let slpn: Box<dyn EbiTraitFiniteStochasticLanguage> = Box::new(slpn);
 
         assert!(slpn.sample(10).is_err());
     }

@@ -45,14 +45,14 @@ pub const EBI_PROBABILITY_LANG: EbiCommand = EbiCommand::Command {
         "The finite language (log).",
     ],
     execute: |mut inputs, _| {
-        let mut model: Box<dyn EbiTraitQueriableStochasticLanguage> =
+        let mut model =
             inputs
                 .remove(0)
                 .to_type::<dyn EbiTraitQueriableStochasticLanguage>()?;
         let log = inputs.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
 
         let sum = model
-            .get_probability_language(log)
+            .get_probability_language(log.as_ref())
             .with_context(|| "cannot compute probability")?;
 
         Ok(EbiOutput::Fraction(sum))

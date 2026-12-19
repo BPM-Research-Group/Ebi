@@ -478,6 +478,7 @@ pub mod techniques {
     pub use association::Associations;
     pub use conformance_chi_square::ChiSquareStochasticConformance;
     pub use conformance_earth_movers::ConformanceEarthMovers;
+    pub use conformance_earth_movers::ConformanceEarthMoversOnDistances;
     pub use conformance_entropic_relevance::ConformanceEntropicRelvance;
     pub use conformance_gain::ConformanceGain;
     pub use conformance_hellinger::ConformanceHellinger;

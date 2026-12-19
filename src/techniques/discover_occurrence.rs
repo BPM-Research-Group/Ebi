@@ -15,7 +15,7 @@ pub trait DiscoverOccurrence {
     type T;
 
     /// Annotate a model with stochastic information based on how often activity labels appeared in the stochastic language (Burke, Leemans, Wynn, 2020).
-    fn discover_occurrence(self, language: Box<dyn EbiTraitFiniteStochasticLanguage>) -> Self::T;
+    fn discover_occurrence(self, language: &dyn EbiTraitFiniteStochasticLanguage) -> Self::T;
 }
 
 impl DiscoverOccurrence for BusinessProcessModelAndNotation {
@@ -23,7 +23,7 @@ impl DiscoverOccurrence for BusinessProcessModelAndNotation {
 
     fn discover_occurrence(
         mut self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        language: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> StochasticBusinessProcessModelAndNotation {
         let translator =
             ActivityKeyTranslator::new(language.activity_key(), self.activity_key_mut());
@@ -77,7 +77,7 @@ impl DiscoverOccurrence for LabelledPetriNet {
 
     fn discover_occurrence(
         mut self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        language: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> StochasticLabelledPetriNet {
         let translator =
             ActivityKeyTranslator::new(language.activity_key(), self.activity_key_mut());
@@ -120,7 +120,7 @@ impl DiscoverOccurrence for ProcessTree {
 
     fn discover_occurrence(
         mut self,
-        language: Box<dyn EbiTraitFiniteStochasticLanguage>,
+        language: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> StochasticProcessTree {
         let translator =
             ActivityKeyTranslator::new(language.activity_key(), self.activity_key_mut());
@@ -176,7 +176,7 @@ mod tests {
         let lpn = fin1.parse::<LabelledPetriNet>().unwrap();
         let fin2 = fs::read_to_string("testfiles/aa-ab-ba.slang").unwrap();
         let slang = fin2.parse::<FiniteStochasticLanguage>().unwrap();
-        let slpn = lpn.discover_occurrence(Box::new(slang));
+        let slpn = lpn.discover_occurrence(&slang);
         if is_exact_globally() {
             //with approximate arithmetic, this test is too fragile
             let fout = fs::read_to_string("testfiles/aa-ab-ba_occ.slpn").unwrap();

@@ -15,14 +15,17 @@ pub trait ChiSquareStochasticConformance {
     /// Returns the chi-squared stochastic conformance.
     fn chi_square_stochastic_conformance(
         &self,
-        language2: Box<dyn EbiTraitQueriableStochasticLanguage>,
+        language2: &mut dyn EbiTraitQueriableStochasticLanguage,
     ) -> Result<Fraction>;
 }
 
-impl ChiSquareStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
+impl<T> ChiSquareStochasticConformance for T
+where
+    T: EbiTraitFiniteStochasticLanguage + ?Sized,
+{
     fn chi_square_stochastic_conformance(
         &self,
-        mut language2: Box<dyn EbiTraitQueriableStochasticLanguage>,
+        language2: &mut dyn EbiTraitQueriableStochasticLanguage,
     ) -> Result<Fraction> {
         let translator =
             ActivityKeyTranslator::new(self.activity_key(), language2.activity_key_mut());
@@ -63,10 +66,7 @@ impl ChiSquareStochasticConformance for dyn EbiTraitFiniteStochasticLanguage {
 
 #[cfg(test)]
 mod tests {
-    use crate::{
-        ebi_traits::EbiTraitFiniteStochasticLanguage,
-        techniques::conformance_chi_square::ChiSquareStochasticConformance,
-    };
+    use crate::techniques::conformance_chi_square::ChiSquareStochasticConformance;
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One},
         FiniteStochasticLanguage,
@@ -79,12 +79,10 @@ mod tests {
         let slang1 = fin1.parse::<FiniteStochasticLanguage>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/ba-aa-ab.slang").unwrap();
-        let slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
-
-        let slang1: Box<dyn EbiTraitFiniteStochasticLanguage> = Box::new(slang1);
+        let mut slang2 = fin2.parse::<FiniteStochasticLanguage>().unwrap();
 
         let uemsc = slang1
-            .chi_square_stochastic_conformance(Box::new(slang2))
+            .chi_square_stochastic_conformance(&mut slang2)
             .unwrap();
         assert_eq!(uemsc, Fraction::one())
     }

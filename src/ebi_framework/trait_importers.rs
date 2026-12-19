@@ -15,7 +15,10 @@ use std::io::BufRead;
 macro_rules! import_as_trait_dyn {
     ($t:ident, $u:expr) => {
         paste! {
+            /// Import as a dyn trait object.
             pub trait [<ImportAs $t Trait>]: Importable + [<To $t Trait>] {
+
+                /// Import as a $t trait object.
                 fn [<import_as_ $u _trait>] (
                     reader: &mut dyn BufRead,
                     parameter_values: &ImporterParameterValues,
@@ -29,9 +32,13 @@ macro_rules! import_as_trait_dyn {
 
             impl <T> [<ImportAs $t Trait>] for T where T: Importable + [<To $t Trait>] {}
 
+            /// Convert to a dyn trait.
             pub trait [<To $t Trait>] {
+
+                /// Returns a dyn trait.
                 fn [<to_ $u _trait>](self) -> Box<dyn [<EbiTrait $t >]>;
 
+                /// Returns an [EbiTraitObject].
                 fn [<to_ $u _ebi_trait_object>](self) -> EbiTraitObject
                 where
                     Self: Sized,
@@ -46,7 +53,10 @@ macro_rules! import_as_trait_dyn {
 macro_rules! import_as_trait {
     ($t:ident, $u:expr) => {
         paste! {
+            /// Import as a trait enum.
             pub trait [<ImportAs $t Trait>]: Importable + [<To $t Trait>] {
+
+                /// Returns a trait enum.
                 fn [<import_as_ $u _trait>] (
                     reader: &mut dyn BufRead,
                     parameter_values: &ImporterParameterValues,
@@ -60,9 +70,13 @@ macro_rules! import_as_trait {
 
             impl <T> [<ImportAs $t Trait>] for T where T: Importable + [<To $t Trait>] {}
 
+            /// Converts to enum trait.
             pub trait [<To $t Trait>] {
+
+                /// Converts to an enum trait.
                 fn [<to_ $u _trait>](self) -> [<EbiTrait $t >];
 
+                /// Converts to an [EbiTraitObject].
                 fn [<to_ $u _ebi_trait_object>](self) -> EbiTraitObject
                 where
                     Self: Sized,
