@@ -26,7 +26,7 @@ pub const EBI_VISUALISE_TEXT: EbiCommand = EbiCommand::Command {
     explanation_long: None,
     latex_link: None,
     cli_command: None,
-    exact_arithmetic: false,
+    exact_arithmetic: true,
     input_types: &[&[&EbiInputType::AnyObject]],
     input_names: &["FILE"],
     input_helps: &["Any file that can be visualised textually."],

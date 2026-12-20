@@ -6,6 +6,7 @@ use ebi_objects::{anyhow::Result, ebi_arithmetic::Fraction, Activity, HasActivit
 pub trait StochasticDeterministicSemantics:
     HasActivityKey + AnalyseNonStochasticHasInfinitelyManyTraces
 {
+    /// The state type for a deterministic semantics.
     type DetState: Displayable;
 
     /// Returns a deterministic initial state, if it exists (`Ok(None)`).
@@ -66,16 +67,17 @@ pub(crate) mod pmarking {
     where
         S: Displayable,
     {
-        pub hash: u64,
-        pub p_marking: HashMap<S, Fraction, FnvBuildHasher>,
-        pub termination_probability: Fraction,
-        pub silent_livelock_probability: Fraction,
-        pub activity_2_p_markings:
+        pub(crate) hash: u64,
+        pub(crate) p_marking: HashMap<S, Fraction, FnvBuildHasher>,
+        pub(crate) termination_probability: Fraction,
+        pub(crate) silent_livelock_probability: Fraction,
+        pub(crate) activity_2_p_markings:
             HashMap<Activity, HashMap<S, Fraction, FnvBuildHasher>, FnvBuildHasher>, //next-activity cache
-        pub activity_2_probability: HashMap<Activity, Fraction, FnvBuildHasher>, //next-activity cache
+        pub(crate) activity_2_probability: HashMap<Activity, Fraction, FnvBuildHasher>, //next-activity cache
     }
 
     impl<S: Displayable> PMarking<S> {
+        /// Re-compute the hash.
         pub fn compute_hash(&mut self) {
             let mut pairs: Vec<_> = self.p_marking.iter().collect();
             pairs.sort_by_key(|i| i.1);

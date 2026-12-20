@@ -27,31 +27,56 @@ use strum_macros::{Display, EnumIter, EnumString};
 /// Enum of all traits.
 #[derive(Clone, Copy, PartialEq, Eq, EnumIter, Hash, Default, EnumString, Display)]
 pub enum EbiTrait {
+    /// Allows for access to activities.
     #[strum(serialize = "activities")]
     Activities,
+
+    /// Allows for iteration over traces of events without attributes attached.
     #[default]
     #[strum(serialize = "event log")]
     EventLog,
+
+    /// Allows for iteration over traces of events with attributes attached to events.
     #[strum(serialize = "event log with event attributes")]
     EventLogEventAttributes,
+
+    /// Allows for iteration over traces of events with attributes attached to traces.
     #[strum(serialize = "event log with trace attributes")]
     EventLogTraceAttributes,
+
+    /// Allows for traversal of a state space, which is guaranteed to be finite.
     #[strum(serialize = "bounded semantics")]
     BoundedSemantics,
+
+    /// Allows for iteration over traces (trace variants), without attributes attached.
     #[strum(serialize = "finite language")]
     FiniteLanguage,
+
+    /// Allows for iteration over traces and their probabilities.
     #[strum(serialize = "finite stochastic language")]
     FiniteStochasticLanguage,
+
+    /// Allows for the creation of a graph.
     #[strum(serialize = "graphable")]
     Graphable,
+
+    /// Allows for the querying of an object for the probability of a given trace, automaton or language.
     #[strum(serialize = "queriable stochastic language")]
     QueriableStochasticLanguage,
+
+    /// Allows for traversal of a state space.
     #[strum(serialize = "semantics")]
     Semantics,
+
+    /// Allows for traversal of a state space and its probabilities if the activities determine the state deterministically.
     #[strum(serialize = "stochastic deterministic semantics")]
     StochasticDeterministicSemantics,
+
+    /// Allows for traversal of a state space and its probabilities if that state space is partially ordered.
     #[strum(serialize = "stochastic partially ordered semantics")]
     StochasticPartiallyOrderedSemantics,
+
+    /// Allows for traversal of a state space and its probabilities.
     #[strum(serialize = "stochastic semantics")]
     StochasticSemantics,
 }

@@ -18,6 +18,7 @@ impl<T> Components<T>
 where
     T: Clone + Hash + PartialEq + Eq,
 {
+    /// Create new.
     pub fn new(activities: Vec<T>) -> Self {
         let n = activities.len();
         Self {
@@ -26,6 +27,7 @@ where
         }
     }
 
+    /// Merge the components of `a` and `b`.
     pub fn merge_components(&mut self, a: T, b: T) {
         let g_a = self
             .activities
@@ -48,6 +50,7 @@ where
         }
     }
 
+    /// Transforms into a map item -> component.
     pub fn build_components(&self) -> HashMap<usize, HashSet<T>, FnvBuildHasher> {
         let mut map: HashMap<usize, HashSet<T>, FnvBuildHasher> = HashMap::default();
         for (index, activity) in self.activities.iter().enumerate() {
@@ -58,10 +61,12 @@ where
         map
     }
 
+    /// Transform into components.
     pub fn into_components(self) -> Vec<HashSet<T>> {
         self.build_components().into_values().collect()
     }
 
+    /// Returns whether `a` and `b` are in the same component.
     pub fn same_component(&self, a: T, b: T) -> bool {
         let ga = self
             .activities

@@ -3,10 +3,11 @@ use crate::{
         EbiCommand, EbiInput, EbiInputType, EbiOutput, EbiOutputType, EbiTrait, EbiTraitObject,
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage, EbiTraitSemantics},
+    helpers::ValidateAlignments,
     techniques::{
-        conformance_non_stochastic_align::{AlignmentAlgorithm, ValidateAlignments},
-        ConformanceNonStochasticAlign, ConformanceNonStochasticEscapingEdgesPrecision,
-        ConformanceNonStochasticFitness, ConformanceNonStochasticFittingTraces,
+        conformance_non_stochastic_align::AlignmentAlgorithm, ConformanceNonStochasticAlign,
+        ConformanceNonStochasticEscapingEdgesPrecision, ConformanceNonStochasticFitness,
+        ConformanceNonStochasticFittingTraces,
     },
     EbiInputTypeEnumDefault,
 };

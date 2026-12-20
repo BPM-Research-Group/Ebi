@@ -29,16 +29,7 @@ use ebi_objects::{
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub enum EbiTraitStochasticSemantics {
-    Usize(
-        Box<
-            dyn StochasticSemantics<
-                StoSemState = usize,
-                SemState = usize,
-                AliState = usize,
-                LivState = usize,
-            >,
-        >,
-    ),
+    /// A state of an automaton.
     AutomatonState(
         Box<
             dyn StochasticSemantics<
@@ -49,6 +40,8 @@ pub enum EbiTraitStochasticSemantics {
             >,
         >,
     ),
+
+    /// A marking of a Petri net.
     Marking(
         Box<
             dyn StochasticSemantics<
@@ -59,6 +52,8 @@ pub enum EbiTraitStochasticSemantics {
             >,
         >,
     ),
+
+    /// A marking of a process tree.
     TreeMarking(
         Box<
             dyn StochasticSemantics<
@@ -69,6 +64,8 @@ pub enum EbiTraitStochasticSemantics {
             >,
         >,
     ),
+
+    /// A state in a language.
     LangState(
         Box<
             dyn StochasticSemantics<
@@ -82,6 +79,7 @@ pub enum EbiTraitStochasticSemantics {
 }
 
 impl EbiTraitStochasticSemantics {
+    /// Returns an explanation of the trait.
     pub fn trait_explanation() -> &'static str
     where
         Self: Sized,
@@ -110,7 +108,6 @@ impl HasActivityKey for EbiTraitStochasticSemantics {
     fn activity_key(&self) -> &ActivityKey {
         match self {
             EbiTraitStochasticSemantics::Marking(semantics) => semantics.activity_key(),
-            EbiTraitStochasticSemantics::Usize(semantics) => semantics.activity_key(),
             EbiTraitStochasticSemantics::AutomatonState(semantics) => semantics.activity_key(),
             EbiTraitStochasticSemantics::TreeMarking(semantics) => semantics.activity_key(),
             EbiTraitStochasticSemantics::LangState(semantics) => semantics.activity_key(),
@@ -120,7 +117,6 @@ impl HasActivityKey for EbiTraitStochasticSemantics {
     fn activity_key_mut(&mut self) -> &mut ActivityKey {
         match self {
             EbiTraitStochasticSemantics::Marking(semantics) => semantics.activity_key_mut(),
-            EbiTraitStochasticSemantics::Usize(semantics) => semantics.activity_key_mut(),
             EbiTraitStochasticSemantics::AutomatonState(semantics) => semantics.activity_key_mut(),
             EbiTraitStochasticSemantics::TreeMarking(semantics) => semantics.activity_key_mut(),
             EbiTraitStochasticSemantics::LangState(semantics) => semantics.activity_key_mut(),
@@ -132,9 +128,6 @@ impl TranslateActivityKey for EbiTraitStochasticSemantics {
     fn translate_using_activity_key(&mut self, to_activity_key: &mut ActivityKey) {
         match self {
             EbiTraitStochasticSemantics::Marking(semantics) => {
-                semantics.translate_using_activity_key(to_activity_key)
-            }
-            EbiTraitStochasticSemantics::Usize(semantics) => {
                 semantics.translate_using_activity_key(to_activity_key)
             }
             EbiTraitStochasticSemantics::AutomatonState(semantics) => {
@@ -154,7 +147,6 @@ impl TranslateActivityKey for EbiTraitStochasticSemantics {
 impl TestActivityKey for EbiTraitStochasticSemantics {
     fn test_activity_key(&self) {
         match self {
-            EbiTraitStochasticSemantics::Usize(sem) => sem.test_activity_key(),
             EbiTraitStochasticSemantics::AutomatonState(sem) => sem.test_activity_key(),
             EbiTraitStochasticSemantics::Marking(sem) => sem.test_activity_key(),
             EbiTraitStochasticSemantics::TreeMarking(sem) => sem.test_activity_key(),

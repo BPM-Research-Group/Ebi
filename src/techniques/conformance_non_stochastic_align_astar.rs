@@ -5,7 +5,7 @@ use crate::{
     techniques::conformance_non_stochastic_align::ConformanceNonStochasticAlign,
 };
 use ebi_objects::{
-    anyhow::{anyhow, Context, Error, Result},
+    anyhow::{anyhow, Context, Result},
     ebi_bpmn::BPMNMarking,
     ebi_objects::{
         labelled_petri_net::TransitionIndex, language_of_alignments::Move,
@@ -14,16 +14,17 @@ use ebi_objects::{
     Activity, ActivityKeyTranslator, AutomatonState, BusinessProcessModelAndNotation,
     DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel, FiniteLanguage,
     FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage, FspolangMarking,
-    LPNMarking, LabelledPetriNet, LangState, LanguageOfAlignments, NondeterministicFiniteAutomaton,
-    ProcessTree, StochasticBusinessProcessModelAndNotation, StochasticDeterministicFiniteAutomaton,
-    StochasticDirectlyFollowsModel, StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
+    HasActivityKey, LPNMarking, LabelledPetriNet, LangState, LanguageOfAlignments,
+    NondeterministicFiniteAutomaton, ProcessTree, StochasticBusinessProcessModelAndNotation,
+    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+    StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
     StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
 };
 use rayon::iter::ParallelIterator;
 use std::{
     fmt::{Debug, Display},
     hash::Hash,
-    sync::{Arc, Mutex},
+    sync::Arc,
 };
 
 impl ConformanceNonStochasticAlign for EbiTraitSemantics {
@@ -64,34 +65,31 @@ impl ConformanceNonStochasticAlign for EbiTraitSemantics {
     }
 }
 
-impl<T, State> ConformanceNonStochasticAlign for T
-where
-    T: UnboundedSemantics<SemState = State> + Send + Sync + ?Sized,
-    State: Displayable,
-{
-    fn align_language(&mut self, log: &dyn EbiTraitFiniteLanguage) -> Result<LanguageOfAlignments> {
-        if self.get_initial_state().is_none() {
+macro_rules! align_language {
+    ($self:expr, $log:expr) => {{
+        if $self.get_initial_state().is_none() {
             return Err(anyhow!(
                 "Model has the empty language, and can therefore not be aligned."
             ));
         }
 
-        let mut activity_key = self.activity_key().clone();
+        let mut activity_key = $self.activity_key().clone();
         let translator = Arc::new(ActivityKeyTranslator::new(
-            log.activity_key(),
+            $log.activity_key(),
             &mut activity_key,
         ));
-        let error: Arc<Mutex<Option<Error>>> = Arc::new(Mutex::new(None));
+        let error: Arc<std::sync::Mutex<Option<ebi_objects::anyhow::Error>>> =
+            Arc::new(std::sync::Mutex::new(None));
 
         log::info!("Compute alignments");
-        let progress_bar = EbiCommand::get_progress_bar_ticks(log.number_of_traces());
+        let progress_bar = EbiCommand::get_progress_bar_ticks($log.number_of_traces());
 
         //compute alignments multi-threadedly
-        let mut aligned_traces = log
+        let mut aligned_traces = $log
             .par_iter_traces()
             .filter_map(|trace| {
                 let translator = Arc::clone(&translator);
-                let self2 = Arc::from(&self);
+                let self2 = Arc::from(&$self);
 
                 let trace_translated = translator.translate_trace(trace);
 
@@ -111,7 +109,7 @@ where
             })
             .collect::<Vec<_>>(); // end parallel execution
 
-        if aligned_traces.len() != log.number_of_traces() {
+        if aligned_traces.len() != $log.number_of_traces() {
             //something went wrong
             if let Ok(mutex) = Arc::try_unwrap(error)
                 && let Ok(err) = mutex.into_inner()
@@ -127,35 +125,36 @@ where
         let mut result = LanguageOfAlignments::new(activity_key);
         result.append(&mut aligned_traces);
         Ok(result)
-    }
+    }};
+}
+pub(crate) use align_language;
 
-    fn align_stochastic_language(
-        &mut self,
-        log: &dyn EbiTraitFiniteStochasticLanguage,
-    ) -> Result<StochasticLanguageOfAlignments> {
-        if self.get_initial_state().is_none() {
+macro_rules! align_stochastic_language {
+    ($self:expr, $log:expr) => {{
+        if $self.get_initial_state().is_none() {
             return Err(anyhow!(
                 "Model has the empty language, and can therefore not be aligned."
             ));
         }
 
-        let mut activity_key = self.activity_key().clone();
+        let mut activity_key = $self.activity_key().clone();
         let translator = Arc::new(ActivityKeyTranslator::new(
-            log.activity_key(),
+            $log.activity_key(),
             &mut activity_key,
         ));
-        let error: Arc<Mutex<Option<Error>>> = Arc::new(Mutex::new(None));
-        let log_len = log.number_of_traces();
+        let error: Arc<std::sync::Mutex<Option<ebi_objects::anyhow::Error>>> =
+            Arc::new(std::sync::Mutex::new(None));
+        let log_len = $log.number_of_traces();
 
         log::info!("Compute alignments");
-        let progress_bar = EbiCommand::get_progress_bar_ticks(log.number_of_traces());
+        let progress_bar = EbiCommand::get_progress_bar_ticks($log.number_of_traces());
 
         //compute alignments multi-threadedly
-        let aligned_traces = log
+        let aligned_traces = $log
             .par_iter_traces_probabilities()
             .filter_map(|(trace, probability)| {
                 let translator = Arc::clone(&translator);
-                let self2 = Arc::from(&self);
+                let self2 = Arc::from(&$self);
 
                 let trace_translated = translator.translate_trace(trace);
 
@@ -192,21 +191,63 @@ where
         let mut result = StochasticLanguageOfAlignments::new(activity_key);
         result.append(aligned_traces);
         Ok(result)
-    }
+    }};
+}
+pub(crate) use align_stochastic_language;
 
-    /**
-     * Please note to ensure the trace and the semantics use the same ActivityKey, or they have been translated
-     */
-    fn align_trace(&self, trace: &[Activity]) -> Result<(Vec<Move>, usize)> {
-        if let Some((states, cost)) = align_astar(self, trace) {
-            Ok((transform_alignment(self, trace, states)?, cost))
+macro_rules! align_trace {
+    ($self:expr, $trace:expr) => {
+        {
+            if let Some((states, cost)) = crate::techniques::conformance_non_stochastic_align_astar::align_astar($self, $trace) {
+            Ok((crate::techniques::conformance_non_stochastic_align_astar::transform_alignment($self, $trace, states)?, cost))
         } else {
             Err(anyhow!(
                 "The synchronous product has no way to terminate: it is impossible to reach a deadlock."
             ))
         }
-    }
+        }
+    };
 }
+pub(crate) use align_trace;
+
+macro_rules! align_astar {
+    ($t:ty) => {
+        impl ConformanceNonStochasticAlign for $t {
+            fn align_language(
+                &mut self,
+                log: &dyn EbiTraitFiniteLanguage,
+            ) -> Result<LanguageOfAlignments> {
+                align_language!(self, log)
+            }
+
+            fn align_stochastic_language(
+                &mut self,
+                log: &dyn EbiTraitFiniteStochasticLanguage,
+            ) -> Result<StochasticLanguageOfAlignments> {
+                align_stochastic_language!(self, log)
+            }
+
+            fn align_trace(&self, trace: &[Activity]) -> Result<(Vec<Move>, usize)> {
+                align_trace!(self, trace)
+            }
+        }
+    };
+}
+align_astar!(BusinessProcessModelAndNotation);
+align_astar!(DeterministicFiniteAutomaton);
+align_astar!(DirectlyFollowsGraph);
+align_astar!(DirectlyFollowsModel);
+align_astar!(FiniteLanguage);
+align_astar!(FiniteStochasticLanguage);
+align_astar!(FiniteStochasticPartiallyOrderedLanguage);
+align_astar!(LabelledPetriNet);
+align_astar!(NondeterministicFiniteAutomaton);
+align_astar!(PartiallyOrderedWorkflowLanguage);
+align_astar!(StochasticBusinessProcessModelAndNotation);
+align_astar!(StochasticDeterministicFiniteAutomaton);
+align_astar!(StochasticDirectlyFollowsModel);
+align_astar!(StochasticNondeterministicFiniteAutomaton);
+align_astar!(StochasticLabelledPetriNet);
 
 pub fn align_astar<T, State>(
     semantics: &T,

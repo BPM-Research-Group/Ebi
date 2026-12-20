@@ -13,6 +13,7 @@ use ebi_objects::{ebi_bpmn::BPMNMarking, StochasticBusinessProcessModelAndNotati
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub enum EbiTraitStochasticPartiallyOrderedSemantics {
+    /// A marking of a BPMN model.
     BPMNMarking(
         Box<
             dyn StochasticPartiallyOrderedSemantics<

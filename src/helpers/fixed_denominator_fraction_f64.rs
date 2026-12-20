@@ -14,13 +14,15 @@ use std::{
 pub struct FixedDenominatorFractionF64(f64);
 
 impl FixedDenominatorFractionF64 {
-    pub fn create(fractions: &Vec<Arc<FractionF64>>) -> Result<Vec<Arc<Self>>> {
+    /// Create a vector of fractions that share the same denominator.
+    pub fn create(fractions: &[Arc<FractionF64>]) -> Result<Vec<Arc<Self>>> {
         Ok(fractions
             .iter()
             .map(|f| Arc::new(Self(f.approx().unwrap())))
             .collect())
     }
 
+    /// Convert to a [FractionF64].
     pub fn to_fraction(self) -> FractionF64 {
         FractionF64::from(self.0)
     }

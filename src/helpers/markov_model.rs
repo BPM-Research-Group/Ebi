@@ -1,6 +1,6 @@
 use ebi_objects::{
     anyhow::{anyhow, Result},
-    ebi_arithmetic::{EbiMatrix, Fraction, FractionMatrix, IdentityMinus, Inversion, Signed, Zero},
+    ebi_arithmetic::{EbiMatrix, Fraction, FractionMatrix, IdentityMinus, Inversion, Signed},
 };
 use std::fmt::{Debug, Display};
 
@@ -22,6 +22,7 @@ impl<S: PartialEq + Clone> Default for MarkovModel<S> {
 }
 
 impl<S: PartialEq + Clone> MarkovModel<S> {
+    /// Return a state, potentially new.
     pub fn add_or_find_state(&mut self, state: S, initial_value: Fraction) -> (usize, bool) {
         if let Some(state_index) = self.states.iter().position(|s| s == &state) {
             //already present
@@ -39,34 +40,30 @@ impl<S: PartialEq + Clone> MarkovModel<S> {
         }
     }
 
+    /// Returns whether the state is in the model.
     pub fn contains_state(&self, state: &S) -> Option<usize> {
         self.states.iter().position(|s| s == state)
     }
 
+    /// Returns the states.
     pub fn get_states_owned(self) -> Vec<S> {
         self.states
     }
 
+    /// Returns a reference to the states.
     pub fn get_states(&self) -> &Vec<S> {
         &self.states
     }
 
-    /**
-     * Redirects flow from source -> source to source -> target
-     */
+    /// Redirects flow from source -> source to source -> target
     pub fn set_flow(&mut self, source: usize, target: usize, flow: &Fraction) {
         self.edges.decrease(source, source, flow);
         self.edges.increase(source, target, flow);
     }
 
+    /// Make the initial vector sum to one.
     pub fn normalise_initial_vector(&mut self) -> Result<()> {
-        let sum = self
-            .initial_vector
-            .iter()
-            .fold(Fraction::zero(), |mut a, b| {
-                a += b;
-                a
-            });
+        let sum = self.initial_vector.iter().sum::<Fraction>();
         if sum.is_positive() {
             self.initial_vector.retain_mut(|x| {
                 *x /= &sum;
@@ -78,6 +75,7 @@ impl<S: PartialEq + Clone> MarkovModel<S> {
         }
     }
 
+    /// Replace the states for which `states` is true with a clone of `state`.
     pub fn set_states(&mut self, states: &[bool], state: S) {
         for (index, maybe) in states.iter().enumerate() {
             if *maybe {
@@ -86,9 +84,7 @@ impl<S: PartialEq + Clone> MarkovModel<S> {
         }
     }
 
-    /**
-     * Remove all outgoing transitions of this state, and make the state absorbing.
-     */
+    /// Remove all outgoing transitions of this state, and make the state absorbing.
     pub fn make_states_absorbing(&mut self, states: &[bool]) {
         for (state, maybe) in states.iter().enumerate() {
             if *maybe {
@@ -98,6 +94,7 @@ impl<S: PartialEq + Clone> MarkovModel<S> {
         }
     }
 
+    /// Returns a [Vec] of [bool] that is `true` if and only if the state can reach any state of `states_to_reach`.
     pub fn get_states_that_cannot_reach(&self, mut states_to_reach: Vec<usize>) -> Vec<bool> {
         let mut notseen = vec![true; self.states.len()];
         states_to_reach.iter().for_each(|x| notseen[*x] = false);
@@ -113,9 +110,7 @@ impl<S: PartialEq + Clone> MarkovModel<S> {
         notseen
     }
 
-    /**
-     * Raise the edge matrix to infinity / solve the Markov chain.
-     */
+    /// Raise the edge matrix to infinity / solve the Markov chain.
     pub fn pow_infty(&mut self) -> Result<Vec<Fraction>> {
         // println!("solve Markov model {}", self.edges);
 

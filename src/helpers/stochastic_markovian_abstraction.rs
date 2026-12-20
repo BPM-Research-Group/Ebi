@@ -27,19 +27,20 @@ pub trait AbstractStochasticMarkovian {
 #[derive(Debug, Clone)]
 /// A k-th order Markovian abstraction of a stochastic language.
 pub struct StochasticMarkovianAbstraction {
-    pub activity_key: ActivityKey,
+    activity_key: ActivityKey,
 
     /// The order of the abstraction (k)
     pub order: usize,
 
     /// The mapping from subtraces to normalised frequencies
-    pub abstraction: FxHashMap<Vec<Activity>, Fraction>,
+    abstraction: FxHashMap<Vec<Activity>, Fraction>,
 
-    pub start_activity: Activity,
-    pub end_activity: Activity,
+    start_activity: Activity,
+    end_activity: Activity,
 }
 
 impl StochasticMarkovianAbstraction {
+    /// Create a start and an end activity whose name is not in the [ActivityKey].
     pub fn create_start_end(activity_key: &mut ActivityKey) -> (Activity, Activity) {
         let max_len = activity_key
             .labels()
@@ -51,6 +52,7 @@ impl StochasticMarkovianAbstraction {
         (start_activity, end_activity)
     }
 
+    /// Make two abstractions have the same artificial start and end events.
     pub fn harmonise_start_end(&mut self, other: &mut StochasticMarkovianAbstraction) {
         //start
         {

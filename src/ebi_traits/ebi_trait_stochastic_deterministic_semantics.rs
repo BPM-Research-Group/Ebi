@@ -27,15 +27,20 @@ use ebi_objects::{
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub enum EbiTraitStochasticDeterministicSemantics {
-    Usize(Box<dyn StochasticDeterministicSemantics<DetState = usize>>),
+    /// A state of an automaton.
     AutomatonState(Box<dyn StochasticDeterministicSemantics<DetState = AutomatonState>>),
+
+    /// A distribution of states of an automaton.
     AutomatonStateDistribution(
         Box<dyn StochasticDeterministicSemantics<DetState = PMarking<AutomatonState>>>,
     ),
-    UsizeDistribution(Box<dyn StochasticDeterministicSemantics<DetState = PMarking<usize>>>),
+
+    /// A distribution of markings of a Petri net.
     LPNMarkingDistribution(
         Box<dyn StochasticDeterministicSemantics<DetState = PMarking<LPNMarking>>>,
     ),
+
+    /// A distribution of markings in a process tree.
     TreeMarkingDistribution(
         Box<dyn StochasticDeterministicSemantics<DetState = PMarking<TreeMarking>>>,
     ),

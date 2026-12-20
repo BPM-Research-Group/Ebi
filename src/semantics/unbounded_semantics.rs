@@ -1,6 +1,7 @@
 use crate::{
     ebi_framework::Displayable,
-    techniques::{AlignmentHeuristics, ValidateAlignments},
+    helpers::ValidateAlignments,
+    techniques::{AlignmentHeuristics, ConformanceNonStochasticAlign},
 };
 use ebi_objects::{
     anyhow::Result, ebi_objects::labelled_petri_net::TransitionIndex, Activity, HasActivityKey,
@@ -19,6 +20,7 @@ pub trait UnboundedSemantics:
     + AlignmentHeuristics<AliState = Self::SemState>
     + HasActivityKey
     + ValidateAlignments
+    + ConformanceNonStochasticAlign
 {
     /// The state type on which analyses are performed.
     type SemState: Displayable;

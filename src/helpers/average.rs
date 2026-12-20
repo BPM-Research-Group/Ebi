@@ -15,6 +15,7 @@ pub struct Average {
 }
 
 impl Average {
+    /// Create an average computation from a [TriangularDistanceMatrix].
     pub fn new(matrix: TriangularDistanceMatrix) -> Result<Self> {
         let len = matrix.len();
         Ok(Self {
@@ -23,6 +24,7 @@ impl Average {
         })
     }
 
+    /// Create an average computation from [MatchedDistances].
     pub fn from_matched_distances(distances: &Arc<MatchedDistances>) -> Self {
         Self {
             distances: Arc::clone(distances),
@@ -30,10 +32,12 @@ impl Average {
         }
     }
 
+    /// Add cardinality to one of the numbers; that is, change the weights.
     pub fn add(&mut self, index_i: usize, index_j: usize) {
         self.cardinality[index_i][index_j] += 1;
     }
 
+    /// Compute the average.
     pub fn average(self) -> Result<Fraction> {
         let mut count = 0;
         let mut sum = FixedDenominatorFraction::zero();

@@ -42,6 +42,7 @@ pub struct WeightedTriangularDistanceMatrix {
 }
 
 impl WeightedTriangularDistanceMatrix {
+    /// Create a new [WeightedTriangularDistanceMatrix].
     pub fn new<L>(lang: &L) -> Self
     where
         L: EbiTraitFiniteStochasticLanguage + ?Sized,
@@ -87,7 +88,7 @@ impl WeightedTriangularDistanceMatrix {
         }
     }
 
-    //distances for an iterator (trace, cardinality)
+    /// Distances for an iterator (trace, cardinality)
     pub fn new_from_iterator<'a, I>(it: I) -> Self
     where
         I: Iterator<Item = (&'a Vec<Activity>, &'a u64)> + Send + Clone + Sync,
@@ -131,6 +132,7 @@ impl WeightedTriangularDistanceMatrix {
         }
     }
 
+    /// From an event log with trace attributes.
     pub fn new_from_event_log_trace_attributes(log: &dyn EbiTraitEventLogTraceAttributes) -> Self {
         log::info!("Compute triangular distances");
 

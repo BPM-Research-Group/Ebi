@@ -2,10 +2,7 @@ use crate::{
     ebi_framework::{Displayable, EbiCommand},
     ebi_traits::{EbiTraitEventLogEventAttributes, EbiTraitSemantics},
     semantics::UnboundedSemantics,
-    techniques::{
-        analyse_non_stochastic_executions::resource_utilisation::set_resource_utilisations,
-        conformance_non_stochastic_align::ConformanceNonStochasticAlign,
-    },
+    techniques::analyse_non_stochastic_executions::resource_utilisation::set_resource_utilisations,
 };
 use chrono::{DateTime, FixedOffset};
 use ebi_objects::{

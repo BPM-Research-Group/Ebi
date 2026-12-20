@@ -18,7 +18,8 @@ use std::{
 pub struct FixedDenominatorFractionExact(Natural, Arc<Natural>);
 
 impl FixedDenominatorFractionExact {
-    pub fn create(fractions: &Vec<Arc<FractionExact>>) -> Result<Vec<Arc<Self>>> {
+    /// Create a vector of fractions that share the same denominator.
+    pub fn create(fractions: &[Arc<FractionExact>]) -> Result<Vec<Arc<Self>>> {
         match fractions.iter().next() {
             None => Ok(vec![]),
             Some(_) => {
@@ -46,6 +47,7 @@ impl FixedDenominatorFractionExact {
         }
     }
 
+    /// Find the lowest common multiple of a list of [Natural]s.
     pub fn lowest_common_multiple(numbers: &[Natural]) -> Result<Natural> {
         if numbers.is_empty() {
             return Err(anyhow!("cannot compute lcm on empty list"));
@@ -53,13 +55,14 @@ impl FixedDenominatorFractionExact {
 
         let mut it = numbers.iter();
         let mut result = it.next().unwrap().to_owned().to_owned();
-        while let Some(number) = it.next() {
+        for number in it {
             result = result.lcm(number);
         }
 
         Ok(result)
     }
 
+    /// Convert to a [FractionExact].
     pub fn to_fraction(self) -> FractionExact {
         match self {
             Self(numer, denom) => {
@@ -91,11 +94,9 @@ where
         } else if rhs.borrow().is_zero() {
             //do nothing
         } else {
-            match (self, rhs.borrow()) {
-                (FixedDenominatorFractionExact(x, _), FixedDenominatorFractionExact(y, _)) => {
-                    x.add_assign(y)
-                }
-            };
+            let (FixedDenominatorFractionExact(x, _), FixedDenominatorFractionExact(y, _)) =
+                (self, rhs.borrow());
+            x.add_assign(y);
         }
     }
 }
@@ -111,11 +112,9 @@ impl AddAssign<&Arc<FixedDenominatorFractionExact>> for FixedDenominatorFraction
         {
             //do nothing
         } else {
-            match (self, rhs.borrow()) {
-                (FixedDenominatorFractionExact(x, _), FixedDenominatorFractionExact(y, _)) => {
-                    x.add_assign(y)
-                }
-            };
+            let (FixedDenominatorFractionExact(x, _), FixedDenominatorFractionExact(y, _)) =
+                (self, rhs.borrow());
+            x.add_assign(y);
         }
     }
 }

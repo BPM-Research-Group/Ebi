@@ -3,11 +3,11 @@ use crate::{
         EbiCommand, EbiInput, EbiInputType, EbiOutput, EbiOutputType, EbiTrait, EbiTraitObject,
     },
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage},
+    helpers::ValidateAlignments,
     semantics::UnboundedSemantics,
     techniques::{
         ConformanceNonStochasticAlign, DiscoverAlergia, DiscoverAlignment, DiscoverCIBDO,
         DiscoverDirectlyFollowsFiltering, DiscoverOccurrence, DiscoverRandom, DiscoverUniform,
-        ValidateAlignments,
     },
 };
 use ebi_objects::{

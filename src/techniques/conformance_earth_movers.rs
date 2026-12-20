@@ -12,7 +12,9 @@ pub trait ConformanceEarthMovers {
     ) -> Result<Fraction>;
 }
 
+/// Compute EMSC on a matrix of distances.
 pub trait ConformanceEarthMoversOnDistances {
+    /// Returns EMSC.
     fn earth_movers_stochastic_conformance(&self) -> Result<Fraction>;
 }
 

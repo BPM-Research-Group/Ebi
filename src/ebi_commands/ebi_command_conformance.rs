@@ -260,7 +260,7 @@ pub const EBI_CONFORMANCE_JSSC_SAMPLE: EbiCommand = EbiCommand::Command {
     ),
     latex_link: Some("see \\cref{def:jssc}"),
     cli_command: None,
-    exact_arithmetic: false,
+    exact_arithmetic: true,
     input_types: &[
         SAMPLED_OBJECT_INPUTS,
         SAMPLED_OBJECT_INPUTS,
@@ -539,7 +539,7 @@ pub const EBI_CONFORMANCE_CHI_SQUARED: EbiCommand = EbiCommand::Command {
     explanation_short: "Compute Chi-Square stochastic conformance.",
     explanation_long: Some("Compute chi-square stochastic conformance."),
     latex_link: Some(
-        r"Chi-squared stochastic conformance is computed as follows:
+        r"Chi-square stochastic conformance is computed as follows:
         
         \begin{definition}[Chi-squared stochastic conformance~\cite{DBLP:conf/eccv/PeleW10}]
             \label{def:cssc}

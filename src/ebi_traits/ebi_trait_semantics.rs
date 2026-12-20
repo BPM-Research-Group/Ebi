@@ -53,15 +53,26 @@ pub(crate) use trait_definition_finalisation;
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub enum EbiTraitSemantics {
+    /// A state of an automaton.
     AutomatonState(
         Box<dyn UnboundedSemantics<SemState = AutomatonState, AliState = AutomatonState>>,
     ),
+
+    /// A marking from a Petri net.
     Marking(Box<dyn UnboundedSemantics<SemState = LPNMarking, AliState = LPNMarking>>),
+
+    /// A marking from a process tree.
     TreeMarking(Box<dyn UnboundedSemantics<SemState = TreeMarking, AliState = TreeMarking>>),
+
+    /// A marking from a BPMN model.
     BPMNMarking(Box<dyn UnboundedSemantics<SemState = BPMNMarking, AliState = BPMNMarking>>),
+
+    /// A marking of a finite stochastic partially ordered language.
     FspolangMarking(
         Box<dyn UnboundedSemantics<SemState = FspolangMarking, AliState = FspolangMarking>>,
     ),
+
+    /// A finite language state.
     LangState(Box<dyn UnboundedSemantics<SemState = LangState, AliState = LangState>>),
 }
 

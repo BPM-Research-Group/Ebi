@@ -16,8 +16,13 @@ use ebi_objects::{
 /// Supported distance metrics for Markovian abstraction comparison.
 #[derive(Clone, Copy, Debug, EbiInputEnum)]
 pub enum DistanceMeasure {
+    /// Chi-square stochastic conformance.
     CSSC,
+
+    /// Hellinger stochastic conformance.
     HSC,
+
+    /// Unit earth movers' stochastic conformance.
     UEMSC,
 }
 
@@ -37,6 +42,7 @@ impl DistanceMeasure {
     }
 }
 
+/// Conduct a Markovian abstraction, and compute a distance on it.
 pub trait ConformanceMarkovian {
     /// Compare `self` with a stochastic labelled Petri net using the selected distance measure over their k-th order Markovian abstractions, and return a conformance score between 0 and 1 (both inclusive) where 1 means a perfect match.
     fn markovian_conformance(

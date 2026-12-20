@@ -25,26 +25,36 @@ use rayon::iter::{IntoParallelIterator, ParallelIterator};
 use std::fmt::Debug;
 use std::{iter::FusedIterator, sync::Arc};
 
-/// Operations and methods on a matrix of distances.
+/// Operations and methods on a matrix of distances, where the elements have weights that can be easily changed.
 pub trait WeightedDistances: Send + Sync + Debug {
+    /// Returns the number of elements in the A direction.
     fn len_a(&self) -> usize;
 
+    /// Returns the number of elements in the B direction.
     fn len_b(&self) -> usize;
 
+    /// Returns a reference to the weight set for the element in the A direction.
     fn weight_a(&self, index_a: usize) -> &Fraction;
 
+    /// Returns a mutable reference to the weight set for the element in the A direction.
     fn weight_a_mut(&mut self, index_a: usize) -> &mut Fraction;
 
+    /// Returns a reference to the weight set for the element in the B direction.
     fn weight_b(&self, index_b: usize) -> &Fraction;
 
+    /// Returns a mutable reference to the weight set for the element in the B direction.
     fn weight_b_mut(&mut self, index_b: usize) -> &mut Fraction;
 
+    /// Returns the distance.
     fn distance(&self, index_a: usize, index_b: usize) -> &Fraction;
 
+    /// Returns an iterator over (index_a, index_b, distance).
     fn iter(&self) -> Box<dyn Iterator<Item = (usize, usize, &Fraction)> + '_>;
 
+    /// Clone the weights of the matrix. Should not clone the distances themselves, only the weights.
     fn clone(&self) -> Box<dyn WeightedDistances>;
 
+    /// Clone the matrix and set all weights to zero.
     fn clone_weights_zero(&self) -> Box<dyn WeightedDistances>;
 
     #[cfg(any(
@@ -55,9 +65,7 @@ pub trait WeightedDistances: Send + Sync + Debug {
         all(feature = "eexactarithmetic", feature = "eapproximatearithmetic"),
         all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")),
     ))]
-    /**
-     * Only call in exact mode.
-     */
+    /// Only call in exact mode.
     fn lowest_common_multiple_denominators_distances(&self) -> Result<Natural>;
 
     #[cfg(any(
@@ -68,9 +76,7 @@ pub trait WeightedDistances: Send + Sync + Debug {
         all(feature = "eexactarithmetic", feature = "eapproximatearithmetic"),
         all(feature = "eexactarithmetic", not(feature = "eapproximatearithmetic")),
     ))]
-    /**
-     * Only call in exact mode.
-     */
+    /// Only call in exact mode.
     fn lowest_common_multiple_denominators_weights(&self) -> Result<Natural>;
 }
 
@@ -82,6 +88,7 @@ pub struct TriangularDistanceMatrix {
 }
 
 impl TriangularDistanceMatrix {
+    /// Create a new [TriangularDistanceMatrix] from a trace iterator.
     pub fn new<T>(log: &T) -> Self
     where
         T: NumberOfTraces + IntoRefTraceIterator + ?Sized,
@@ -120,17 +127,17 @@ impl TriangularDistanceMatrix {
         }
     }
 
-    /**
-     * Return the lenghth of one side of the matrix
-     */
+    /// Return the lenghth of one side of the matrix
     pub fn len(&self) -> usize {
         self.len
     }
 
+    /// Returns whether the matrix is empty.
     pub fn is_empty(&self) -> bool {
         self.len == 0
     }
 
+    /// Returns a zero value.
     pub fn get_zero(&self) -> Arc<Fraction> {
         self.zero.clone()
     }
@@ -157,6 +164,7 @@ impl TriangularDistanceMatrix {
         (len * (len - 1)) / 2
     }
 
+    /// Returns the distance between item `i` and `j`.
     pub fn get(&self, i: usize, j: usize) -> &Arc<Fraction> {
         if i == j {
             &self.zero

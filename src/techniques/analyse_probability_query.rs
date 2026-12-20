@@ -45,12 +45,6 @@ impl AnalyseProbabilityQuery for EbiTraitStochasticDeterministicSemantics {
             EbiTraitStochasticDeterministicSemantics::AutomatonStateDistribution(sem) => {
                 sem.all_traces_with_minimum_probability(at_least)
             }
-            EbiTraitStochasticDeterministicSemantics::Usize(sem) => {
-                sem.all_traces_with_minimum_probability(at_least)
-            }
-            EbiTraitStochasticDeterministicSemantics::UsizeDistribution(sem) => {
-                sem.all_traces_with_minimum_probability(at_least)
-            }
             EbiTraitStochasticDeterministicSemantics::LPNMarkingDistribution(sem) => {
                 sem.all_traces_with_minimum_probability(at_least)
             }
@@ -68,16 +62,9 @@ impl AnalyseProbabilityQuery for EbiTraitStochasticDeterministicSemantics {
             EbiTraitStochasticDeterministicSemantics::AutomatonStateDistribution(sem) => {
                 sem.most_likely_traces(number_of_traces)
             }
-            EbiTraitStochasticDeterministicSemantics::Usize(sem) => {
-                sem.most_likely_traces(number_of_traces)
-            }
-            EbiTraitStochasticDeterministicSemantics::UsizeDistribution(sem) => {
-                sem.most_likely_traces(number_of_traces)
-            }
             EbiTraitStochasticDeterministicSemantics::LPNMarkingDistribution(sem) => {
                 sem.most_likely_traces(number_of_traces)
             }
-
             EbiTraitStochasticDeterministicSemantics::TreeMarkingDistribution(sem) => {
                 sem.most_likely_traces(number_of_traces)
             }
@@ -90,12 +77,6 @@ impl AnalyseProbabilityQuery for EbiTraitStochasticDeterministicSemantics {
                 sem.likeliest_traces_that_cover(coverage)
             }
             EbiTraitStochasticDeterministicSemantics::AutomatonStateDistribution(sem) => {
-                sem.likeliest_traces_that_cover(coverage)
-            }
-            EbiTraitStochasticDeterministicSemantics::Usize(sem) => {
-                sem.likeliest_traces_that_cover(coverage)
-            }
-            EbiTraitStochasticDeterministicSemantics::UsizeDistribution(sem) => {
                 sem.likeliest_traces_that_cover(coverage)
             }
             EbiTraitStochasticDeterministicSemantics::LPNMarkingDistribution(sem) => {

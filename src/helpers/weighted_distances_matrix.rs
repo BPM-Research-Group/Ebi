@@ -89,6 +89,7 @@ impl WeightedDistanceMatrix {
         }
     }
 
+    /// Create from components.
     pub fn from_precomputed(
         weights_a: Vec<Fraction>,
         weights_b: Vec<Fraction>,
@@ -101,6 +102,7 @@ impl WeightedDistanceMatrix {
         }
     }
 
+    /// Create a distances matrix from partially ordered languages.
     pub fn from_partially_ordered_languages(
         lang_a: &FiniteStochasticPartiallyOrderedLanguage,
         lang_b: &FiniteStochasticPartiallyOrderedLanguage,
@@ -142,6 +144,7 @@ impl WeightedDistanceMatrix {
         }
     }
 
+    /// Create the distance matrix from partially ordered languages.
     pub fn from_total_and_partially_ordered_languages<L>(
         lang_a: &mut L,
         lang_b: &FiniteStochasticPartiallyOrderedLanguage,

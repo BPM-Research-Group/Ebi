@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.3.42] - 2026-12-20
+
+### Added
+
+- Roots are now computed with the `Real` type alias from [ebi_arithmetic](https://crates.io/crates/ebi_arithmetic) (which wraps [hyperreal::Real](https://crates.io/crates/hyperreal)).
+- A helper to validate (well, make a best guess) on whether an alignment belongs to a model. 
+- Commands such as fitness and escaping-edges-precision now accept both alignments (which will be validated) or the model directly.
+
+### Changed
+
+- Jensen-Shannon conformance and its sampling variant now support exact arithmetic.
+- Several techniques, when called from Rust, required `Box<dyn EbiTrait...>` as input. As this limits their applicability, where possible, these have been replaced with `&dyn EbiTrait...`. If you get an error, try to not `Box` the input, or call `.as_ref()` or `as_mut()`.
+- The `math` module has been renamed `helpers`, and techniques that are not directly accessible as commands have been moved there.
+- Technique modules have been renamed to match their location in the Ebi command tree. Furthermore, all technique traits are re-exported from the `techniques` module.
+- A deprecation warning for Python functions has been added where these functions have changed.
+- `HashMap`s have had their hasher replaced to `FnvDefaultHasher`, as Ebi does not need to be cryptographically secure.
+- Alignments moved from blanket to macro-based implementations to support dedicated algorithms for certain structs (such as process trees). 
+
+### Removed
+
+- The `LogDiv`, `ContainsRoot` and `RootLogDiv` structs and their corresponding output machineries were removed.
+- The traits `IterableLanguage` and `IterableStochasticLanguage` were removed as they would likely not see any use.

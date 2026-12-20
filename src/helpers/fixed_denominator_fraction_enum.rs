@@ -17,13 +17,21 @@ use std::{
 /// In return, the denominator is fixed and operations are much cheaper.
 #[derive(Clone)]
 pub enum FixedDenominatorFractionEnum {
-    Zero, //an exact zero value for which the denominator is not known (yet)
+    /// An exact zero value for which the denominator is not known (yet).
+    Zero,
+
+    /// An exact value.
     Exact(Natural, Arc<Natural>),
+
+    /// An approximate value.
     Approximate(f64),
+
+    /// Indicates that exact and arithmetic arithmetic were combined in an operation, which is undefined.
     CannotCombineExactAndApprox,
 }
 
 impl FixedDenominatorFractionEnum {
+    /// Create a vector of fractions that share the same denominator.
     pub fn create(fractions: &[Arc<FractionEnum>]) -> Result<Vec<Arc<Self>>> {
         match fractions.iter().next() {
             None => Ok(vec![]),
@@ -70,6 +78,7 @@ impl FixedDenominatorFractionEnum {
         }
     }
 
+    /// Find the lowest common multiple of a list of [Natural]s.
     pub fn lowest_common_multiple(numbers: &[Natural]) -> Result<Natural> {
         if numbers.is_empty() {
             return Err(anyhow!("cannot compute lcm on empty list"));
@@ -98,6 +107,7 @@ impl FixedDenominatorFractionEnum {
         }
     }
 
+    /// Convert to a [FractionEnum].
     pub fn to_fraction(self) -> FractionEnum {
         match self {
             Self::Exact(numer, denom) => {

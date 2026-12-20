@@ -48,8 +48,6 @@ impl Correlation for Fraction {
             return Err(anyhow!("The standard deviation is zero."));
         }
 
-        let result = num / (den_x * den_y);
-
-        result
+        num / (den_x * den_y)
     }
 }

@@ -276,10 +276,11 @@ pub mod helpers {
     mod markov_model;
     mod partially_ordered_trace_distance;
     mod stochastic_markovian_abstraction;
+    mod validate_alignment;
     mod weighted_distances_matrix;
-    mod weighted_triangular_distance_matirx;
+    mod weighted_triangular_distance_matrix;
 
-    pub use average::Average;
+    pub use average::{Average, MatchedDistances};
     pub use components::Components;
     pub use correlation::Correlation;
     pub use directly_follows_graph_abstractor::DirectlyFollowsAbstractor;
@@ -294,8 +295,9 @@ pub mod helpers {
     pub use stochastic_markovian_abstraction::{
         build_embedded_snfa, AbstractStochasticMarkovian, StochasticMarkovianAbstraction,
     };
+    pub use validate_alignment::ValidateAlignments;
     pub use weighted_distances_matrix::WeightedDistanceMatrix;
-    pub use weighted_triangular_distance_matirx::WeightedTriangularDistanceMatrix;
+    pub use weighted_triangular_distance_matrix::WeightedTriangularDistanceMatrix;
 }
 
 /// Semantics provide meaning and interpretation to behaviour.
@@ -485,7 +487,6 @@ pub mod techniques {
     pub use conformance_jensen_shannon::ConformanceJensenShannon;
     pub use conformance_markovian::{ConformanceMarkovian, DistanceMeasure};
     pub use conformance_non_stochastic_align::ConformanceNonStochasticAlign;
-    pub use conformance_non_stochastic_align::ValidateAlignments;
     pub(crate) use conformance_non_stochastic_align_astar::AlignmentHeuristics;
     pub use conformance_non_stochastic_align_process_tree::ProcessTreeAligner;
     pub use conformance_non_stochastic_escaping_edges_precision::ConformanceNonStochasticEscapingEdgesPrecision;

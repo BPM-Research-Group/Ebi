@@ -42,7 +42,6 @@ impl Sample for EbiTraitStochasticSemantics {
     fn sample(&self, number_of_traces: usize) -> Result<FiniteStochasticLanguage> {
         match self {
             EbiTraitStochasticSemantics::Marking(s) => s.sample(number_of_traces),
-            EbiTraitStochasticSemantics::Usize(s) => s.sample(number_of_traces),
             EbiTraitStochasticSemantics::AutomatonState(s) => s.sample(number_of_traces),
             EbiTraitStochasticSemantics::TreeMarking(s) => s.sample(number_of_traces),
             EbiTraitStochasticSemantics::LangState(s) => s.sample(number_of_traces),
