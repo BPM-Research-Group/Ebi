@@ -782,8 +782,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_arithmetic"
-version = "0.3.19"
-source = "git+https://github.com/BPM-Research-Group/Ebi_arithmetic.git#b74348cc401b3dec40f2f6a541bace507252d5b8"
+version = "0.3.20"
+source = "git+https://github.com/BPM-Research-Group/Ebi_arithmetic.git#cee20497db109ac84979ec73f771e5dc95130f7a"
 dependencies = [
  "anyhow",
  "document-features",
@@ -799,8 +799,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_bpmn"
-version = "0.0.59"
-source = "git+https://github.com/BPM-Research-Group/Ebi_BPMN.git#62c7bd3b19582a27d60520f1d87dbbf8f096c3fe"
+version = "0.0.60"
+source = "git+https://github.com/BPM-Research-Group/Ebi_BPMN.git#8de9da061942c517b172c714f8e7eb1d442ee788"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -829,8 +829,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_objects"
-version = "0.3.208"
-source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#fd925cc492117a44356b0329c4cf36c783e68be3"
+version = "0.3.209"
+source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#d338710a467834f56429039469905edb32d5a7f0"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -862,8 +862,8 @@ dependencies = [
 
 [[package]]
 name = "ebi_optimisation"
-version = "0.3.12"
-source = "git+https://github.com/BPM-Research-Group/Ebi_optimisation.git#d6b47a24abde855cd7a8900551751f6979c65ddf"
+version = "0.3.13"
+source = "git+https://github.com/BPM-Research-Group/Ebi_optimisation.git#0c3c4fa7e245b430ec9aa3f416d300208ae90376"
 dependencies = [
  "ebi_arithmetic",
  "indexmap 2.15.0",
