@@ -107,7 +107,7 @@ pub(crate) fn exact_parts(
 #[cfg(test)]
 mod exact_parts_tests {
     use super::exact_parts;
-    use ebi_objects::ebi_arithmetic::{exact::set_exact_globally, Fraction};
+    use ebi_objects::ebi_arithmetic::{set_exact_globally, Fraction};
 
     fn parts(text: &str) -> (String, String) {
         set_exact_globally(true);

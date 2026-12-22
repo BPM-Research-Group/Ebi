@@ -722,7 +722,9 @@ fn translate_pm4py_process_tree(s: &str) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{ebi_framework::EbiInputType, python::python_import::ImportableFromPM4Py};
+    use crate::{
+        ebi_framework::EbiInputType, surfaces::python::python_import::ImportableFromPM4Py,
+    };
     use ebi_objects::{EventLogPython, EventLogXes, LabelledPetriNet, ProcessTree};
     use std::fs;
 

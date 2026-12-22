@@ -30,7 +30,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
         &EBI_DISCOVER_NON_STOCHASTIC_TRACE_MODEL,
         &EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER,
         &EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER_INFREQUENT,
-        &EBI_DISCOVER_NON_STOCHASTIC_PALIA,
+        &EBI_DISCOVER_NON_STOCHASTIC_IPALIA,
         &EBI_DISCOVER_NON_STOCHASTIC_SPLIT_MINER,
     ],
 };
@@ -242,12 +242,12 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER_INFREQUENT: EbiCommand = E
 };
 
 /// Discover a labelled Petri net using the PALIA algorithm.
-pub const EBI_DISCOVER_NON_STOCHASTIC_PALIA: EbiCommand = EbiCommand::Command {
-    name_short: "palia",
-    name_long: None,
+pub const EBI_DISCOVER_NON_STOCHASTIC_IPALIA: EbiCommand = EbiCommand::Command {
+    name_short: "ipa",
+    name_long: Some("i-palia"),
     explanation_short: "Discover a BPMN model using the I-PALIA algorithm.",
     explanation_long: Some(
-        "Apply the PALIA algorithm, which merges the states of a prefix acceptor tree and then detects parallel blocks.",
+        "Apply the I-PALIA algorithm, which merges the states of a prefix acceptor tree and then detects parallel blocks.",
     ),
     latex_link: Some("\\cite{DBLP:journals/jiis/FernandezLlatasB26}"),
     cli_command: None,

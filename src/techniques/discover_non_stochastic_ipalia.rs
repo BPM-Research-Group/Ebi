@@ -55,15 +55,12 @@ pub enum TransitionsMergeMode {
 #[derive(Clone)]
 pub struct PaliaParameters {
     pub mode: TransitionsMergeMode,
-    /// All nodes of a milestone activity are fused.
-    pub milestones: Vec<Activity>,
 }
 
 impl Default for PaliaParameters {
     fn default() -> Self {
         Self {
             mode: TransitionsMergeMode::Equivalent,
-            milestones: vec!["MM".to_string()],
         }
     }
 }
@@ -326,16 +323,6 @@ impl Tpa {
         self.consecutive_merge();
         self.remove_repeated_transitions(&self.live_nodes());
         self.fuse_equivalent(|tpa, n| tpa.nodes[n].end);
-
-        let is_milestone: BTreeSet<N> = self
-            .live_nodes()
-            .into_iter()
-            .filter(|&n| {
-                let label = &self.nodes[n].activity;
-                parameters.milestones.iter().any(|m| m == label)
-            })
-            .collect();
-        self.fuse_equivalent(|_, n| is_milestone.contains(&n));
 
         let first_mode = if parameters.mode == TransitionsMergeMode::Strict {
             TransitionsMergeMode::Strict
@@ -998,8 +985,10 @@ impl Tpa {
 
 #[cfg(test)]
 mod tests {
+    use crate::semantics::UnboundedSemantics;
+
     use super::*;
-    use ebi_objects::FiniteLanguage;
+    use ebi_objects::{FiniteLanguage, HasActivityKey, NumberOfTraces};
     use std::collections::HashSet;
 
     fn log(traces: &[&str]) -> FiniteLanguage {
@@ -1062,11 +1051,6 @@ mod tests {
 
                 let next = (next_state, next_trace);
                 if !visited.contains(&next) {
-                    if visited.len() >= max_states {
-                        return Err(anyhow!(
-                            "the language could not be computed within {max_states} states"
-                        ));
-                    }
                     visited.insert(next.clone());
                     stack.push(next);
                 }
@@ -1075,30 +1059,43 @@ mod tests {
         Ok(result)
     }
 
-    fn check(traces: &[&str]) -> HashSet<String> {
+    fn check(traces: &[&str]) -> FiniteLanguage {
         let lang: Box<dyn EbiTraitFiniteLanguage> = Box::new(log(traces));
         let net = lang.palia(&PaliaParameters::default()).unwrap();
-        let result = language(&net, 7).unwrap();
+        let mut result = language(&net, 7).unwrap();
         println!("{:?} -> {:?}", traces, result);
         for trace in traces {
-            assert!(result.contains(*trace), "{} does not fit", trace);
+            let mut atrace = vec![];
+            for char in trace.chars() {
+                atrace.push(
+                    result
+                        .activity_key_mut()
+                        .label_to_activity(&char.to_string()),
+                );
+            }
+            assert!(result.traces.contains(&atrace), "{} does not fit", trace);
         }
         result
     }
 
     #[test]
     fn sequence_and_choice() {
-        assert_eq!(check(&["abd", "acd"]).len(), 2);
+        assert_eq!(check(&["abd", "acd"]).number_of_traces(), 2);
     }
 
     #[test]
     fn self_loop() {
-        assert!(check(&["ab", "aab"]).contains("aaab"));
+        let mut lang = check(&["ab", "aab"]);
+
+        let aaab = vec!["a", "a", "a", "b"];
+        let aaab = lang.activity_key_mut().process_trace_ref(&aaab);
+
+        assert!(lang.traces.contains(&aaab));
     }
 
     #[test]
     fn parallel() {
-        assert_eq!(check(&["abcd", "acbd"]).len(), 2);
+        assert_eq!(check(&["abcd", "acbd"]).number_of_traces(), 2);
     }
 
     #[test]
