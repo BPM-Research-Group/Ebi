@@ -440,6 +440,7 @@ pub mod techniques {
     mod discover_directly_follows;
     mod discover_non_stochastic_flower_model;
     mod discover_non_stochastic_inductive_miner;
+    mod discover_non_stochastic_palia;
     mod discover_non_stochastic_prefix_tree;
     mod discover_non_stochastic_split_miner;
     mod discover_non_stochastic_trace_model;
@@ -503,6 +504,7 @@ pub mod techniques {
         DiscoverNonStochasticInductiveMiner, DiscoverNonStochasticInductiveMinerWithFrequencies,
         InductiveMinerParameters,
     };
+    pub use discover_non_stochastic_palia::{DiscoverNonStochasticPalia, PaliaParameters};
     pub use discover_non_stochastic_prefix_tree::DiscoverNonStochasticPrefixTree;
     pub use discover_non_stochastic_split_miner::{
         DiscoverNonStochasticSplitMiner, SplitMinerParameters,

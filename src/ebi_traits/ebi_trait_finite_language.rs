@@ -1,6 +1,6 @@
-use crate::ebi_framework::{
-    trait_importers::ToFiniteLanguageTrait, EbiInput, EbiTraitObject, FromEbiTraitObject,
-};
+use crate::{ebi_framework::{
+    EbiInput, EbiTraitObject, FromEbiTraitObject, trait_importers::ToFiniteLanguageTrait,
+}, techniques::AnalyseNonStochasticHasEmptyTrace};
 use ebi_objects::{
     anyhow::{anyhow, Result},
     Activity, FiniteLanguage, FiniteStochasticLanguage, HasActivityKey, Importable,
@@ -12,7 +12,7 @@ use std::fmt::Display;
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub trait EbiTraitFiniteLanguage:
-    IntoRefTraceIterator + HasActivityKey + Display + NumberOfTraces + Send + Sync
+    IntoRefTraceIterator + HasActivityKey + Display + NumberOfTraces + Send + Sync + AnalyseNonStochasticHasEmptyTrace
 {
     /// Converts to a [FiniteLanguage].
     fn to_finite_language(&self) -> FiniteLanguage;
