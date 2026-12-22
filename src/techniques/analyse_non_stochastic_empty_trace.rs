@@ -1,7 +1,7 @@
 use crate::{
     ebi_traits::{
         EbiTraitBoundedSemantics, EbiTraitEventLog, EbiTraitEventLogEventAttributes,
-        EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage,
+        EbiTraitEventLogTraceAttributes,
     },
     semantics::UnboundedSemantics,
 };
@@ -80,8 +80,6 @@ log!(FiniteLanguage);
 log!(FiniteStochasticLanguage);
 log!(FiniteStochasticPartiallyOrderedLanguage);
 log!(dyn EbiTraitEventLog);
-log!(dyn EbiTraitFiniteLanguage);
-log!(dyn EbiTraitFiniteStochasticLanguage);
 log!(dyn EbiTraitEventLogEventAttributes);
 log!(dyn EbiTraitEventLogTraceAttributes);
 

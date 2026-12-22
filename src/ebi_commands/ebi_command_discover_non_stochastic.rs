@@ -1,16 +1,15 @@
 use crate::{
     ebi_framework::{
-        EbiCommand, EbiTrait, EbiTraitObject, {EbiInput, EbiInputType},
-        {
-            EbiOutput,
-            EbiOutputType::{self},
-        },
+        EbiCommand, EbiInput, EbiInputType, EbiOutput,
+        EbiOutputType::{self},
+        EbiTrait, EbiTraitObject,
     },
     ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage},
     techniques::{
         DiscoverNonStochasticFlower, DiscoverNonStochasticInductiveMiner,
-        DiscoverNonStochasticInductiveMinerWithFrequencies, DiscoverNonStochasticPrefixTree,
-        DiscoverNonStochasticSplitMiner, DiscoverNonStochasticTraceModel, SplitMinerParameters,
+        DiscoverNonStochasticInductiveMinerWithFrequencies, DiscoverNonStochasticPalia,
+        DiscoverNonStochasticPrefixTree, DiscoverNonStochasticSplitMiner,
+        DiscoverNonStochasticTraceModel, PaliaParameters, SplitMinerParameters,
     },
 };
 use ebi_objects::{
@@ -31,6 +30,7 @@ pub const EBI_DISCOVER_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
         &EBI_DISCOVER_NON_STOCHASTIC_TRACE_MODEL,
         &EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER,
         &EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER_INFREQUENT,
+        &EBI_DISCOVER_NON_STOCHASTIC_IPALIA,
         &EBI_DISCOVER_NON_STOCHASTIC_SPLIT_MINER,
     ],
 };
@@ -239,6 +239,29 @@ pub const EBI_DISCOVER_NON_STOCHASTIC_INDUCTIVE_MINER_INFREQUENT: EbiCommand = E
             )))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::ProcessTree),
+};
+
+/// Discover a labelled Petri net using the PALIA algorithm.
+pub const EBI_DISCOVER_NON_STOCHASTIC_IPALIA: EbiCommand = EbiCommand::Command {
+    name_short: "ipa",
+    name_long: Some("i-palia"),
+    explanation_short: "Discover a BPMN model using the I-PALIA algorithm.",
+    explanation_long: Some(
+        "Apply the I-PALIA algorithm, which merges the states of a prefix acceptor tree and then detects parallel blocks.",
+    ),
+    latex_link: Some("\\cite{DBLP:journals/jiis/FernandezLlatasB26}"),
+    cli_command: None,
+    exact_arithmetic: true,
+    input_types: &[&[&EbiInputType::Trait(EbiTrait::FiniteLanguage)]],
+    input_names: &["LANG"],
+    input_helps: &["A finite language."],
+    execute: |mut inputs, _| {
+        let lang = inputs.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
+        Ok(EbiOutput::Object(EbiObject::BusinessProcessModelAndNotation(
+            lang.palia(&PaliaParameters::default())?,
+        )))
+    },
+    output_type: &EbiOutputType::ObjectType(EbiObjectType::BusinessProcessModelAndNotation),
 };
 
 /// Apply a simplified version of the Split Miner algorithm.

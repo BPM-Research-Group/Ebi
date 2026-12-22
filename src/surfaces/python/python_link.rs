@@ -81,7 +81,7 @@ pub fn import_or_load(
 
 #[cfg(test)]
 mod tests {
-    use crate::python::python_export::natural_to_num_biguints;
+    use crate::surfaces::python::python_export::natural_to_num_biguints;
     use ebi_objects::ebi_arithmetic::malachite::{
         base::num::basic::traits::{One, Zero},
         Natural,
