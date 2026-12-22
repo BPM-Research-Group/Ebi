@@ -550,10 +550,11 @@ pub(crate) mod tests {
     pub mod tests;
 }
 
-pub(crate) mod multiple_reader;
+mod multiple_reader;
 
 /// Helper functions for text manipulation.
 pub(crate) mod text;
 
 #[allow(unused)]
 pub(crate) use ebi_objects::ebi_activity_key::ActivityKey;
+pub use multiple_reader::MultipleReader;
