@@ -6,6 +6,7 @@ use std::{
     path::PathBuf,
 };
 
+#[derive(Debug)]
 pub enum MultipleReader {
     String(String),
     File(File),
