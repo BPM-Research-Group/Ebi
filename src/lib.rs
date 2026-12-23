@@ -560,3 +560,4 @@ pub(crate) mod text;
 #[allow(unused)]
 pub(crate) use ebi_objects::ebi_activity_key::ActivityKey;
 pub use multiple_reader::MultipleReader;
+pub use ebi_objects;
