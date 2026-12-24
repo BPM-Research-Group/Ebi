@@ -15,7 +15,7 @@ use ebi_objects::{
 /// Computes an optimal alignment between a trace or language and a struct, using one of several algorithms.
 pub trait ConformanceNonStochasticAlign {
     /// Align a finite language.
-    /// 
+    ///
     /// It is the responsibility of the caller to ensure that both inputs use the same [ActivityKey](crate::ActivityKey)s.
     ///
     /// Note that [align_stochastic_language](ConformanceNonStochasticAlign::align_stochastic_language) is to be used to compute fitness and precision.
