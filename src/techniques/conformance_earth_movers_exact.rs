@@ -282,7 +282,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::{ebi_traits::EbiTraitFiniteStochasticLanguage, techniques::ConformanceEarthMovers};
+    use crate::techniques::ConformanceEarthMovers;
     use ebi_objects::{
         ebi_arithmetic::{Fraction, One, Zero},
         FiniteStochasticLanguage,

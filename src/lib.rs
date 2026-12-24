@@ -440,6 +440,7 @@ pub mod techniques {
     mod discover_directly_follows;
     mod discover_non_stochastic_flower_model;
     mod discover_non_stochastic_inductive_miner;
+    mod discover_non_stochastic_ipalia;
     mod discover_non_stochastic_prefix_tree;
     mod discover_non_stochastic_split_miner;
     mod discover_non_stochastic_trace_model;
@@ -503,6 +504,7 @@ pub mod techniques {
         DiscoverNonStochasticInductiveMiner, DiscoverNonStochasticInductiveMinerWithFrequencies,
         InductiveMinerParameters,
     };
+    pub use discover_non_stochastic_ipalia::{DiscoverNonStochasticPalia, PaliaParameters};
     pub use discover_non_stochastic_prefix_tree::DiscoverNonStochasticPrefixTree;
     pub use discover_non_stochastic_split_miner::{
         DiscoverNonStochasticSplitMiner, SplitMinerParameters,
@@ -550,10 +552,12 @@ pub(crate) mod tests {
     pub mod tests;
 }
 
-pub(crate) mod multiple_reader;
+mod multiple_reader;
 
 /// Helper functions for text manipulation.
 pub(crate) mod text;
 
+pub use ebi_objects;
 #[allow(unused)]
 pub(crate) use ebi_objects::ebi_activity_key::ActivityKey;
+pub use multiple_reader::MultipleReader;

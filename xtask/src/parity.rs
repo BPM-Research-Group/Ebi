@@ -3,8 +3,8 @@
 //! first, unless its job is exempt below. This keeps xtask a mirror of CI
 //! until CI can call xtask itself.
 //!
-//! The workflow is read line by line: xtask has no dependencies, and only
-//! jobs and their `run:` lines matter here.
+//! The workflow is read line by line, not with a YAML parser: only jobs and
+//! their `run:` lines matter here.
 
 use crate::stages::{cargo_steps, stage_named, Group, Stage, DEFAULT_STAGES, GENERATED};
 use std::{collections::HashSet, fs, path::Path};
