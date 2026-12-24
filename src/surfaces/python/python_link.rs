@@ -3,7 +3,7 @@ use crate::{
     multiple_reader::MultipleReader,
     surfaces::python::{
         python_handle::{Log, Model},
-        python_import::PYTHON_IMPORTERS,
+        python_import::{pm4py_object_not_supported, PyImport, PYTHON_IMPORTERS},
     },
     text::Joiner,
 };
@@ -50,11 +50,17 @@ pub fn import_or_load(
     }
 
     // 1) try all in‑memory importers
-    let input = if let Some(inp) = PYTHON_IMPORTERS
-        .iter()
-        .find_map(|importer| importer(py_obj, input_types).ok())
-    {
-        inp
+    let mut recognised = None;
+    for importer in PYTHON_IMPORTERS {
+        match importer(py_obj, input_types) {
+            PyImport::Input(input) => return Ok(input),
+            PyImport::NotSupported(file_handler) => recognised = recognised.or(file_handler),
+            PyImport::NotRecognised => {}
+        }
+    }
+
+    let input = if let Some(file_handler) = recognised {
+        return Err(pm4py_object_not_supported(file_handler, input_types));
     } else if let Ok(content) = py_obj.extract::<String>() {
         if input_types.contains(&&EbiInputType::StringList) {
             return Err(PyValueError::new_err(format!(
@@ -81,7 +87,7 @@ pub fn import_or_load(
 
 #[cfg(test)]
 mod tests {
-    use crate::python::python_export::natural_to_num_biguints;
+    use crate::surfaces::python::python_export::natural_to_num_biguints;
     use ebi_objects::ebi_arithmetic::malachite::{
         base::num::basic::traits::{One, Zero},
         Natural,

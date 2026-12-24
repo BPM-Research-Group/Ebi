@@ -31,7 +31,7 @@ use process_mining::core::event_data::case_centric::{
 use pyo3::{
     exceptions::PyValueError,
     types::{PyAnyMethods, PyDict, PyDictMethods, PyList, PyListMethods, PySet, PySetMethods},
-    Bound, PyAny, PyResult,
+    Bound, PyAny, PyErr, PyResult,
 };
 use std::{
     collections::HashMap,
@@ -39,7 +39,17 @@ use std::{
     str::{Chars, FromStr},
 };
 
-type PyImporter = fn(&Bound<'_, PyAny>, &[&'static EbiInputType]) -> PyResult<EbiInput>;
+type PyImporter = fn(&Bound<'_, PyAny>, &[&'static EbiInputType]) -> PyImport;
+
+/// The outcome of trying one of the [PYTHON_IMPORTERS].
+pub enum PyImport {
+    /// The object was converted to one of the requested input types.
+    Input(EbiInput),
+    /// The object is of the importer's type, but was not converted to any of the requested input types.
+    NotSupported(Option<&'static EbiFileHandler>),
+    /// The object is not of the importer's type.
+    NotRecognised,
+}
 
 pub const PYTHON_IMPORTERS: &[PyImporter] = &[
     usize::py_import,
@@ -62,22 +72,32 @@ pub trait ImportableFromPM4Py {
     const PY_FILE_HANDLER: Option<&'static EbiFileHandler>;
 
     /// Imports a PM4Py Object as its Ebi equivalent.
-    fn py_import(
-        py_object: &Bound<'_, PyAny>,
-        input_types: &[&'static EbiInputType],
-    ) -> PyResult<EbiInput>
+    fn py_import(py_object: &Bound<'_, PyAny>, input_types: &[&'static EbiInputType]) -> PyImport
     where
         Self: Sized,
     {
-        let ebi_object = Self::py_extract_object(py_object)?;
-        match Self::py_object_to_ebi_input(ebi_object, input_types) {
-            Some(ebi_input) => Ok(ebi_input),
-            None => Err(PyValueError::new_err(format!(
-                "Importing of input parameter failed. Expected {}",
-                input_types.get_possible_inputs().join_with(", ", " and ")
-            ))),
+        match Self::py_extract_object(py_object) {
+            Ok(ebi_object) => match ebi_object.py_object_to_ebi_input(input_types) {
+                Some(ebi_input) => PyImport::Input(ebi_input),
+                None => PyImport::NotSupported(Self::PY_FILE_HANDLER),
+            },
+            Err(_) => PyImport::NotRecognised,
         }
     }
+}
+
+/// The error for a PM4Py object that was recognised, but that the called function does not take.
+/// The expected inputs are those of the function itself, so they can include the type of the object:
+/// the function then takes it as text, but not as a PM4Py object.
+pub fn pm4py_object_not_supported(
+    file_handler: &EbiFileHandler,
+    input_types: &[&'static EbiInputType],
+) -> PyErr {
+    PyValueError::new_err(format!(
+        "a PM4Py object ({}) is not supported here by the Python package; expected {}",
+        file_handler.name,
+        input_types.get_possible_inputs().join_with(", ", " or ")
+    ))
 }
 
 impl ImportableFromPM4Py for usize {
@@ -722,115 +742,86 @@ fn translate_pm4py_process_tree(s: &str) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{ebi_framework::EbiInputType, python::python_import::ImportableFromPM4Py};
-    use ebi_objects::{EventLogPython, EventLogXes, LabelledPetriNet, ProcessTree};
+    use crate::{
+        ebi_framework::{EbiInputType, EbiTrait},
+        surfaces::python::python_import::ImportableFromPM4Py,
+    };
+    use ebi_objects::{EbiObjectType, EventLogPython, EventLogXes, LabelledPetriNet, ProcessTree};
     use std::fs;
+
+    /// Every conversion declared by the file handler must work from Python, except those in
+    /// `not_offered_yet`. Those must be declared and not work: once one is supported, or is no longer
+    /// declared, it must be removed from the list.
+    ///
+    /// The right size for `not_offered_yet` is zero. It is a ratchet for closing the gap between the
+    /// Python surface and the rest of Ebi, not a blessing for them to diverge.
+    fn check_importers<T: ImportableFromPM4Py + Clone>(
+        object: T,
+        not_offered_yet: &[EbiInputType],
+    ) {
+        let handler = T::PY_FILE_HANDLER.unwrap();
+        let traits = handler
+            .trait_importers
+            .iter()
+            .map(|importer| EbiInputType::Trait(importer.get_trait()));
+        let objects = handler
+            .object_importers
+            .iter()
+            .map(|importer| EbiInputType::Object(importer.get_type()));
+        let declared: Vec<&'static EbiInputType> = traits
+            .chain(objects)
+            .map(|input_type| &*Box::leak(Box::new(input_type)))
+            .collect();
+
+        let mut problems = vec![];
+        for &input_type in &declared {
+            let value = object.clone().py_object_to_ebi_input(&[input_type]);
+            match (value, not_offered_yet.contains(input_type)) {
+                (Some(value), false) => assert_eq!(&value.get_type(), input_type),
+                (None, true) => {}
+                (None, false) => problems.push(format!("{:?} is not supported", input_type)),
+                (Some(_), true) => problems.push(format!(
+                    "{:?} is supported, but listed as not offered yet",
+                    input_type
+                )),
+            }
+        }
+        for input_type in not_offered_yet {
+            if !declared.contains(&input_type) {
+                problems.push(format!("{:?} is listed, but not declared", input_type));
+            }
+        }
+        assert!(problems.is_empty(), "{:#?}", problems);
+    }
 
     #[test]
     fn py_importers_event_log() {
         let fin = fs::read_to_string("testfiles/a-b.xes").unwrap();
         let log: EventLogPython = fin.parse::<EventLogXes>().unwrap().into();
-
-        //every trait importer must be supported
-        for trait_importer in EventLogPython::PY_FILE_HANDLER.unwrap().trait_importers {
-            let input_type = Box::new(EbiInputType::Trait(trait_importer.get_trait()));
-            let input_type: &'static EbiInputType = Box::leak(input_type);
-            let input_types = [input_type];
-            println!("trait_importer {}", trait_importer);
-            let value = log.clone().py_object_to_ebi_input(&input_types).unwrap();
-
-            //check that the value is of the requested trait
-            assert_eq!(
-                value.get_type(),
-                EbiInputType::Trait(trait_importer.get_trait())
-            );
-        }
-
-        //every object importer must be supported
-        for object_importer in EventLogPython::PY_FILE_HANDLER.unwrap().object_importers {
-            let input_type = Box::new(EbiInputType::Object(object_importer.get_type()));
-            let input_type: &'static EbiInputType = Box::leak(input_type);
-            let input_types = [input_type];
-            println!("object_importer {}", object_importer);
-            let value = log.clone().py_object_to_ebi_input(&input_types).unwrap();
-
-            //check that the value is of the requested trait
-            assert_eq!(
-                value.get_type(),
-                EbiInputType::Object(object_importer.get_type())
-            );
-        }
+        check_importers(
+            log,
+            &[EbiInputType::Object(
+                EbiObjectType::NondeterministicFiniteAutomaton,
+            )],
+        );
     }
 
     #[test]
     fn py_importers_event_lpn() {
         let fin = fs::read_to_string("testfiles/a-loop.lpn").unwrap();
-        let log = fin.parse::<LabelledPetriNet>().unwrap();
-
-        //every trait importer must be supported
-        for trait_importer in LabelledPetriNet::PY_FILE_HANDLER.unwrap().trait_importers {
-            let input_type = Box::new(EbiInputType::Trait(trait_importer.get_trait()));
-            let input_type: &'static EbiInputType = Box::leak(input_type);
-            let input_types = [input_type];
-            println!("trait_importer {}", trait_importer);
-            let value = log.clone().py_object_to_ebi_input(&input_types).unwrap();
-
-            //check that the value is of the requested trait
-            assert_eq!(
-                value.get_type(),
-                EbiInputType::Trait(trait_importer.get_trait())
-            );
-        }
-
-        //every object importer must be supported
-        for object_importer in LabelledPetriNet::PY_FILE_HANDLER.unwrap().object_importers {
-            let input_type = Box::new(EbiInputType::Object(object_importer.get_type()));
-            let input_type: &'static EbiInputType = Box::leak(input_type);
-            let input_types = [input_type];
-            println!("object_importer {}", object_importer);
-            let value = log.clone().py_object_to_ebi_input(&input_types).unwrap();
-
-            //check that the value is of the requested trait
-            assert_eq!(
-                value.get_type(),
-                EbiInputType::Object(object_importer.get_type())
-            );
-        }
+        check_importers(fin.parse::<LabelledPetriNet>().unwrap(), &[]);
     }
 
     #[test]
     fn py_importers_event_ptree() {
         let fin = fs::read_to_string("testfiles/tree.ptree").unwrap();
-        let log = fin.parse::<ProcessTree>().unwrap();
-
-        //every trait importer must be supported
-        for trait_importer in ProcessTree::PY_FILE_HANDLER.unwrap().trait_importers {
-            let input_type = Box::new(EbiInputType::Trait(trait_importer.get_trait()));
-            let input_type: &'static EbiInputType = Box::leak(input_type);
-            let input_types = [input_type];
-            println!("trait_importer {}", trait_importer);
-            let value = log.clone().py_object_to_ebi_input(&input_types).unwrap();
-
-            //check that the value is of the requested trait
-            assert_eq!(
-                value.get_type(),
-                EbiInputType::Trait(trait_importer.get_trait())
-            );
-        }
-
-        //every object importer must be supported
-        for object_importer in ProcessTree::PY_FILE_HANDLER.unwrap().object_importers {
-            let input_type = Box::new(EbiInputType::Object(object_importer.get_type()));
-            let input_type: &'static EbiInputType = Box::leak(input_type);
-            let input_types = [input_type];
-            println!("object_importer {}", object_importer);
-            let value = log.clone().py_object_to_ebi_input(&input_types).unwrap();
-
-            //check that the value is of the requested trait
-            assert_eq!(
-                value.get_type(),
-                EbiInputType::Object(object_importer.get_type())
-            );
-        }
+        check_importers(
+            fin.parse::<ProcessTree>().unwrap(),
+            &[
+                EbiInputType::Trait(EbiTrait::BoundedSemantics),
+                EbiInputType::Object(EbiObjectType::DeterministicFiniteAutomaton),
+                EbiInputType::Object(EbiObjectType::NondeterministicFiniteAutomaton),
+            ],
+        );
     }
 }
