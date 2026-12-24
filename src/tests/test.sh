@@ -35,9 +35,9 @@ cargo check --features java
 cargo test --verbose
 
 # Check commands with compile features
-cargo test --features exactarithmetic --package ebi --lib -- tests::tests_autogen::tests --nocapture
-cargo test --features approximatearithmetic --package ebi --lib -- tests::tests_autogen::tests --nocapture
-cargo test --features javascript --package ebi --lib -- tests::tests_autogen::tests --nocapture
+cargo test --features exactarithmetic --package ebi --lib -- --nocapture
+cargo test --features approximatearithmetic --package ebi --lib -- --nocapture
+cargo test --features javascript --package ebi --lib -- --nocapture
 
 # Clear generated Rust code files
 > src/tests/cli_tests_autogen.rs
