@@ -118,9 +118,9 @@ def summarise(log: str) -> tuple[str, list[str]]:
     ran = re.findall(r"^Ran (\d+) tests?", log, re.MULTILINE)
     if not ran:
         return "see log", []
-    problems = re.search(r"^FAILED \((.+)\)$", log, re.MULTILINE)
+    remarks = re.search(r"^(?:FAILED|OK) \((.+)\)$", log, re.MULTILINE)
     failed_tests = re.findall(r"^(?:FAIL|ERROR): (\S+)", log, re.MULTILINE)
-    outcome = problems.group(1) if problems else "all passed"
+    outcome = remarks.group(1) if remarks else "all passed"
     return f"{ran[-1]} Python tests, {outcome}", failed_tests
 
 

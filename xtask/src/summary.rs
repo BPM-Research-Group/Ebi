@@ -4,6 +4,8 @@
 pub struct Summary {
     pub text: String,
     pub failed_tests: Vec<String>,
+    /// Tests that passed or failed, over every test binary.
+    pub ran: u64,
 }
 
 /// The numbers of passed and failed tests of a line such as
@@ -49,12 +51,16 @@ pub fn summarise(log: &str) -> Summary {
     } else {
         format!("{passed} passed, {failed} failed")
     };
-    Summary { text, failed_tests }
+    Summary {
+        text,
+        failed_tests,
+        ran: passed + failed,
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Summary, summarise};
+    use super::{summarise, Summary};
 
     #[test]
     fn counts_are_summed_over_every_test_binary() {
@@ -93,8 +99,20 @@ test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; 
             Summary {
                 text: "0 passed, 1 failed".to_string(),
                 failed_tests: vec!["x".to_string()],
+                ran: 1,
             }
         );
+    }
+
+    #[test]
+    fn a_filter_that_matches_nothing_ran_no_tests() {
+        let log = "\
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 222 filtered out; finished in 0.00s
+";
+        let summary = summarise(log);
+        assert_eq!(summary.ran, 0);
+        assert_eq!(summary.text, "0 passed, 0 failed");
     }
 
     #[test]

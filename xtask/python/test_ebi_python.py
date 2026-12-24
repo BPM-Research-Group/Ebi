@@ -10,6 +10,12 @@ class Summarise(unittest.TestCase):
             ebi_python.summarise(log), ("37 Python tests, all passed", [])
         )
 
+    def test_skipped_tests_are_not_reported_as_passed(self):
+        log = "s....\n" + "-" * 70 + "\nRan 5 tests in 0.1s\n\nOK (skipped=1)\n"
+        self.assertEqual(
+            ebi_python.summarise(log), ("5 Python tests, skipped=1", [])
+        )
+
     def test_failures_and_errors_are_named(self):
         log = (
             "FE...\n"
