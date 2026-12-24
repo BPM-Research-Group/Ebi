@@ -15,13 +15,15 @@ use ebi_objects::{
 /// Computes an optimal alignment between a trace or language and a struct, using one of several algorithms.
 pub trait ConformanceNonStochasticAlign {
     /// Align a finite language.
+    /// 
+    /// It is the responsibility of the caller to ensure that both inputs use the same [ActivityKey](crate::ActivityKey)s.
     ///
     /// Note that [align_stochastic_language](ConformanceNonStochasticAlign::align_stochastic_language) is to be used to compute fitness and precision.
-    fn align_language(&mut self, log: &dyn EbiTraitFiniteLanguage) -> Result<LanguageOfAlignments>;
+    fn align_language(&self, log: &dyn EbiTraitFiniteLanguage) -> Result<LanguageOfAlignments>;
 
     /// Align a finite stochastic language.
     fn align_stochastic_language(
-        &mut self,
+        &self,
         log: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> Result<StochasticLanguageOfAlignments>;
 
@@ -48,16 +50,16 @@ impl AlignmentAlgorithm {
     ) -> Result<StochasticLanguageOfAlignments> {
         match self {
             AlignmentAlgorithm::Auto => match model {
-                EbiInput::Trait(EbiTraitObject::Semantics(mut sem), _) => {
+                EbiInput::Trait(EbiTraitObject::Semantics(sem), _) => {
                     sem.align_stochastic_language(log)
                 }
-                EbiInput::Object(EbiObject::ProcessTree(mut tree), _) => {
+                EbiInput::Object(EbiObject::ProcessTree(tree), _) => {
                     tree.align_stochastic_language(log)
                 }
                 _ => Err(anyhow!("Input type not supported.")),
             },
             AlignmentAlgorithm::Astar => match model {
-                EbiInput::Trait(EbiTraitObject::Semantics(mut sem), _) => {
+                EbiInput::Trait(EbiTraitObject::Semantics(sem), _) => {
                     sem.align_stochastic_language(log)
                 }
                 EbiInput::Object(EbiObject::ProcessTree(tree), _) => {

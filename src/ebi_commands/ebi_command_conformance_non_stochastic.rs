@@ -173,8 +173,10 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_SET_ALIGNMENTS: EbiCommand = EbiCommand
     input_names: &["LANG", "MODEL"],
     input_helps: &["The finite language.", "The model."],
     execute: |mut objects, _| {
-        let log = objects.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
+        let mut log = objects.remove(0).to_type::<dyn EbiTraitFiniteLanguage>()?;
         let mut model = objects.remove(0).to_type::<EbiTraitSemantics>()?;
+
+        model.translate_using_activity_key(log.activity_key_mut());
 
         let result = model.align_language(log.as_ref())?;
 

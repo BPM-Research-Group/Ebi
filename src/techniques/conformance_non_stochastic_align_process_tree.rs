@@ -57,7 +57,7 @@ macro_rules! align_tree {
             impl ConformanceNonStochasticAlign for $t {
                 /// Attempts to compute alignments polynomially. If that fails, attempts astar.
                 fn align_language(
-                    &mut self,
+                    &self,
                     log: &dyn EbiTraitFiniteLanguage,
                 ) -> Result<LanguageOfAlignments> {
                     if let Ok(ali) = self.polynomial_align_language(log) {
@@ -68,7 +68,7 @@ macro_rules! align_tree {
 
                 /// Attempts to compute alignments polynomially. If that fails, attempts astar.
                 fn align_stochastic_language(
-                    &mut self,
+                    &self,
                     log: &dyn EbiTraitFiniteStochasticLanguage,
                 ) -> Result<StochasticLanguageOfAlignments> {
                     if let Ok(sali) = self.polynomial_align_stochastic_language(log) {

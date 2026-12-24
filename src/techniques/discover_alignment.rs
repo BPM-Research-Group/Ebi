@@ -173,7 +173,9 @@ mod tests {
         let mut lpn = fin.parse::<LabelledPetriNet>().unwrap();
 
         let fin2 = fs::read_to_string("testfiles/ba.slang").unwrap();
-        let slang = fin2.parse::<FiniteStochasticLanguage>().unwrap();
+        let mut slang = fin2.parse::<FiniteStochasticLanguage>().unwrap();
+
+        lpn.translate_using_activity_key(slang.activity_key_mut());
 
         let sali = lpn.align_stochastic_language(&slang).unwrap();
 

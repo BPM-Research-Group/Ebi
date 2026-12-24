@@ -28,7 +28,7 @@ use std::{
 };
 
 impl ConformanceNonStochasticAlign for EbiTraitSemantics {
-    fn align_language(&mut self, log: &dyn EbiTraitFiniteLanguage) -> Result<LanguageOfAlignments> {
+    fn align_language(&self, log: &dyn EbiTraitFiniteLanguage) -> Result<LanguageOfAlignments> {
         match self {
             EbiTraitSemantics::AutomatonState(sem) => sem.align_language(log),
             EbiTraitSemantics::Marking(sem) => sem.align_language(log),
@@ -40,7 +40,7 @@ impl ConformanceNonStochasticAlign for EbiTraitSemantics {
     }
 
     fn align_stochastic_language(
-        &mut self,
+        &self,
         log: &dyn EbiTraitFiniteStochasticLanguage,
     ) -> Result<StochasticLanguageOfAlignments> {
         match self {
@@ -214,14 +214,14 @@ macro_rules! align_astar {
     ($t:ty) => {
         impl ConformanceNonStochasticAlign for $t {
             fn align_language(
-                &mut self,
+                &self,
                 log: &dyn EbiTraitFiniteLanguage,
             ) -> Result<LanguageOfAlignments> {
                 align_language!(self, log)
             }
 
             fn align_stochastic_language(
-                &mut self,
+                &self,
                 log: &dyn EbiTraitFiniteStochasticLanguage,
             ) -> Result<StochasticLanguageOfAlignments> {
                 align_stochastic_language!(self, log)
