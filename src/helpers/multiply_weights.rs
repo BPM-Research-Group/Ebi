@@ -9,17 +9,18 @@ pub trait MultiplyWeights {
     /// Does not change the stochastic behaviour.
     ///
     /// Returns an error if `factor` is not positive.
-    fn multiply_weights(&mut self, factor: &Fraction) -> Result<()>;
+    fn multiply_weights(&mut self, factor: impl Into<Fraction>) -> Result<()>;
 }
 
 impl MultiplyWeights for StochasticProcessTree {
-    fn multiply_weights(&mut self, factor: &Fraction) -> Result<()> {
+    fn multiply_weights(&mut self, factor: impl Into<Fraction>) -> Result<()> {
+        let factor = factor.into();
         if factor.is_not_positive() {
             return Err(anyhow!("Factor is not positive."));
         }
         let (x, y) = self.weights_mut_unchecked();
-        *y *= factor;
-        x.for_each(|z| *z *= factor);
+        *y *= &factor;
+        x.for_each(|z| *z *= &factor);
 
         Ok(())
     }
