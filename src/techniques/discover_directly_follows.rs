@@ -18,9 +18,17 @@ pub trait DiscoverDirectlyFollowsFiltering {
         &mut self,
         minimum_fitness: &Fraction,
     ) -> Result<DirectlyFollowsGraph>;
+
+    fn remove_traces_with_directly_follows_edge(
+        &mut self,
+        edges_to_filter: HashSet<(Option<Activity>, Option<Activity>)>,
+    );
 }
 
-impl DiscoverDirectlyFollowsFiltering for dyn EbiTraitEventLog {
+impl<T> DiscoverDirectlyFollowsFiltering for T
+where
+    T: EbiTraitEventLog + ?Sized,
+{
     fn discover_directly_follows(
         &mut self,
         minimum_fitness: &Fraction,
@@ -55,6 +63,26 @@ impl DiscoverDirectlyFollowsFiltering for dyn EbiTraitEventLog {
             //create a new dfg
             dfg = self.abstract_to_directly_follows_graph();
         }
+    }
+
+    fn remove_traces_with_directly_follows_edge(
+        &mut self,
+        edges_to_filter: HashSet<(Option<Activity>, Option<Activity>)>,
+    ) {
+        self.retain_traces(Box::new(move |trace| {
+            let mut edge = (None, None);
+            for activity in trace {
+                let activity: &Activity = activity;
+                edge = (edge.1, Some(*activity));
+
+                if edges_to_filter.contains(&edge) {
+                    return false;
+                }
+            }
+
+            edge = (edge.1, None);
+            !edges_to_filter.contains(&edge)
+        }));
     }
 }
 
@@ -91,31 +119,7 @@ impl DiscoverDirectlyFollowsFiltering for dyn EbiTraitFiniteStochasticLanguage {
             dfg = self.abstract_to_directly_follows_graph();
         }
     }
-}
 
-impl dyn EbiTraitFiniteStochasticLanguage {
-    fn remove_traces_with_directly_follows_edge(
-        &mut self,
-        edges_to_filter: HashSet<(Option<Activity>, Option<Activity>)>,
-    ) {
-        self.retain_traces(Box::new(move |trace| {
-            let mut edge = (None, None);
-            for activity in trace {
-                let activity: &Activity = activity;
-                edge = (edge.1, Some(*activity));
-
-                if edges_to_filter.contains(&edge) {
-                    return false;
-                }
-            }
-
-            edge = (edge.1, None);
-            !edges_to_filter.contains(&edge)
-        }));
-    }
-}
-
-impl dyn EbiTraitEventLog {
     fn remove_traces_with_directly_follows_edge(
         &mut self,
         edges_to_filter: HashSet<(Option<Activity>, Option<Activity>)>,

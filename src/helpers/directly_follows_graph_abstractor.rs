@@ -10,7 +10,10 @@ pub trait DirectlyFollowsAbstractor {
     fn abstract_to_directly_follows_graph(&self) -> DirectlyFollowsGraph;
 }
 
-impl DirectlyFollowsAbstractor for dyn EbiTraitEventLog {
+impl<T> DirectlyFollowsAbstractor for T
+where
+    T: EbiTraitEventLog + ?Sized,
+{
     fn abstract_to_directly_follows_graph(&self) -> DirectlyFollowsGraph {
         let mut result = DirectlyFollowsGraph::new_with_activity_key(self.activity_key().clone());
 
