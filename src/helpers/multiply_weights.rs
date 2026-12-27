@@ -4,7 +4,7 @@ use ebi_objects::{
     DirectlyFollowsGraph, StochasticLabelledPetriNet, StochasticProcessTree,
 };
 
-/// Multiply all weights with a common factor; which keeps the stochastic behaviour unchanged.
+/// Multiply all weights with a common factor, which keeps the stochastic behaviour unchanged.
 pub trait MultiplyWeights {
     /// Updates the struct by multiplying all weights with `factor`.
     /// Does not change the stochastic behaviour.
