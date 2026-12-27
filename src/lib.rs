@@ -274,6 +274,7 @@ pub mod helpers {
     mod fixed_denominator_fraction_f64;
     mod levenshtein;
     mod markov_model;
+    mod multiply_weights;
     mod partially_ordered_trace_distance;
     mod stochastic_markovian_abstraction;
     mod validate_alignment;
@@ -291,6 +292,7 @@ pub mod helpers {
     pub use fixed_denominator_fraction_f64::FixedDenominatorFractionF64;
     pub use levenshtein::Levenshtein;
     pub use markov_model::MarkovModel;
+    pub use multiply_weights::MultiplyWeights;
     pub use partially_ordered_trace_distance::TraceDistancePartiallyOrdered;
     pub use stochastic_markovian_abstraction::{
         build_embedded_snfa, AbstractStochasticMarkovian, StochasticMarkovianAbstraction,
