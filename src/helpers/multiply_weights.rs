@@ -1,7 +1,7 @@
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{Fraction, Signed},
-    StochasticLabelledPetriNet, StochasticProcessTree,
+    StochasticProcessTree,
 };
 
 pub trait MultiplyWeights {
@@ -18,8 +18,8 @@ impl MultiplyWeights for StochasticProcessTree {
             return Err(anyhow!("Factor is not positive."));
         }
         let (x, y) = self.weights_mut_unchecked();
-        y *= factor;
-        x.for_each(|z| z *= factor);
+        *y *= factor;
+        x.for_each(|z| *z *= factor);
 
         Ok(())
     }
