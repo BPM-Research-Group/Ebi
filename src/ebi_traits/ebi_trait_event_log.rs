@@ -86,6 +86,14 @@ pub trait EbiTraitEventLog: HasActivityKey + IntoRefTraceIterator + NumberOfTrac
         FiniteStochasticLanguage::new_raw(map, self.activity_key().clone())
     }
 
+    /// Returns an [EventLog] struct.
+    fn to_event_log(&self) -> EventLog {
+        EventLog {
+            activity_key: self.activity_key().clone(),
+            traces: self.iter_traces().cloned().collect(),
+        }
+    }
+
     /// Returns an explanation of the trait.
     fn trait_explanation() -> &'static str
     where
