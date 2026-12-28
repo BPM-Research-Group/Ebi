@@ -29,7 +29,7 @@ pub const EBI_DIRECTLY_FOLLOWS_GRAPH: EbiFileHandler = EbiFileHandler {
     file_extension: "dfg",
     is_binary: false,
     format_specification_latex: DirectlyFollowsGraph::FILE_FORMAT_SPECIFICATION_LATEX,
-    validator: Some(DirectlyFollowsGraph::validate),
+    validator: Some(<DirectlyFollowsGraph as Validate>::validate),
     trait_importers: &[
         EbiTraitImporter::Activities(
             DirectlyFollowsGraph::import_as_activities_trait,

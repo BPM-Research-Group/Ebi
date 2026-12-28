@@ -24,7 +24,7 @@ where
                 match last_activity {
                     Some(previous) => {
                         //edge
-                        result.add_edge(previous, *activity, &Fraction::one());
+                        result.add_edge_unchecked(previous, *activity, &Fraction::one());
                     }
                     None => {
                         //start activity
@@ -36,7 +36,7 @@ where
 
             match last_activity {
                 Some(activity) => result.add_end_activity(activity, &Fraction::one()),
-                None => result.add_empty_trace(&Fraction::one()),
+                None => result.add_empty_trace_unchecked(&Fraction::one()),
             };
         }
         result
@@ -55,7 +55,7 @@ impl DirectlyFollowsAbstractor for dyn EbiTraitFiniteStochasticLanguage + '_ {
                 match last_activity {
                     Some(previous) => {
                         //edge
-                        result.add_edge(previous, *activity, probability);
+                        result.add_edge_unchecked(previous, *activity, probability);
                     }
                     None => {
                         //start activity
@@ -67,7 +67,7 @@ impl DirectlyFollowsAbstractor for dyn EbiTraitFiniteStochasticLanguage + '_ {
 
             match last_activity {
                 Some(activity) => result.add_end_activity(activity, probability),
-                None => result.add_empty_trace(probability),
+                None => result.add_empty_trace_unchecked(probability),
             };
         }
 

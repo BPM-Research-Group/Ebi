@@ -104,13 +104,11 @@ fn step_1_dfg(
     //create dfg
     let mut dfg = log.abstract_to_directly_follows_graph();
 
-    println!("1 {}", dfg);
-
     //detect self-loops
     let self_loops = dfg
         .edges()
         .filter_map(
-            |(source, (target, _))| {
+            |(source, target, _)| {
                 if source == target {
                     Some(source)
                 } else {
@@ -132,7 +130,7 @@ fn step_1_dfg(
 
     //detect concurrent activities
     let mut concurrent_activities = HashSet::new();
-    for (source, (target, weight)) in dfg.edges() {
+    for (source, target, weight) in dfg.edges() {
         if !self_loops.contains(&source)
             && !self_loops.contains(&target)
             && !short_loops.contains(&PairSet::new(source, target))
@@ -151,7 +149,7 @@ fn step_1_dfg(
 
     //filter the dfg
     let mut remove_edges = vec![];
-    for (a, (b, weight)) in dfg.edges() {
+    for (a, b, weight) in dfg.edges() {
         if concurrent_activities.contains(&PairSet::new(a, b))
             || (dfg.contains_edge(b, a) && weight < dfg.edge_weight(b, a))
         {
@@ -394,7 +392,7 @@ fn algorithm_4_filtered_dfg_to_bpmn(filtered_pruned_dfg: FilteredDfg) -> Result<
     }
 
     //edges
-    for (source, (target, _)) in dfg.edges() {
+    for (source, target, _) in dfg.edges() {
         let source_task = activity_2_task.get(source).and_if_not("Task not found.")?;
         let target_task = activity_2_task.get(target).and_if_not("Task not found.")?;
         bpmn_creator.add_sequence_flow(*source_task, *target_task)?;

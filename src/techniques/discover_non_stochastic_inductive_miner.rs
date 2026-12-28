@@ -561,7 +561,7 @@ mod cut_finding {
 
     pub(super) fn xor_cut(info: &LogInfo) -> Option<Cut> {
         let mut components = Components::new(info.activities.iter().cloned().collect());
-        for (src, tgt) in info.dfg.get_sources().zip(info.dfg.get_targets()) {
+        for (src, tgt, _) in info.dfg.edges() {
             components.merge_components(src, tgt);
         }
         let parts = components.into_components();
@@ -586,7 +586,7 @@ mod cut_finding {
             .collect();
 
         let mut adj: Vec<Vec<usize>> = vec![vec![]; n];
-        for (source, (target, _)) in info.dfg.edges() {
+        for (source, target, _) in info.dfg.edges() {
             if let (Some(&u), Some(&v)) = (act_to_idx.get(&source), act_to_idx.get(&target))
                 && !adj[u].contains(&v)
             {
@@ -750,7 +750,7 @@ mod cut_finding {
                 components.merge_components(pivot, a);
             }
 
-            for (src, tgt) in info.dfg.get_sources().zip(info.dfg.get_targets()) {
+            for (src, tgt, _) in info.dfg.edges() {
                 let src_is_start = info.dfg.is_start_activity(src);
                 let src_is_end = info.dfg.is_end_activity(src);
                 let tgt_is_start = info.dfg.is_start_activity(tgt);
@@ -762,8 +762,8 @@ mod cut_finding {
 
             let (sub_ends, sub_starts): (HashSet<Activity>, HashSet<Activity>) = info
                 .dfg
-                .get_sources()
-                .zip(info.dfg.get_targets())
+                .edges()
+                .map(|(a, b, _)| (a, b))
                 .filter(|(src, tgt)| !components.same_component(*src, *tgt))
                 .fold(
                     (HashSet::new(), HashSet::new()),
