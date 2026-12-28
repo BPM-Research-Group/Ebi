@@ -13,8 +13,9 @@ use crate::{
 use ebi_objects::{
     anyhow::{anyhow, Context},
     ebi_arithmetic::{ConstFraction, Fraction, Random},
-    BusinessProcessModelAndNotation, EbiObject, EbiObjectType, HasActivityKey, LabelledPetriNet,
-    ProcessTree, StochasticLabelledPetriNet, StochasticProcessTree, TranslateActivityKey,
+    BusinessProcessModelAndNotation, DirectlyFollowsGraph, EbiObject, EbiObjectType,
+    HasActivityKey, LabelledPetriNet, ProcessTree, StochasticLabelledPetriNet,
+    StochasticProcessTree, TranslateActivityKey,
 };
 
 /// Discover a stochastic process model.
@@ -78,7 +79,7 @@ pub const EBI_DISCOVER_ALIGNMENTS: EbiCommand = EbiCommand::Group {
     explanation_long: Some(
         "Give each transition a weight that matches the aligned occurrences of its label. The model must be livelock-free.",
     ),
-    children: &[&EBI_DISCOVER_ALIGNMENTS_BPMN, &EBI_DISCOVER_ALIGNMENTS_LPN, &EBI_DISCOVER_ALIGNMENTS_TREE],
+    children: &[&EBI_DISCOVER_ALIGNMENTS_BPMN, &EBI_DISCOVER_ALIGNMENTS_DFG, &EBI_DISCOVER_ALIGNMENTS_LPN, &EBI_DISCOVER_ALIGNMENTS_TREE],
 };
 
 /// Give each transition a weight that matches the aligned occurrences of its label.
@@ -128,6 +129,62 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
         Ok(EbiOutput::Object(
             EbiObject::StochasticBusinessProcessModelAndNotation(
                 bpmn.discover_alignment(&sali)
+                    .with_context(|| anyhow!("Discovering using alignments."))?,
+            ),
+        ))
+    },
+    output_type: &EbiOutputType::ObjectType(
+        EbiObjectType::StochasticBusinessProcessModelAndNotation,
+    ),
+};
+
+/// Give each transition a weight that matches the aligned occurrences of its label.
+pub const EBI_DISCOVER_ALIGNMENTS_DFG: EbiCommand = EbiCommand::Command {
+    name_short: "dfg",
+    name_long: Some("directly-follows-graph"),
+    explanation_short: "Give each transition a weight that matches the aligned occurrences of its label.",
+    explanation_long: Some(
+        "Give each transition a weight that matches the aligned occurrences of its label. The model must be livelock-free.",
+    ),
+    latex_link: Some("~\\cite{DBLP:conf/icpm/BurkeLW20}"),
+    cli_command: None,
+    exact_arithmetic: true,
+    input_types: &[
+        &[
+            &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments),
+            &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage)
+        ],
+        &[&EbiInputType::Object(
+            EbiObjectType::DirectlyFollowsGraph,
+        )],
+    ],
+    input_names: &["SALI", "DFG"],
+    input_helps: &[
+        "A finite stochastic language (log) or stochastic language of alignments to get the occurrences from.",
+        "A directly follows graph with the control flow (stochastics will be replaced).",
+    ],
+    execute: |mut inputs, _| {
+        let sali_or_slang = inputs.remove(0);
+        let mut dfg = inputs
+            .remove(0)
+            .to_type::<DirectlyFollowsGraph>()?;
+
+            //obtain alignments
+            let sali = match sali_or_slang{
+                EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
+                    dfg.align_stochastic_language(slang.as_ref()).with_context(|| anyhow!("Computing alignments."))?
+                },
+                EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
+                    dfg.translate_using_activity_key(sali.activity_key_mut());
+                    dfg.validate_stochastic_alignments(&sali).with_context(|| anyhow!("Validate that the alignments belong to this model."))?;
+                    sali
+                },
+                _ => return Err(anyhow!("Unrecognised input."))
+            };
+
+        Ok(EbiOutput::Object(
+            EbiObject::DirectlyFollowsGraph(
+                dfg.discover_alignment(&sali)
                     .with_context(|| anyhow!("Discovering using alignments."))?,
             ),
         ))

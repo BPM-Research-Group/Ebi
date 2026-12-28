@@ -1,14 +1,13 @@
+use crate::semantics::UnboundedSemantics;
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::{Fraction, Zero},
     ebi_bpmn::Token,
     ebi_objects::language_of_alignments::Move,
-    BusinessProcessModelAndNotation, LabelledPetriNet, ProcessTree,
-    StochasticBusinessProcessModelAndNotation, StochasticLabelledPetriNet,
+    AutomatonState, BusinessProcessModelAndNotation, DirectlyFollowsGraph, LabelledPetriNet,
+    ProcessTree, StochasticBusinessProcessModelAndNotation, StochasticLabelledPetriNet,
     StochasticLanguageOfAlignments, StochasticProcessTree,
 };
-
-use crate::semantics::UnboundedSemantics;
 
 /// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
 pub trait DiscoverAlignment {
@@ -154,6 +153,94 @@ impl DiscoverAlignment for ProcessTree {
         }
 
         StochasticProcessTree::try_from((self, probabilities, termination_probability))
+    }
+}
+
+impl DiscoverAlignment for DirectlyFollowsGraph {
+    type T = DirectlyFollowsGraph;
+
+    /// Replace the stochastic perspective of the DFG with one obtained from the alignments.
+    fn discover_alignment(
+        mut self,
+        alignments: &StochasticLanguageOfAlignments,
+    ) -> Result<Self::T> {
+        // reset weights
+        self.weights.iter_mut().for_each(|y| y.set_zero());
+        self.start_states.iter_mut().for_each(|(_, y)| y.set_zero());
+        self.end_states.iter_mut().for_each(|(_, y)| y.set_zero());
+        self.empty_traces_weight.set_zero();
+
+        for (alignment, probability) in alignments {
+            //filter log moves
+            let mut it = alignment
+                .iter()
+                .filter(|movee| !matches!(movee, Move::LogMove { .. }));
+
+            let mut last_state;
+
+            // first move
+            match it.next() {
+                Some(Move::SilentMove { transition }) if *transition == self.sources.len() => {
+                    //empty trace
+                    self.empty_traces_weight += probability;
+                    continue;
+                }
+                Some(Move::SynchronousMove { transition, .. })
+                | Some(Move::ModelMove { transition, .. }) => {
+                    //start activity
+                    let start_state = transition
+                        .checked_sub(self.sources.len() + 1)
+                        .map(AutomatonState::of)
+                        .ok_or_else(|| {
+                            anyhow!(
+                                "Expected a start move. Does the alignment belong to the model?"
+                            )
+                        })?;
+                    last_state = start_state;
+                    *self.start_states.get_mut(start_state).ok_or_else(|| {
+                        anyhow!("Expected a start move. Does the alignment belong to the model?")
+                    })? += probability;
+                }
+                _ => {
+                    return Err(anyhow!(
+                        "Expected a non-log move. Does the alignment belong to the model?"
+                    ))
+                }
+            };
+
+            for movee in it {
+                match movee {
+                    Move::ModelMove { transition, .. }
+                    | Move::SynchronousMove { transition, .. } => {
+                        // normal move
+                        *self.weights.get_mut(*transition).ok_or_else(|| {
+                            anyhow!("Edge does not exist. Does the alignment belong to the model?")
+                        })? += probability;
+                        last_state = AutomatonState::of(self.targets[*transition].0);
+                    }
+                    Move::LogMove { .. } => {
+                        //filtered out before
+                        return Err(anyhow!("Unreachable."));
+                    }
+                    Move::SilentMove { transition } => {
+                        // this should be an end transition
+                        if *transition != self.sources.len() {
+                            return Err(anyhow!(
+                                "Did not expect this move. Does the alignment belong to the model?"
+                            ));
+                        }
+
+                        *self.end_states.get_mut(last_state).ok_or_else(|| {
+                            anyhow!(
+                                "End state is not valid. Does the alignment belong to the model?"
+                            )
+                        })? += probability;
+                    }
+                };
+            }
+        }
+
+        Ok(self)
     }
 }
 
