@@ -190,7 +190,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_DFG: EbiCommand = EbiCommand::Command {
         ))
     },
     output_type: &EbiOutputType::ObjectType(
-        EbiObjectType::StochasticBusinessProcessModelAndNotation,
+        EbiObjectType::DirectlyFollowsGraph,
     ),
 };
 

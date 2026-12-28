@@ -17,7 +17,7 @@ use crate::{
     },
 };
 use ebi_objects::{
-    ebi_arithmetic::{Fraction, One, Signed, Zero},
+    ebi_arithmetic::{Fraction, One, Zero},
     FiniteLanguage, FiniteStochasticLanguage, ProcessTree, TreeNode, TreeOperator,
 };
 use intmap::IntMap;
@@ -175,7 +175,7 @@ fn inductive_miner_recursion(
         return tree;
     }
 
-    if info.dfg.empty_traces_weight.is_not_positive()
+    if !info.dfg.has_empty_traces()
         && let Some(cut) = (parameters.cut_finders)(log, &info, parameters, recursion_depth)
     {
         debug(format!("cut found {:?}", cut), recursion_depth);
@@ -231,7 +231,7 @@ mod find_base_cases {
         recursion_depth: usize,
     ) -> Option<Vec<TreeNode>> {
         if info.activities.len() == 1
-            && !info.dfg.empty_traces_weight.is_positive()
+            && !info.dfg.has_empty_traces()
             && info.activity_instances == info.total_traces
         {
             let only_activity = *info.activities.iter().next()?;
@@ -662,8 +662,8 @@ mod cut_finding {
             for j in (i + 1)..n {
                 let (a, b) = (activities[i], activities[j]);
                 if !components.same_component(a, b) {
-                    let a_to_b = info.dfg.edge_weight(a, b).is_positive();
-                    let b_to_a = info.dfg.edge_weight(b, a).is_positive();
+                    let a_to_b = info.dfg.edge_weight(a, b).is_some_and(|f| f.is_positive());
+                    let b_to_a = info.dfg.edge_weight(b, a).is_some_and(|f| f.is_positive());
                     if !(a_to_b && b_to_a) {
                         components.merge_components(a, b);
                     }
@@ -690,12 +690,16 @@ mod cut_finding {
         let mut with_nothing: Vec<HashSet<Activity>> = vec![];
 
         for part in raw.into_values() {
-            let has_start = part
-                .iter()
-                .any(|a| info.dfg.start_activity_weight(*a).is_positive());
-            let has_end = part
-                .iter()
-                .any(|a| info.dfg.end_activity_weight(*a).is_positive());
+            let has_start = part.iter().any(|a| {
+                info.dfg
+                    .start_activity_weight(*a)
+                    .is_some_and(|f| f.is_positive())
+            });
+            let has_end = part.iter().any(|a| {
+                info.dfg
+                    .end_activity_weight(*a)
+                    .is_some_and(|f| f.is_positive())
+            });
             match (has_start, has_end) {
                 (true, true) => with_start_end.push(part),
                 (true, false) => with_start.push(part),
@@ -745,8 +749,8 @@ mod cut_finding {
 
         //merge all start + end activities
         let mut it = info.dfg.start_activities();
-        if let Some(pivot) = it.next() {
-            for a in it.chain(info.dfg.end_activities()) {
+        if let Some((pivot, _)) = it.next() {
+            for (a, _) in it.chain(info.dfg.end_activities()) {
                 components.merge_components(pivot, a);
             }
 
@@ -779,11 +783,11 @@ mod cut_finding {
                 if components.same_component(sub_end, pivot) {
                     continue;
                 }
-                if info
-                    .dfg
-                    .start_activities()
-                    .any(|s| info.dfg.edge_weight(sub_end, s).is_not_positive())
-                {
+                if info.dfg.start_activities().any(|(s, _)| {
+                    info.dfg
+                        .edge_weight(sub_end, s)
+                        .is_none_or(|f| f.is_not_positive())
+                }) {
                     components.merge_components(sub_end, pivot);
                 }
             }
@@ -792,11 +796,11 @@ mod cut_finding {
                 if components.same_component(sub_start, pivot) {
                     continue;
                 }
-                if info
-                    .dfg
-                    .end_activities()
-                    .any(|e| info.dfg.edge_weight(e, sub_start).is_not_positive())
-                {
+                if info.dfg.end_activities().any(|(e, _)| {
+                    info.dfg
+                        .edge_weight(e, sub_start)
+                        .is_none_or(|f| f.is_not_positive())
+                }) {
                     components.merge_components(sub_start, pivot);
                 }
             }
@@ -827,8 +831,7 @@ mod find_fall_throughs {
         },
     };
     use ebi_objects::{
-        ebi_arithmetic::Signed, Activity, FiniteStochasticLanguage, IntoRefTraceIterator, TreeNode,
-        TreeOperator,
+        Activity, FiniteStochasticLanguage, IntoRefTraceIterator, TreeNode, TreeOperator,
     };
     use std::collections::HashSet;
 
@@ -838,7 +841,7 @@ mod find_fall_throughs {
         parameters: &InductiveMinerParameters,
         recursion_depth: usize,
     ) -> Option<Vec<TreeNode>> {
-        if !info.dfg.empty_traces_weight.is_positive() {
+        if !info.dfg.has_empty_traces() {
             return None;
         }
 
@@ -1187,8 +1190,7 @@ pub fn filter_log_info(
     {
         let max = result
             .dfg
-            .start_states
-            .iter()
+            .start_activities()
             .map(|(_, weight)| weight)
             .max()
             .unwrap_or(&zero);
@@ -1196,8 +1198,7 @@ pub fn filter_log_info(
         let threshold = &parameters.noise_filtering * max;
         result
             .dfg
-            .start_states
-            .retain(|_, weight| weight >= &threshold);
+            .retain_start_activities_unchecked(|_, weight| weight >= &threshold);
     }
 
     //filter edges
@@ -1207,31 +1208,33 @@ pub fn filter_log_info(
             activity_2_threshold.insert(
                 *activity,
                 &parameters.noise_filtering
-                    * (result.dfg.end_activity_weight(*activity).max(
-                        result
-                            .dfg
-                            .outgoing_edges(*activity)
-                            .into_iter()
-                            .map(|(_, weight)| weight)
-                            .max()
-                            .unwrap_or(&zero),
-                    )),
+                    * (result
+                        .dfg
+                        .end_activity_weight(*activity)
+                        .unwrap_or(&zero)
+                        .max(
+                            result
+                                .dfg
+                                .outgoing_edges(*activity)
+                                .into_iter()
+                                .map(|(_, weight)| weight)
+                                .max()
+                                .unwrap_or(&zero),
+                        )),
             );
         }
 
         //remove edges
-        for (source, (_, weight)) in result.dfg.edges_mut() {
-            if &*weight < activity_2_threshold.get(source).unwrap() {
-                *weight = Fraction::zero();
-            }
-        }
+        result.dfg.retain_edges_unchecked(|source, _, weight| {
+            &*weight >= activity_2_threshold.get(source).unwrap()
+        });
 
         //remove end activities
         for activity in &result.activities {
-            if result.dfg.end_activity_weight(*activity)
+            if result.dfg.end_activity_weight(*activity).unwrap_or(&zero)
                 < activity_2_threshold.get(*activity).unwrap()
             {
-                result.dfg.remove_end_activity(*activity);
+                result.dfg.remove_end_activity_unchecked(*activity);
             }
         }
     }

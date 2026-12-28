@@ -735,13 +735,6 @@ mod test {
             .activity_key_mut()
             .label_to_activity("A_PARTLYSUBMITTED");
 
-        println!("{:?}", dfg.activity_key);
-        println!("node_2_activity  {:?}", dfg.state_2_activity);
-        println!(
-            "start activities {:?}",
-            dfg.start_activities().collect::<Vec<_>>()
-        );
-
         let mut state = dfg.get_initial_state().unwrap();
         println!("state {}\n", state);
         assert_eq!(dfg.get_enabled_transitions(&state), [16]);

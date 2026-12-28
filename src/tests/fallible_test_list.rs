@@ -18,7 +18,8 @@ use crate::{
             EBI_CONFORMANCE_NON_STOCHASTIC_SET_ALIGNMENTS,
         },
         ebi_command_discover::{
-            EBI_DISCOVER_ALIGNMENTS_BPMN, EBI_DISCOVER_ALIGNMENTS_LPN, EBI_DISCOVER_ALIGNMENTS_TREE,
+            EBI_DISCOVER_ALIGNMENTS_BPMN, EBI_DISCOVER_ALIGNMENTS_DFG, EBI_DISCOVER_ALIGNMENTS_LPN,
+            EBI_DISCOVER_ALIGNMENTS_TREE,
         },
         ebi_command_sample::EBI_SAMPLE_TRACES,
         ebi_command_test::{EBI_TEST_BOOTSTRAP, EBI_TEST_LOG_ATTRIBUTE},
@@ -829,6 +830,20 @@ pub(crate) const FALLIBLE_TESTS: &'static [(&'static EbiCommand, &'static [&'sta
 				"object business process model and notation#./testfiles/a-aa-bb.slpn"			
 			]
 		),
+        (
+        &EBI_DISCOVER_ALIGNMENTS_DFG,
+        &[
+            "object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+            "object directly follows graph#./testfiles/aa-ab-ba.dfg"
+        ]
+    ),
+        (
+        &EBI_DISCOVER_ALIGNMENTS_DFG,
+        &[
+            "object stochastic language of alignments#./testfiles/aa-ab-ba.sali",
+            "object directly follows graph#./testfiles/bpic12-a.xes.gz-dfg.dfg"
+        ]
+    ),
     (
         &EBI_DISCOVER_ALIGNMENTS_LPN,
         &[

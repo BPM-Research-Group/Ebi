@@ -28,14 +28,14 @@ where
                     }
                     None => {
                         //start activity
-                        result.add_start_activity(*activity, &Fraction::one());
+                        result.add_start_activity_unchecked(*activity, &Fraction::one());
                     }
                 }
                 last_activity = Some(*activity);
             }
 
             match last_activity {
-                Some(activity) => result.add_end_activity(activity, &Fraction::one()),
+                Some(activity) => result.add_end_activity_unchecked(activity, &Fraction::one()),
                 None => result.add_empty_trace_unchecked(&Fraction::one()),
             };
         }
@@ -59,14 +59,14 @@ impl DirectlyFollowsAbstractor for dyn EbiTraitFiniteStochasticLanguage + '_ {
                     }
                     None => {
                         //start activity
-                        result.add_start_activity(*activity, probability);
+                        result.add_start_activity_unchecked(*activity, probability);
                     }
                 }
                 last_activity = Some(*activity);
             }
 
             match last_activity {
-                Some(activity) => result.add_end_activity(activity, probability),
+                Some(activity) => result.add_end_activity_unchecked(activity, probability),
                 None => result.add_empty_trace_unchecked(probability),
             };
         }

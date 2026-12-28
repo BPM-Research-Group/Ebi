@@ -142,14 +142,13 @@ impl DiscoverDirectlyFollowsFiltering for dyn EbiTraitFiniteStochasticLanguage {
 }
 
 fn get_edges_to_filter(
-    dfm: &DirectlyFollowsGraph,
+    dfg: &DirectlyFollowsGraph,
 ) -> HashSet<(Option<Activity>, Option<Activity>)> {
     let mut min = &Fraction::one();
     let mut result = HashSet::new();
 
     //start edges
-    for (state, weight) in dfm.start_states.iter() {
-        let activity = dfm.state_2_activity[state];
+    for (activity, weight) in dfg.start_activities() {
         if weight == min {
             result.insert((None, Some(activity)));
         } else if weight < min {
@@ -160,24 +159,18 @@ fn get_edges_to_filter(
     }
 
     //normal edges
-    dfm.sources
-        .iter()
-        .zip(dfm.targets.iter().zip(dfm.weights.iter()))
-        .for_each(|(source, (target, weight))| {
-            let source = dfm.state_2_activity[source];
-            let target = dfm.state_2_activity[target];
-            if weight == min {
-                result.insert((Some(source), Some(target)));
-            } else {
-                min = weight;
-                result.clear();
-                result.insert((Some(source), Some(target)));
-            }
-        });
+    dfg.edges().for_each(|(source, target, weight)| {
+        if weight == min {
+            result.insert((Some(source), Some(target)));
+        } else {
+            min = weight;
+            result.clear();
+            result.insert((Some(source), Some(target)));
+        }
+    });
 
     //end edges
-    for (node, weight) in dfm.end_states.iter() {
-        let activity = dfm.state_2_activity[node];
+    for (activity, weight) in dfg.end_activities() {
         if weight == min {
             result.insert((Some(activity), None));
         } else if weight < min {

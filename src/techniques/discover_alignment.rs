@@ -4,7 +4,7 @@ use ebi_objects::{
     ebi_arithmetic::{Fraction, Zero},
     ebi_bpmn::Token,
     ebi_objects::language_of_alignments::Move,
-    AutomatonState, BusinessProcessModelAndNotation, DirectlyFollowsGraph, LabelledPetriNet,
+    AutomatonSemantics, BusinessProcessModelAndNotation, DirectlyFollowsGraph, LabelledPetriNet,
     ProcessTree, StochasticBusinessProcessModelAndNotation, StochasticLabelledPetriNet,
     StochasticLanguageOfAlignments, StochasticProcessTree,
 };
@@ -164,11 +164,14 @@ impl DiscoverAlignment for DirectlyFollowsGraph {
         mut self,
         alignments: &StochasticLanguageOfAlignments,
     ) -> Result<Self::T> {
-        // reset weights
-        self.weights.iter_mut().for_each(|y| y.set_zero());
-        self.start_states.iter_mut().for_each(|(_, y)| y.set_zero());
-        self.end_states.iter_mut().for_each(|(_, y)| y.set_zero());
-        self.empty_traces_weight.set_zero();
+        // set weights to zero
+        {
+            let (w, x, y, z) = self.weights_mut_unchecked();
+            w.for_each(|f| f.set_zero());
+            x.for_each(|f| f.set_zero());
+            y.for_each(|f| f.set_zero());
+            z.set_zero();
+        }
 
         for (alignment, probability) in alignments {
             //filter log moves
@@ -176,30 +179,24 @@ impl DiscoverAlignment for DirectlyFollowsGraph {
                 .iter()
                 .filter(|movee| !matches!(movee, Move::LogMove { .. }));
 
-            let mut last_state;
+            let mut last_activity;
 
             // first move
             match it.next() {
-                Some(Move::SilentMove { transition }) if *transition == self.sources.len() => {
+                Some(Move::SilentMove { transition }) if *transition == self.number_of_edges() => {
                     //empty trace
-                    self.empty_traces_weight += probability;
+                    self.add_empty_trace_unchecked(probability);
                     continue;
                 }
                 Some(Move::SynchronousMove { transition, .. })
                 | Some(Move::ModelMove { transition, .. }) => {
                     //start activity
-                    let start_state = transition
-                        .checked_sub(self.sources.len() + 1)
-                        .map(AutomatonState::of)
-                        .ok_or_else(|| {
-                            anyhow!(
-                                "Expected a start move. Does the alignment belong to the model?"
-                            )
-                        })?;
-                    last_state = start_state;
-                    *self.start_states.get_mut(start_state).ok_or_else(|| {
-                        anyhow!("Expected a start move. Does the alignment belong to the model?")
-                    })? += probability;
+                    let Some(start_activity) = self.transition_2_activity(*transition) else {
+                        return Err(anyhow!("Expected an activity."));
+                    };
+
+                    last_activity = start_activity;
+                    self.add_start_activity_unchecked(start_activity, probability);
                 }
                 _ => {
                     return Err(anyhow!(
@@ -213,28 +210,23 @@ impl DiscoverAlignment for DirectlyFollowsGraph {
                     Move::ModelMove { transition, .. }
                     | Move::SynchronousMove { transition, .. } => {
                         // normal move
-                        *self.weights.get_mut(*transition).ok_or_else(|| {
-                            anyhow!("Edge does not exist. Does the alignment belong to the model?")
-                        })? += probability;
-                        last_state = AutomatonState::of(self.targets[*transition].0);
+                        let Some(activity) = self.transition_2_activity(*transition) else {
+                            return Err(anyhow!("Expected an activity."));
+                        };
+
+                        *self
+                            .edge_weight_mut_unchecked(last_activity, activity)
+                            .ok_or_else(|| anyhow!("Expected an edge."))? += probability;
+
+                        last_activity = activity;
                     }
                     Move::LogMove { .. } => {
                         //filtered out before
                         return Err(anyhow!("Unreachable."));
                     }
-                    Move::SilentMove { transition } => {
+                    Move::SilentMove { .. } => {
                         // this should be an end transition
-                        if *transition != self.sources.len() {
-                            return Err(anyhow!(
-                                "Did not expect this move. Does the alignment belong to the model?"
-                            ));
-                        }
-
-                        *self.end_states.get_mut(last_state).ok_or_else(|| {
-                            anyhow!(
-                                "End state is not valid. Does the alignment belong to the model?"
-                            )
-                        })? += probability;
+                        self.add_end_activity_unchecked(last_activity, probability);
                     }
                 };
             }

@@ -6,7 +6,7 @@ use ebi_objects::{
         if_not::IfNot, BPMNCreator, Container, EndEventType, GatewayType, GlobalIndex,
         StartEventType,
     },
-    Activity, BusinessProcessModelAndNotation, DirectlyFollowsGraph,
+    Activity, BusinessProcessModelAndNotation, DirectlyFollowsGraph, HasActivityKey,
 };
 use intmap::IntMap;
 use itertools::Itertools;
@@ -104,6 +104,8 @@ fn step_1_dfg(
     //create dfg
     let mut dfg = log.abstract_to_directly_follows_graph();
 
+    let zero = Fraction::zero();
+
     //detect self-loops
     let self_loops = dfg
         .edges()
@@ -136,7 +138,7 @@ fn step_1_dfg(
             && !short_loops.contains(&PairSet::new(source, target))
         {
             let weight_ab = weight;
-            let weight_ba = dfg.edge_weight(target, source);
+            let weight_ba = dfg.edge_weight(target, source).unwrap_or(&zero);
             if (weight_ab - weight_ba).abs() / (weight_ab + weight_ba)
                 <= parameters.epsilon_parallelism
             //paper says "<", but example suggests "<="
@@ -151,14 +153,14 @@ fn step_1_dfg(
     let mut remove_edges = vec![];
     for (a, b, weight) in dfg.edges() {
         if concurrent_activities.contains(&PairSet::new(a, b))
-            || (dfg.contains_edge(b, a) && weight < dfg.edge_weight(b, a))
+            || (dfg.contains_edge(b, a) && weight < dfg.edge_weight(b, a).unwrap_or(&zero))
         {
             remove_edges.push((a, b));
         }
     }
 
     for (a, b) in remove_edges {
-        dfg.remove_edge(a, b);
+        dfg.remove_edge_unchecked(a, b);
     }
 
     FilteredDfg {
@@ -173,6 +175,8 @@ fn algorithm_1_prune_dfg(
     filtered_dfg: &mut FilteredDfg,
 ) -> Result<()> {
     let FilteredDfg { dfg, .. } = filtered_dfg;
+
+    let zero = Fraction::zero();
 
     //line 3
     let mut c_f = IntMap::new();
@@ -192,14 +196,14 @@ fn algorithm_1_prune_dfg(
         let f_i = dfg
             .incoming_edges(t)
             .map(|(_, weight)| weight)
-            .chain(vec![dfg.start_activity_weight(t)])
+            .chain(vec![dfg.start_activity_weight(t).unwrap_or(&zero)])
             .max()
             .unwrap();
         let f_o = dfg
             .outgoing_edges(t)
             .iter()
             .map(|(_, weight)| *weight)
-            .chain(vec![dfg.end_activity_weight(t)])
+            .chain(vec![dfg.end_activity_weight(t).unwrap_or(&zero)])
             .max()
             .unwrap();
         f.insert(f_i);
@@ -226,16 +230,11 @@ fn algorithm_1_prune_dfg(
 
     //line 19
     //here, the paper removes edges; we instead remove them
-    for (source, (target, weight)) in dfg.edges_mut() {
-        //line 21
-        if !(e_i.values().contains(&(Some(source), target)))
+    dfg.retain_edges_unchecked(|source, target, weight| {
+        !(!(e_i.values().contains(&(Some(source), target)))
             && !(e_o.values().contains(&(source, Some(target))))
-            && !(*weight > f_th)
-        {
-            //remove edge
-            weight.set_zero();
-        }
-    }
+            && !(*weight > f_th))
+    });
 
     Ok(())
 }
@@ -253,8 +252,7 @@ fn algorithm_2_discover_best_incoming_edges(
     //line 3
     //Change w.r.t. paper: we have an implicit start event
     //unfold the loop of line 7 for `i` manually
-    for start_activity in dfg.start_activities() {
-        let c_max = dfg.start_activity_weight(start_activity);
+    for (start_activity, c_max) in dfg.start_activities() {
         if c_max
             > c_f
                 .get(start_activity)
@@ -312,8 +310,7 @@ fn algorithm_3_discover_best_outgoing_edges(
     //follow the loop manually for `o`,
     //then line 10 evaluates to false.
     //only line 14 is executed
-    for p in dfg.end_activities() {
-        let f_e = dfg.end_activity_weight(p);
+    for (p, f_e) in dfg.end_activities() {
         let c_max = f_e;
         if c_max > c_b.get(p).and_if_not("End activity not found")? {
             c_b.insert(p, c_max.clone());
@@ -358,7 +355,7 @@ fn algorithm_4_filtered_dfg_to_bpmn(filtered_pruned_dfg: FilteredDfg) -> Result<
         concurrent_activities,
     } = filtered_pruned_dfg;
 
-    let mut bpmn_creator = BPMNCreator::new_with_activity_key(dfg.activity_key.clone());
+    let mut bpmn_creator = BPMNCreator::new_with_activity_key(dfg.activity_key().clone());
     let process = bpmn_creator.add_process(None);
 
     let start_event = bpmn_creator.add_start_event(process, StartEventType::None)?;
@@ -372,23 +369,27 @@ fn algorithm_4_filtered_dfg_to_bpmn(filtered_pruned_dfg: FilteredDfg) -> Result<
     }
 
     //start flows
-    for start_activity in dfg.start_activities() {
-        bpmn_creator.add_sequence_flow(
-            start_event,
-            *activity_2_task
-                .get(start_activity)
-                .and_if_not("Start task not found.")?,
-        )?;
+    for (start_activity, w) in dfg.start_activities() {
+        if w.is_positive() {
+            bpmn_creator.add_sequence_flow(
+                start_event,
+                *activity_2_task
+                    .get(start_activity)
+                    .and_if_not("Start task not found.")?,
+            )?;
+        }
     }
 
     //end flows
-    for end_activity in dfg.end_activities() {
-        bpmn_creator.add_sequence_flow(
-            *activity_2_task
-                .get(end_activity)
-                .and_if_not("End task not found.")?,
-            end_event,
-        )?;
+    for (end_activity, w) in dfg.end_activities() {
+        if w.is_positive() {
+            bpmn_creator.add_sequence_flow(
+                *activity_2_task
+                    .get(end_activity)
+                    .and_if_not("End task not found.")?,
+                end_event,
+            )?;
+        }
     }
 
     //edges
