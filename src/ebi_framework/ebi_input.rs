@@ -918,7 +918,7 @@ pub mod list_of_types {
 pub mod list_of_list_of_types {
     use clap::{Arg, ArgAction, Command};
 
-    use crate::ebi_framework::{EbiInputType, EbiInputTypes};
+    use crate::ebi_framework::{ebi_importer_parameters, EbiInputType, EbiInputTypes};
 
     /// Functions on lists of lists of [EbiInputType].
     pub trait EbiInputTypess {
@@ -932,6 +932,8 @@ pub mod list_of_list_of_types {
             input_helps: &'static [&'static str],
             command: Command,
         ) -> Command;
+
+        fn build_cli_importer_parameters(&self, command: Command) -> Command;
     }
 
     impl EbiInputTypess for &[&[&'static EbiInputType]] {
@@ -971,6 +973,18 @@ pub mod list_of_list_of_types {
                 }
 
                 command = command.arg(arg);
+            }
+            command
+        }
+
+        fn build_cli_importer_parameters(&self, mut command: Command) -> Command {
+            for (input_index, inputs) in self.iter().enumerate() {
+                let merged_importer_parameters = inputs.union_importer_parameters();
+                command = ebi_importer_parameters::build_cli(
+                    command,
+                    merged_importer_parameters,
+                    input_index,
+                );
             }
             command
         }

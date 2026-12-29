@@ -10,9 +10,8 @@ use crate::{
         ebi_command_validate, ebi_command_visualise,
     },
     ebi_framework::{
-        ebi_importer_parameters, ebi_object_type::EbiObjectTypeHelper, ebi_output,
-        read_as_any_object, EbiExporter, EbiInput, EbiInputType, EbiInputTypes, EbiInputTypess,
-        EbiOutput, EbiOutputType,
+        ebi_object_type::EbiObjectTypeHelper, ebi_output, read_as_any_object, EbiExporter,
+        EbiInput, EbiInputType, EbiInputTypes, EbiInputTypess, EbiOutput, EbiOutputType,
     },
     multiple_reader::MultipleReader,
     text::Joiner,
@@ -253,14 +252,7 @@ impl EbiCommand {
                 }
 
                 //importer parameters
-                for (input_index, inputs) in input_types.iter().enumerate() {
-                    let merged_importer_parameters = inputs.union_importer_parameters();
-                    command = ebi_importer_parameters::build_cli(
-                        command,
-                        merged_importer_parameters,
-                        input_index,
-                    );
-                }
+                command = input_types.build_cli_importer_parameters(command);
             }
         };
         command
