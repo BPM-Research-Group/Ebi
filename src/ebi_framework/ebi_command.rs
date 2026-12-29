@@ -193,31 +193,7 @@ impl EbiCommand {
                     command = command.long_about(l);
                 }
 
-                for (i, (input_name, (input_type, input_help))) in input_names
-                    .iter()
-                    .zip(input_types.iter().zip(input_help.iter()))
-                    .enumerate()
-                {
-                    let mut arg = Arg::new(format!("{}x{}", input_name, i))
-                        .action(ArgAction::Set)
-                        .value_name(input_name)
-                        .help(input_help)
-                        .value_parser(input_type.get_parser_of_list())
-                        .long_help(input_type.possible_inputs_as_strings_with_articles(" and "));
-
-                    if let Some(default) = input_type.default_value() {
-                        arg = arg.required(false).default_value(default);
-                    } else {
-                        arg = arg.required(true);
-                    }
-
-                    if input_type.contains(&&EbiInputType::StringList) {
-                        //takes all remaining values, so it must be the last argument
-                        arg = arg.num_args(0..);
-                    }
-
-                    command = command.arg(arg);
-                }
+                command = input_types.build_cli(input_names, input_helps, command);
 
                 if let Some(f) = cli_command {
                     command = (f)(command);

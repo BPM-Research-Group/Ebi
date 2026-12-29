@@ -916,19 +916,63 @@ pub mod list_of_types {
 }
 
 pub mod list_of_list_of_types {
-    use crate::ebi_framework::EbiInputType;
+    use clap::{Arg, ArgAction, Command};
+
+    use crate::ebi_framework::{EbiInputType, EbiInputTypes};
 
     /// Functions on lists of lists of [EbiInputType].
     pub trait EbiInputTypess {
         /// Returns whether a command takes a list of texts.
         fn takes_a_string_list(&self) -> bool;
+
+        /// Extends a CLI Command with the [EbiInputType]s.
+        fn build_cli(
+            &self,
+            input_names: &'static [&'static str],
+            input_helps: &'static [&'static str],
+            command: Command,
+        ) -> Command;
     }
 
-    impl EbiInputTypess for &[&[&EbiInputType]] {
+    impl EbiInputTypess for &[&[&'static EbiInputType]] {
         /// Whether a command takes a list of texts. A surface that cannot carry a list does not offer such a command.
         fn takes_a_string_list(&self) -> bool {
             self.iter()
                 .any(|alternatives| alternatives.contains(&&EbiInputType::StringList))
+        }
+
+        fn build_cli(
+            &self,
+            input_names: &[&'static str],
+            input_helps: &[&'static str],
+            mut command: Command,
+        ) -> Command {
+            for (i, (input_name, (input_type, input_help))) in input_names
+                .iter()
+                .zip(self.iter().zip(input_helps.iter()))
+                .enumerate()
+            {
+                let mut arg = Arg::new(format!("{}x{}", input_name, i))
+                    .action(ArgAction::Set)
+                    .value_name(input_name)
+                    .help(input_help)
+                    .value_parser(input_type.get_parser_of_list())
+                    .long_help(input_type.possible_inputs_as_strings_with_articles(" and "));
+
+                if let Some(default) = input_type.default_value() {
+                    arg = arg.required(false).default_value(default);
+                } else {
+                    arg = arg.required(true);
+                }
+
+                if input_type.contains(&&EbiInputType::StringList) {
+                    //takes all remaining values, so it must be the last argument
+                    arg = arg.num_args(0..);
+                }
+
+                command = command.arg(arg);
+            }
+            command
         }
     }
 }
