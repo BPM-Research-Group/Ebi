@@ -101,7 +101,7 @@ fn inductive_miner(
     parameters: &InductiveMinerParameters,
 ) -> ProcessTree {
     let nodes = inductive_miner_recursion(log, parameters, 0);
-    let mut tree = ProcessTree::new_unchecked(log.activity_key().clone(), nodes);
+    let mut tree = ProcessTree::new_unchecked(log.activity_key().clone(), nodes).unwrap();
     if parameters.reduce {
         tree.reduce_language_equivalently_for_petri_nets();
     }
@@ -221,7 +221,8 @@ mod find_base_cases {
     ) -> Option<Vec<TreeNode>> {
         if info.total_traces.is_zero() {
             debug("empty log", recursion_depth);
-            return Some(vec![]);
+            // for fitness, this should be an empty Vec, but then the miner would not guarantee a valid tree.
+            return Some(vec![TreeNode::Tau]);
         }
         None
     }
