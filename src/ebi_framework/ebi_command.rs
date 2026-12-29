@@ -173,7 +173,7 @@ impl EbiCommand {
                 cli_command,
                 exact_arithmetic,
                 input_types,
-                input_helps: input_help,
+                input_helps,
                 input_names,
                 output_type,
                 ..
