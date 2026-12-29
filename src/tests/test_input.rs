@@ -191,14 +191,15 @@ impl TestInput {
                                 .contains("irregular")
                         {
                             let path = test_file_path(&file.file_name().into_string().unwrap());
-                            let mut reader = MultipleReader::from_file(File::open(&path).unwrap());
+                            let mut reader =
+                                MultipleReader::from_file(File::open(&path).unwrap(), &path);
 
                             match input_type {
                                 EbiInputType::Trait(etrait) => {
                                     //try to parse a trait
 
                                     match etrait.try_read(&mut reader, None, 0) {
-                                        Ok((_, _)) => {
+                                        Ok((_, _, _)) => {
                                             result.push(TestInput::Trait(*etrait, path));
                                         }
                                         Err(_) => {}
@@ -207,7 +208,7 @@ impl TestInput {
                                 EbiInputType::Object(etype) => {
                                     //try to parse a specific object
                                     match etype.read_as_object(&mut reader, None, 0) {
-                                        Ok((object, file_handler)) => {
+                                        Ok((object, file_handler, _)) => {
                                             result.push(TestInput::Object(
                                                 object.get_type(),
                                                 file_handler,
@@ -219,7 +220,7 @@ impl TestInput {
                                 }
                                 EbiInputType::AnyObject => {
                                     match read_as_any_object(&mut reader, None, 0) {
-                                        Ok((object, file_handler)) => {
+                                        Ok((object, file_handler, _)) => {
                                             result.push(TestInput::Object(
                                                 object.get_type(),
                                                 file_handler,

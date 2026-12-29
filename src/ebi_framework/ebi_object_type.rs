@@ -8,6 +8,7 @@ use crate::{
 use clap::ArgMatches;
 use ebi_objects::{
     anyhow::{anyhow, Context, Error, Result},
+    traits::importable::ImporterParameterValues,
     EbiObject,
 };
 use std::collections::BTreeSet;
@@ -24,7 +25,7 @@ pub trait EbiObjectTypeHelper {
         reader: &mut MultipleReader,
         cli_matches: Option<&ArgMatches>,
         input_index: usize,
-    ) -> Result<(EbiObject, &'static EbiFileHandler)>;
+    ) -> Result<(EbiObject, &'static EbiFileHandler, ImporterParameterValues)>;
 
     /// Attempt to read an object from the CLI using only `file_handler`.
     fn read_as_object_with_file_handler(
@@ -34,7 +35,7 @@ pub trait EbiObjectTypeHelper {
         input_index: usize,
         conversion_error: &mut Option<(Error, &EbiFileHandler)>,
         file_handler: &'static EbiFileHandler,
-    ) -> Result<EbiObject>;
+    ) -> Result<(EbiObject, ImporterParameterValues)>;
 
     /// Returns the [EbiCommand]s for which this [ebi_objects::EbiObjectType is an input.
     fn get_applicable_commands(&self) -> BTreeSet<Vec<&'static EbiCommand>>;
@@ -52,17 +53,17 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
         reader: &mut MultipleReader,
         cli_matches: Option<&ArgMatches>,
         input_index: usize,
-    ) -> Result<(EbiObject, &'static EbiFileHandler)> {
+    ) -> Result<(EbiObject, &'static EbiFileHandler, ImporterParameterValues)> {
         let mut conversion_error = None;
         for file_handler in EBI_FILE_HANDLERS {
-            if let Ok(object) = self.read_as_object_with_file_handler(
+            if let Ok((object, importer_parameter_values)) = self.read_as_object_with_file_handler(
                 reader,
                 cli_matches,
                 input_index,
                 &mut conversion_error,
                 file_handler,
             ) {
-                return Ok((object, file_handler));
+                return Ok((object, file_handler, importer_parameter_values));
             }
         }
 
@@ -87,7 +88,7 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
         input_index: usize,
         conversion_error: &mut Option<(Error, &EbiFileHandler)>,
         file_handler: &'static EbiFileHandler,
-    ) -> Result<EbiObject> {
+    ) -> Result<(EbiObject, ImporterParameterValues)> {
         for importer in file_handler.object_importers {
             //attempt to import
             if &importer.get_type() == self
@@ -99,7 +100,7 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
                 )
             {
                 //object parsed; return it
-                return Ok(object);
+                return Ok((object, importer_parameter_values));
             }
         }
         for importer in file_handler.object_importers_fallible {
@@ -113,7 +114,7 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
                             reader.get().context("Could not obtain reader.")?.as_mut(),
                             &importer_parameter_values,
                         ) {
-                            Ok(object) => return Ok(object), //object parsed; return it
+                            Ok(object) => return Ok((object, importer_parameter_values)), //object parsed; return it
                             Err(FallibleImporterError::ConversionError(e)) => {
                                 *conversion_error = Some((e, file_handler));
                             }

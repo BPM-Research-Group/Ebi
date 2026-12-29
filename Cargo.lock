@@ -835,7 +835,7 @@ dependencies = [
 [[package]]
 name = "ebi_objects"
 version = "0.3.209"
-source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#40850961a3a05a8d67dd9ca5e0d478512001d9a9"
+source = "git+https://github.com/BPM-Research-Group/Ebi_objects.git#a27308c262fb3008abc86044017da550545336b4"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -2386,9 +2386,9 @@ checksum = "7a28d003a040eac4d70a6c40185593e79451f27a6e870dcdfb90b53fa7b2083b"
 
 [[package]]
 name = "pathfinding"
-version = "4.18.0"
+version = "4.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36765c42a6e57f3e0f5e7675c5c1e76c5cc277103725169f4e54c3bed55665ef"
+checksum = "51a66f568ef53cc501f2f5316e17bc5e6e99af9827a939280fbc32c1108a45cd"
 dependencies = [
  "deprecate-until",
  "indexmap 2.15.0",

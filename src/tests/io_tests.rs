@@ -8,12 +8,15 @@ use crate::{
 #[cfg(test)]
 use ebi_objects::EbiObject;
 #[cfg(test)]
-use std::{fs::File, io::Cursor};
+use std::{fs::File, io::Cursor, path::PathBuf};
 
 #[cfg(test)]
 #[allow(unused)]
 pub(super) fn io_test_import(file: &str, importer: &EbiObjectImporter) -> EbiObject {
-    let mut reader = MultipleReader::from_file(File::open(&format!("testfiles/{}", file)).unwrap());
+    let mut reader = MultipleReader::from_file(
+        File::open(&format!("testfiles/{}", file)).unwrap(),
+        &PathBuf::new(),
+    );
     let object = (importer.get_importer())(
         reader.get().unwrap().as_mut(),
         &importer.default_parameter_values(),

@@ -1,16 +1,21 @@
 use clap::ArgMatches;
-use ebi_objects::anyhow::{anyhow, Context, Result};
+use ebi_objects::{
+    anyhow::{anyhow, Context, Result},
+    traits::importable::ImporterParameterValues,
+};
 use std::{
     fs::File,
     io::{self, BufRead, BufReader, Cursor, Read, Seek},
     path::PathBuf,
 };
 
+use crate::ebi_framework::{ebi_input::EbiInputSource, EbiFileHandler};
+
 #[derive(Debug)]
 pub enum MultipleReader {
-    String(String),
-    File(File),
-    Bytes(Vec<u8>),
+    String(String, MultipleReaderSource),
+    File(File, MultipleReaderSource),
+    Bytes(Vec<u8>, MultipleReaderSource),
 }
 
 impl MultipleReader {
@@ -22,17 +27,17 @@ impl MultipleReader {
             let mut buf = String::new();
             reader.read_to_string(&mut buf).context("Could not read text from STDIN (on Windows, reading bytes from STDIN is not supported.")?;
             log::info!("read from stdin in text mode with length {}", buf.len());
-            Ok(Self::String(buf))
+            Ok(Self::String(buf, MultipleReaderSource::STDIN))
         } else {
             let mut buf = Vec::new();
             reader.read_to_end(&mut buf)?;
             log::info!("read from stdin in binary mode with length {}", buf.len());
-            Ok(Self::Bytes(buf))
+            Ok(Self::Bytes(buf, MultipleReaderSource::STDIN))
         }
     }
 
-    pub fn from_file(file: File) -> Self {
-        Self::File(file)
+    pub fn from_file(file: File, path: &PathBuf) -> Self {
+        Self::File(file, MultipleReaderSource::File(path.clone()))
     }
 
     pub fn try_new(path: &PathBuf) -> Result<Self> {
@@ -41,7 +46,7 @@ impl MultipleReader {
         } else {
             let file = File::open(path)
                 .with_context(|| format!("Could not read file `{}`.", path.display()))?;
-            Ok(MultipleReader::from_file(file))
+            Ok(MultipleReader::from_file(file, path))
         }
     }
 
@@ -52,7 +57,7 @@ impl MultipleReader {
             } else {
                 let file = File::open(from_file)
                     .with_context(|| format!("Could not read file `{}`.", from_file.display()))?;
-                Ok(MultipleReader::from_file(file))
+                Ok(MultipleReader::from_file(file, from_file))
             }
         } else {
             Err(anyhow!(
@@ -63,12 +68,41 @@ impl MultipleReader {
 
     pub fn get(&mut self) -> Result<Box<dyn BufRead + '_>> {
         match self {
-            MultipleReader::String(s) => Ok(Box::new(Cursor::new(s))),
-            MultipleReader::File(file) => {
+            MultipleReader::String(s, _) => Ok(Box::new(Cursor::new(s))),
+            MultipleReader::File(file, _) => {
                 file.seek(io::SeekFrom::Start(0))?;
                 Ok(Box::new(BufReader::new(file)))
             }
-            MultipleReader::Bytes(b) => Ok(Box::new(Cursor::new(b))),
+            MultipleReader::Bytes(b, _) => Ok(Box::new(Cursor::new(b))),
         }
     }
+
+    pub fn source(
+        &self,
+        file_handler: &'static EbiFileHandler,
+        importer_parameter_values: ImporterParameterValues,
+    ) -> EbiInputSource {
+        let reader_source = match self {
+            MultipleReader::String(_, source)
+            | MultipleReader::File(_, source)
+            | MultipleReader::Bytes(_, source) => source.clone(),
+        };
+
+        match reader_source {
+            MultipleReaderSource::File(path_buf) => {
+                EbiInputSource::File(file_handler, path_buf, importer_parameter_values)
+            }
+            MultipleReaderSource::STDIN => {
+                EbiInputSource::STDIN(file_handler, importer_parameter_values)
+            }
+            MultipleReaderSource::Other => EbiInputSource::Other,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub enum MultipleReaderSource {
+    File(PathBuf),
+    STDIN,
+    Other,
 }

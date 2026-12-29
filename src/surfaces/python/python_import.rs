@@ -1,6 +1,7 @@
 use crate::{
     ebi_file_handlers::{EBI_EVENT_LOG_PYTHON, EBI_LABELLED_PETRI_NET, EBI_PROCESS_TREE},
     ebi_framework::{
+        ebi_input::EbiInputSource,
         object_importers::{
             ToBusinessProcessModelAndNotationObject, ToDeterministicFiniteAutomatonObject,
             ToEventLogEventAttributesObject, ToEventLogObject, ToEventLogXesObject,
@@ -15,7 +16,7 @@ use crate::{
             ToGraphableTrait, ToQueriableStochasticLanguageTrait, ToSemanticsTrait,
             ToStochasticDeterministicSemanticsTrait, ToStochasticSemanticsTrait,
         },
-        EbiFileHandler, EbiInputTypes, EbiTrait, EbiTraitObject, {EbiInput, EbiInputType},
+        EbiFileHandler, EbiInput, EbiInputType, EbiInputTypes, EbiTrait, EbiTraitObject,
     },
     ebi_traits::EbiTraitSemantics,
     text::Joiner,
@@ -194,49 +195,49 @@ impl ImportableFromPM4Py for EventLogPython {
                 EbiInputType::Object(EbiObjectType::EventLog) => {
                     return Some(EbiInput::Object(
                         self.to_event_log_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::EventLogXes) => {
                     return Some(EbiInput::Object(
                         self.to_event_log_xes_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::FiniteLanguage) => {
                     return Some(EbiInput::Object(
                         self.to_finite_language_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::FiniteStochasticLanguage) => {
                     return Some(EbiInput::Object(
                         self.to_finite_stochastic_language_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::DeterministicFiniteAutomaton) => {
                     return Some(EbiInput::Object(
                         self.to_deterministic_finite_automaton_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::StochasticDeterministicFiniteAutomaton) => {
                     return Some(EbiInput::Object(
                         self.to_stochastic_deterministic_finite_automaton_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::StochasticNondeterministicFiniteAutomaton) => {
                     return Some(EbiInput::Object(
                         self.to_stochastic_nondeterministic_finite_automaton_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::EventLogEventAttributes) => {
                     return Some(EbiInput::Object(
                         self.to_event_log_event_attributes_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Trait(etrait) => {
@@ -244,7 +245,7 @@ impl ImportableFromPM4Py for EventLogPython {
                         EbiTrait::EventLogEventAttributes => {
                             return Some(EbiInput::Trait(
                                 self.to_event_log_event_attributes_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
+                                EbiInputSource::Other,
                             ));
                         }
                         EbiTrait::EventLogTraceAttributes => {
@@ -253,7 +254,7 @@ impl ImportableFromPM4Py for EventLogPython {
                                     EbiTraitObject::EventLogTraceAttributes(
                                         log.to_event_log_trace_attributes_trait(),
                                     ),
-                                    &Self::PY_FILE_HANDLER.unwrap(),
+                                    EbiInputSource::Other,
                                 )),
                                 _ => None,
                             };
@@ -261,49 +262,49 @@ impl ImportableFromPM4Py for EventLogPython {
                         EbiTrait::Activities => {
                             return Some(EbiInput::Trait(
                                 self.to_activities_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
+                                EbiInputSource::Other,
                             ));
                         }
                         EbiTrait::EventLog => {
                             return Some(EbiInput::Trait(
                                 self.to_event_log_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
+                                EbiInputSource::Other,
                             ));
                         }
                         EbiTrait::FiniteStochasticLanguage => {
                             return Some(EbiInput::Trait(
                                 self.to_finite_stochastic_language_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
+                                EbiInputSource::Other,
                             ));
                         }
                         EbiTrait::FiniteLanguage => {
                             return Some(EbiInput::Trait(
                                 self.to_finite_language_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
+                                EbiInputSource::Other,
                             ));
                         }
                         EbiTrait::QueriableStochasticLanguage => {
                             return Some(EbiInput::Trait(
                                 self.to_queriable_stochastic_language_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
+                                EbiInputSource::Other,
                             ));
                         }
                         EbiTrait::Semantics => {
                             return Some(EbiInput::Trait(
                                 self.to_semantics_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
+                                EbiInputSource::Other,
                             ));
                         }
                         EbiTrait::StochasticSemantics => {
                             return Some(EbiInput::Trait(
                                 self.to_stochastic_semantics_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
+                                EbiInputSource::Other,
                             ));
                         }
                         EbiTrait::StochasticDeterministicSemantics => {
                             return Some(EbiInput::Trait(
                                 self.to_stochastic_deterministic_semantics_ebi_trait_object(),
-                                &Self::PY_FILE_HANDLER.unwrap(),
+                                EbiInputSource::Other,
                             ));
                         }
                         _ => { /* this trait isn’t supported by EventLog; skip */ }
@@ -311,7 +312,7 @@ impl ImportableFromPM4Py for EventLogPython {
                 }
                 EbiInputType::AnyObject => {
                     let obj = EbiObject::EventLog(self.into());
-                    return Some(EbiInput::Object(obj, &Self::PY_FILE_HANDLER.unwrap()));
+                    return Some(EbiInput::Object(obj, EbiInputSource::Other));
                 }
                 _ => {
                     // skip other input types
@@ -490,29 +491,29 @@ impl ImportableFromPM4Py for LabelledPetriNet {
             match itype {
                 EbiInputType::Object(EbiObjectType::LabelledPetriNet) => {
                     let obj = EbiObject::LabelledPetriNet(self);
-                    return Some(EbiInput::Object(obj, &EBI_LABELLED_PETRI_NET));
+                    return Some(EbiInput::Object(obj, EbiInputSource::Other));
                 }
                 EbiInputType::Trait(etrait) => match etrait {
                     EbiTrait::Activities => {
                         return Some(EbiInput::Trait(
                             self.to_activities_ebi_trait_object(),
-                            &Self::PY_FILE_HANDLER.unwrap(),
+                            EbiInputSource::Other,
                         ));
                     }
                     EbiTrait::Semantics => {
                         let sem = EbiTraitSemantics::Marking(Box::new(self));
                         let trait_obj = EbiTraitObject::Semantics(sem);
-                        return Some(EbiInput::Trait(trait_obj, &EBI_LABELLED_PETRI_NET));
+                        return Some(EbiInput::Trait(trait_obj, EbiInputSource::Other));
                     }
                     EbiTrait::Graphable => {
                         let trait_obj = EbiTraitObject::Graphable(Box::new(self));
-                        return Some(EbiInput::Trait(trait_obj, &EBI_LABELLED_PETRI_NET));
+                        return Some(EbiInput::Trait(trait_obj, EbiInputSource::Other));
                     }
                     _ => {}
                 },
                 EbiInputType::AnyObject => {
                     let obj = EbiObject::LabelledPetriNet(self);
-                    return Some(EbiInput::Object(obj, &EBI_LABELLED_PETRI_NET));
+                    return Some(EbiInput::Object(obj, EbiInputSource::Other));
                 }
                 _ => {}
             }
@@ -550,38 +551,38 @@ impl ImportableFromPM4Py for ProcessTree {
                 EbiInputType::Object(EbiObjectType::ProcessTree) => {
                     return Some(EbiInput::Object(
                         self.to_process_tree_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::LabelledPetriNet) => {
                     return Some(EbiInput::Object(
                         self.to_labelled_petri_net_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::BusinessProcessModelAndNotation) => {
                     return Some(EbiInput::Object(
                         self.to_business_process_model_and_notation_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Object(EbiObjectType::PartiallyOrderedWorkflowLanguage) => {
                     return Some(EbiInput::Object(
                         self.to_partially_ordered_workflow_language_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 EbiInputType::Trait(EbiTrait::Activities) => {
                     return Some(EbiInput::Trait(
                         self.to_activities_ebi_trait_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
                 // as the Semantics trait
                 EbiInputType::Trait(EbiTrait::Semantics) => {
                     return Some(EbiInput::Trait(
                         self.to_semantics_ebi_trait_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
 
@@ -589,7 +590,7 @@ impl ImportableFromPM4Py for ProcessTree {
                 EbiInputType::Trait(EbiTrait::Graphable) => {
                     return Some(EbiInput::Trait(
                         self.to_graphable_ebi_trait_object(),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
 
@@ -597,7 +598,7 @@ impl ImportableFromPM4Py for ProcessTree {
                 EbiInputType::AnyObject => {
                     return Some(EbiInput::Object(
                         EbiObject::ProcessTree(self),
-                        &Self::PY_FILE_HANDLER.unwrap(),
+                        EbiInputSource::Other,
                     ));
                 }
 

@@ -12,7 +12,7 @@ use crate::{
         ebi_output, EbiExporter, EbiInput, EbiInputType, EbiInputTypes, EbiInputTypess, EbiOutput,
         EbiOutputType,
     },
-    multiple_reader::MultipleReader,
+    multiple_reader::{MultipleReader, MultipleReaderSource},
     text::Joiner,
 };
 use clap::{value_parser, Arg, ArgAction, ArgMatches, Command};
@@ -459,7 +459,10 @@ impl EbiCommand {
             {
                 //read input
                 let input = input_types
-                    .attempt_parse(MultipleReader::String(string_input))
+                    .attempt_parse(MultipleReader::String(
+                        string_input,
+                        MultipleReaderSource::Other,
+                    ))
                     .with_context(|| format!("Reading parameter {}.", input_name))?;
                 inputs.push(input);
             }

@@ -23,6 +23,7 @@ use std::{
     collections::BTreeSet,
     fs::{self, File},
     io::Write,
+    path::PathBuf,
 };
 
 pub fn page_start(f: &mut Vec<u8>, headers: &str) -> Result<()> {
@@ -199,11 +200,13 @@ fn file_handlers(f: &mut Vec<u8>) -> Result<()> {
 
                     //test whether the file is actually valid for this file handler.
                     {
-                        let mut reader =
-                            MultipleReader::from_file(File::open(file_name).expect(&format!(
+                        let mut reader = MultipleReader::from_file(
+                            File::open(file_name).expect(&format!(
                                 "Something went wrong with reading {}.",
                                 file_name
-                            )));
+                            )),
+                            &PathBuf::from(file_name),
+                        );
                         if let Some(importer) = &file_handler.object_importers.iter().next() {
                             (importer.get_importer())(
                                 &mut reader.get().unwrap(),

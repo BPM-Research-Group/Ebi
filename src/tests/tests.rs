@@ -52,11 +52,15 @@
 
 use crate::{
     ebi_framework::{
-        EbiFileHandler, EBI_FILE_HANDLERS, {EbiInput, EbiObjectImporter, EbiTraitImporter},
+        ebi_input::EbiInputSource, EbiFileHandler, EbiInput, EbiObjectImporter, EbiTraitImporter,
+        EBI_FILE_HANDLERS,
     },
     multiple_reader::MultipleReader,
 };
-use std::fs::{self, DirEntry, File};
+use std::{
+    fs::{self, DirEntry, File},
+    path::PathBuf,
+};
 
 pub fn get_all_test_files() -> Vec<(
     EbiInput,
@@ -144,7 +148,7 @@ pub fn import_all_test_files_for_file(
     std::string::String,
 )> {
     let mut result = vec![];
-    let mut reader = MultipleReader::from_file(File::open(file.path()).unwrap());
+    let mut reader = MultipleReader::from_file(File::open(file.path()).unwrap(), &PathBuf::new());
 
     //look for file handlers that should accept this file
     for file_handler in EBI_FILE_HANDLERS {
@@ -170,7 +174,11 @@ pub fn import_all_test_files_for_file(
                             &importer.default_parameter_values(),
                         )
                         .unwrap(),
-                        file_handler,
+                        EbiInputSource::File(
+                            file_handler,
+                            file.path(),
+                            importer.default_parameter_values(),
+                        ),
                     );
 
                     result.push((object, Some(importer.clone()), None, format!("{:?}", file)));
@@ -185,7 +193,11 @@ pub fn import_all_test_files_for_file(
                             &importer.default_parameter_values(),
                         )
                         .unwrap(),
-                    file_handler,
+                    EbiInputSource::File(
+                        file_handler,
+                        file.path(),
+                        importer.default_parameter_values(),
+                    ),
                 );
 
                 result.push((object, None, Some(importer.clone()), format!("{:?}", file)));
@@ -281,7 +293,10 @@ pub mod tests {
         NumberOfTraces, PetriNetMarkupLanguage, ProcessTreeMarkupLanguage,
         StochasticDeterministicFiniteAutomaton,
     };
-    use std::fs::{self, File};
+    use std::{
+        fs::{self, File},
+        path::PathBuf,
+    };
 
     #[test]
     fn objects() {
@@ -339,7 +354,8 @@ pub mod tests {
 
     #[test]
     fn pnml_empty() {
-        let mut reader = MultipleReader::from_file(File::open("testfiles/empty.pnml").unwrap());
+        let mut reader =
+            MultipleReader::from_file(File::open("testfiles/empty.pnml").unwrap(), &PathBuf::new());
         let semantics = PetriNetMarkupLanguage::import_as_semantics_trait(
             &mut reader.get().unwrap(),
             &PetriNetMarkupLanguage::default_importer_parameter_values(),

@@ -1,10 +1,10 @@
 use crate::{
     ebi_framework::{
-        read_as_any_object, trait_importers::ToQueriableStochasticLanguageTrait, EbiCommand,
-        EbiFileHandler, EbiInput, EbiInputType, EbiInputTypes, EbiObjectTypeHelper, EbiOutput,
-        EbiTrait, EbiTraitObject,
+        ebi_input::EbiInputSource, read_as_any_object,
+        trait_importers::ToQueriableStochasticLanguageTrait, EbiCommand, EbiFileHandler, EbiInput,
+        EbiInputType, EbiInputTypes, EbiObjectTypeHelper, EbiOutput, EbiTrait, EbiTraitObject,
     },
-    multiple_reader::MultipleReader,
+    multiple_reader::{MultipleReader, MultipleReaderSource},
     surfaces::python::python_import::ImportableFromPM4Py,
 };
 use ebi_objects::{
@@ -27,8 +27,8 @@ impl Model {
     #[staticmethod]
     fn from_text(text: &str) -> PyResult<Self> {
         set_exact_globally(true);
-        let mut reader = MultipleReader::String(text.to_string());
-        let (object, _) = read_as_any_object(&mut reader, None, 0)
+        let mut reader = MultipleReader::String(text.to_string(), MultipleReaderSource::Other);
+        let (object, _, _) = read_as_any_object(&mut reader, None, 0)
             .map_err(|e| PyValueError::new_err(format!("Could not read a model: {e}")))?;
         Ok(Model {
             object,
@@ -108,18 +108,21 @@ pub(crate) fn object_into_input(
         for &input_type in wanted {
             match input_type {
                 EbiInputType::Object(object_type) if &object.get_type() == object_type => {
-                    let file_handler = file_handler_of(&object)?;
-                    return Ok((EbiInput::Object(object, file_handler), Conversion::Direct));
+                    return Ok((
+                        EbiInput::Object(object, EbiInputSource::Other),
+                        Conversion::Direct,
+                    ));
                 }
                 EbiInputType::AnyObject => {
-                    let file_handler = file_handler_of(&object)?;
-                    return Ok((EbiInput::Object(object, file_handler), Conversion::Direct));
+                    return Ok((
+                        EbiInput::Object(object, EbiInputSource::Other),
+                        Conversion::Direct,
+                    ));
                 }
                 EbiInputType::Trait(EbiTrait::QueriableStochasticLanguage) => {
                     if let Some(trait_object) = queriable_stochastic_language(&object) {
-                        let file_handler = file_handler_of(&object)?;
                         return Ok((
-                            EbiInput::Trait(trait_object, file_handler),
+                            EbiInput::Trait(trait_object, EbiInputSource::Other),
                             Conversion::Direct,
                         ));
                     }
@@ -144,7 +147,10 @@ pub(crate) fn object_into_input(
         ));
     }
 
-    let input = wanted.attempt_parse(MultipleReader::String(object_to_text(&object)?))?;
+    let input = wanted.attempt_parse(MultipleReader::String(
+        object_to_text(&object)?,
+        MultipleReaderSource::Other,
+    ))?;
     Ok((input, Conversion::ViaText))
 }
 
@@ -198,17 +204,17 @@ fn object_to_text(object: &EbiObject) -> Result<String> {
 mod tests {
     use super::{object_into_input, Conversion};
     use crate::{
-        ebi_framework::{
-            EbiTrait, {read_as_any_object, EbiInput, EbiInputType},
-        },
+        ebi_framework::{read_as_any_object, EbiInput, EbiInputType, EbiTrait},
         multiple_reader::MultipleReader,
     };
     use ebi_objects::{EbiObject, EbiObjectType};
-    use std::fs::File;
+    use std::{fs::File, path::PathBuf};
 
     fn slpn() -> EbiObject {
-        let mut reader =
-            MultipleReader::from_file(File::open("testfiles/aa-ab-ba_occ.slpn").unwrap());
+        let mut reader = MultipleReader::from_file(
+            File::open("testfiles/aa-ab-ba_occ.slpn").unwrap(),
+            &PathBuf::new(),
+        );
         read_as_any_object(&mut reader, None, 0).unwrap().0
     }
 

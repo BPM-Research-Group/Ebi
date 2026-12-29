@@ -17,6 +17,7 @@ use clap::ArgMatches;
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
     ebi_arithmetic::Fraction,
+    traits::importable::ImporterParameterValues,
 };
 use std::{
     collections::{BTreeSet, HashSet},
@@ -172,7 +173,11 @@ impl EbiTrait {
         reader: &mut MultipleReader,
         cli_matches: Option<&ArgMatches>,
         input_index: usize,
-    ) -> Result<(EbiTraitObject, &'static EbiFileHandler)> {
+    ) -> Result<(
+        EbiTraitObject,
+        &'static EbiFileHandler,
+        ImporterParameterValues,
+    )> {
         let mut error = None;
         for file_handler in EBI_FILE_HANDLERS {
             for importer in file_handler.trait_importers {
@@ -187,7 +192,7 @@ impl EbiTrait {
                             match importer.import(reader.get().with_context(|| "Obtaining reader.")?.as_mut(), &importer_parameter_values)
                             .with_context(|| {format!("The last attempted importer was: {}.", file_handler)})
                             .with_context(|| format!("Attempting to parse file as either {}.\nIf you know the type of your file, use `Ebi {}` to check it.", self.get_file_handlers().as_slice().show_file_handlers().join(", "), ebi_validate!())) {
-                            Ok(object) => {return Ok((object, file_handler));}, //object parsed, return it
+                            Ok(object) => {return Ok((object, file_handler, importer_parameter_values));}, //object parsed, return it
                             Err(err) => {error = Some(err);}
                         }
                         }

@@ -25,6 +25,7 @@ use std::{
     collections::BTreeSet,
     fmt::{self, Debug, Display},
     io::BufRead,
+    path::PathBuf,
 };
 use strum_macros::{EnumIs, EnumIter, IntoStaticStr};
 
@@ -32,10 +33,10 @@ use strum_macros::{EnumIs, EnumIter, IntoStaticStr};
 #[allow(clippy::large_enum_variant)]
 pub enum EbiInput {
     /// An object only known to be a trait
-    Trait(EbiTraitObject, &'static EbiFileHandler),
+    Trait(EbiTraitObject, EbiInputSource),
 
     /// An object
-    Object(EbiObject, &'static EbiFileHandler),
+    Object(EbiObject, EbiInputSource),
 
     /// A string
     String(String, &'static EbiInputType),
@@ -72,16 +73,16 @@ impl EbiInput {
         }
     }
 
-    /// Return the file handler that was used to import this [EbiInput].
-    pub fn importing_file_handler(&self) -> Option<&'static EbiFileHandler> {
+    /// Returns where the input was obtained from.
+    pub fn source(&self) -> &EbiInputSource {
         match self {
-            EbiInput::Trait(_, ebi_file_handler) => Some(ebi_file_handler),
-            EbiInput::Object(_, ebi_file_handler) => Some(ebi_file_handler),
-            EbiInput::String(_, _) => None,
-            EbiInput::Usize(_, _) => None,
-            EbiInput::FileHandler(_) => None,
-            EbiInput::Fraction(_, _) => None,
-            EbiInput::StringList(_, _) => None,
+            EbiInput::Trait(_, ebi_input_source) => ebi_input_source,
+            EbiInput::Object(_, ebi_input_source) => ebi_input_source,
+            EbiInput::String(_, _) => &EbiInputSource::Other,
+            EbiInput::Usize(_, _) => &EbiInputSource::Other,
+            EbiInput::FileHandler(_) => &EbiInputSource::Other,
+            EbiInput::Fraction(_, _) => &EbiInputSource::Other,
+            EbiInput::StringList(_, _) => &EbiInputSource::Other,
         }
     }
 }
@@ -372,8 +373,11 @@ pub mod list_of_types {
                             .try_read(&mut reader, None, 0)
                             .with_context(|| format!("Parsing as the trait `{}`.", etrait))
                         {
-                            Ok((object, file_handler)) => {
-                                return Ok(EbiInput::Trait(object, file_handler))
+                            Ok((object, file_handler, importer_parameter_values)) => {
+                                return Ok(EbiInput::Trait(
+                                    object,
+                                    reader.source(file_handler, importer_parameter_values),
+                                ))
                             }
                             Err(e) => error = Some(e),
                         }
@@ -384,8 +388,11 @@ pub mod list_of_types {
                             .read_as_object(&mut reader, None, 0)
                             .with_context(|| format!("Parsing as the object type `{}`.", etype))
                         {
-                            Ok((object, file_handler)) => {
-                                return Ok(EbiInput::Object(object, file_handler));
+                            Ok((object, file_handler, importer_parameter_values)) => {
+                                return Ok(EbiInput::Object(
+                                    object,
+                                    reader.source(file_handler, importer_parameter_values),
+                                ));
                             }
                             Err(e) => error = Some(e),
                         }
@@ -394,21 +401,24 @@ pub mod list_of_types {
                         match read_as_any_object(&mut reader, None, 0)
                             .context("Parsing as any object.")
                         {
-                            Ok((object, file_handler)) => {
-                                return Ok(EbiInput::Object(object, file_handler));
+                            Ok((object, file_handler, importer_parameter_values)) => {
+                                return Ok(EbiInput::Object(
+                                    object,
+                                    reader.source(file_handler, importer_parameter_values),
+                                ));
                             }
                             Err(e) => error = Some(e),
                         }
                     }
                     EbiInputType::FileHandler => {
-                        if let MultipleReader::String(string) = &reader
+                        if let MultipleReader::String(string, _) = &reader
                             && let Ok(value) = string.parse::<EbiFileHandler>()
                         {
                             return Ok(EbiInput::FileHandler(value));
                         };
                     }
                     EbiInputType::String(None, _) => {
-                        if let MultipleReader::String(string) = &reader {
+                        if let MultipleReader::String(string, _) = &reader {
                             return Ok(EbiInput::String(string.clone(), input_type));
                         } else {
                             return Err(anyhow!(
@@ -417,7 +427,7 @@ pub mod list_of_types {
                         }
                     }
                     EbiInputType::String(Some(allowed_values), _) => {
-                        if let MultipleReader::String(string) = &reader {
+                        if let MultipleReader::String(string, _) = &reader {
                             if allowed_values.contains(&string.as_str()) {
                                 return Ok(EbiInput::String(string.clone(), input_type));
                             } else {
@@ -431,7 +441,7 @@ pub mod list_of_types {
                         }
                     }
                     EbiInputType::Usize(min, max, _) => {
-                        if let MultipleReader::String(string) = &reader
+                        if let MultipleReader::String(string, _) = &reader
                             && let Ok(value) = string.parse::<usize>()
                         {
                             match (min, max) {
@@ -467,7 +477,7 @@ pub mod list_of_types {
                         }
                     }
                     EbiInputType::Fraction(min, max, _) => {
-                        if let MultipleReader::String(string) = &reader
+                        if let MultipleReader::String(string, _) = &reader
                             && let Ok(value) = &string.parse::<FractionNotParsedYet>()
                         {
                             let value: Fraction = value.try_into()?;
@@ -548,8 +558,11 @@ pub mod list_of_types {
                                 .try_read(reader, Some(cli_matches), input_index)
                                 .with_context(|| format!("Parsing as the trait `{}`.", etrait))
                             {
-                                Ok((object, file_handler)) => {
-                                    return Ok(EbiInput::Trait(object, file_handler));
+                                Ok((object, file_handler, importer_parameter_values)) => {
+                                    return Ok(EbiInput::Trait(
+                                        object,
+                                        reader.source(file_handler, importer_parameter_values),
+                                    ));
                                 }
                                 Err(e) => error = Some(e),
                             }
@@ -562,8 +575,11 @@ pub mod list_of_types {
                                 .read_as_object(reader, Some(cli_matches), input_index)
                                 .with_context(|| format!("Parsing as the object type `{}`.", etype))
                             {
-                                Ok((object, file_handler)) => {
-                                    return Ok(EbiInput::Object(object, file_handler));
+                                Ok((object, file_handler, importer_parameter_values)) => {
+                                    return Ok(EbiInput::Object(
+                                        object,
+                                        reader.source(file_handler, importer_parameter_values),
+                                    ));
                                 }
                                 Err(e) => error = Some(e),
                             }
@@ -574,8 +590,11 @@ pub mod list_of_types {
                             match read_as_any_object(reader, Some(cli_matches), input_index)
                                 .context("Parsing as any object.")
                             {
-                                Ok((object, file_handler)) => {
-                                    return Ok(EbiInput::Object(object, file_handler));
+                                Ok((object, file_handler, importer_parameter_values)) => {
+                                    return Ok(EbiInput::Object(
+                                        object,
+                                        reader.source(file_handler, importer_parameter_values),
+                                    ));
                                 }
                                 Err(e) => error = Some(e),
                             }
@@ -1189,13 +1208,36 @@ pub mod list_of_list_of_types {
                     "Read {input_name} as {} ({})",
                     input.get_type(),
                     input
-                        .importing_file_handler()
+                        .source()
+                        .file_handler()
                         .map(|x| format!("file handler: {}", x.name))
                         .unwrap_or_else(|| "no file handler".to_string())
                 );
                 inputs.push(input);
             }
             Ok(inputs)
+        }
+    }
+}
+
+/// Indicates how the [EbiInput] was obtained.
+pub enum EbiInputSource {
+    /// Indicates that the [EbiInput] was read from a file.
+    File(&'static EbiFileHandler, PathBuf, ImporterParameterValues),
+
+    /// Indicates that the [EbiInput] was read from STDIN or a pipe.
+    STDIN(&'static EbiFileHandler, ImporterParameterValues),
+
+    /// Indicates that the [EbiInput] was obtained from a command-line argument, a library-function-call parameter, or a hard-coded constant.
+    Other,
+}
+
+impl EbiInputSource {
+    pub fn file_handler(&self) -> Option<&'static EbiFileHandler> {
+        match self {
+            EbiInputSource::File(ebi_file_handler, _, _) => Some(ebi_file_handler),
+            EbiInputSource::STDIN(ebi_file_handler, _) => Some(ebi_file_handler),
+            EbiInputSource::Other => None,
         }
     }
 }
@@ -2017,7 +2059,7 @@ pub fn read_as_any_object(
     reader: &mut MultipleReader,
     cli_matches: Option<&ArgMatches>,
     input_index: usize,
-) -> Result<(EbiObject, &'static EbiFileHandler)> {
+) -> Result<(EbiObject, &'static EbiFileHandler, ImporterParameterValues)> {
     for file_handler in EBI_FILE_HANDLERS {
         //attempt to import
         for importer in file_handler.object_importers {
@@ -2030,7 +2072,7 @@ pub fn read_as_any_object(
                 &importer_parameter_values,
             ) {
                 //object parsed; return it
-                return Ok((object, file_handler));
+                return Ok((object, file_handler, importer_parameter_values));
             }
         }
     }
@@ -2059,7 +2101,7 @@ mod tests {
             ebi_input::{TEST_INPUT_TYPE_FRACTION, TEST_INPUT_TYPE_USIZE},
             EbiInput, EbiInputTypes,
         },
-        multiple_reader::MultipleReader,
+        multiple_reader::{MultipleReader, MultipleReaderSource},
     };
     use ebi_objects::ebi_arithmetic::{Fraction, Zero};
     use std::fs::{self, File};
@@ -2076,7 +2118,7 @@ mod tests {
         //A surface that cannot carry a list does not offer the command, and
         //must not guess a convention (such as one text per line) either.
         let wanted: &[&'static EbiInputType] = &[&EbiInputType::StringList];
-        let text = MultipleReader::String("a\nb".to_string());
+        let text = MultipleReader::String("a\nb".to_string(), MultipleReaderSource::Other);
         assert!(wanted.attempt_parse(text).is_err());
     }
 
@@ -2088,7 +2130,8 @@ mod tests {
                 let file = path.unwrap();
                 println!("file {:?}", file.file_name());
 
-                let mut reader = MultipleReader::from_file(File::open(file.path()).unwrap());
+                let mut reader =
+                    MultipleReader::from_file(File::open(file.path()).unwrap(), &file.path());
 
                 if file_handler.validator.is_some() {
                     println!("\tfile handler {}", file_handler);

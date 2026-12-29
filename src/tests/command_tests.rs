@@ -23,7 +23,7 @@ use crate::ebi_framework::{{
 use ebi_objects::{{EbiObjectType, ebi_activity_key::TestActivityKey}};
 use crate::multiple_reader::MultipleReader;
 use ntest::timeout;
-use std::fs::File;
+use std::{{fs::File, path::PathBuf}};
 
 {command_tests}",
         command_tests = generate_tests_for_command(&EBI_COMMANDS, &vec![&EBI_COMMANDS])?,
@@ -157,15 +157,15 @@ use std::fs::File;
         .enumerate()
         .map(|(input_i, x)| match x {
             TestInput::Trait(ebi_trait, path_buf) => format!(
-                "let mut reader = MultipleReader::from_file(File::open(\"{}\").unwrap());
-\t\tlet (object{input_i}, file_handler{input_i}) = \"{ebi_trait}\".parse::<EbiTrait>().unwrap().try_read(&mut reader, None, 0).unwrap();
-\t\tlet input{input_i} = EbiInput::Trait(object{input_i}, file_handler{input_i});",
+                "let mut reader = MultipleReader::from_file(File::open(\"{}\").unwrap(), &PathBuf::new());
+\t\tlet (object{input_i}, file_handler{input_i}, importer_parameter_values{input_i}) = \"{ebi_trait}\".parse::<EbiTrait>().unwrap().try_read(&mut reader, None, 0).unwrap();
+\t\tlet input{input_i} = EbiInput::Trait(object{input_i}, reader.source(file_handler{input_i}, importer_parameter_values{input_i}));",
                 path_buf.to_str().unwrap()
             ),
             TestInput::Object(ebi_object_type, file_handler, path_buf) => {
-                format!("let mut reader = MultipleReader::from_file(File::open(\"{}\").unwrap());
-\t\tlet object{input_i} = \"{ebi_object_type}\".parse::<EbiObjectType>().unwrap().read_as_object_with_file_handler(&mut reader, None, 0, &mut None, \"{file_handler_name}\".parse().unwrap()).unwrap();
-\t\tlet input{input_i} = EbiInput::Object(object{input_i}, \"{file_handler_name}\".parse().unwrap());",
+                format!("let mut reader = MultipleReader::from_file(File::open(\"{}\").unwrap(), &PathBuf::new());
+\t\tlet (object{input_i}, importer_parameter_values{input_i}) = \"{ebi_object_type}\".parse::<EbiObjectType>().unwrap().read_as_object_with_file_handler(&mut reader, None, 0, &mut None, \"{file_handler_name}\".parse().unwrap()).unwrap();
+\t\tlet input{input_i} = EbiInput::Object(object{input_i}, reader.source(\"{file_handler_name}\".parse().unwrap(), importer_parameter_values{input_i}));",
                 path_buf.to_str().unwrap(),
                 file_handler_name = file_handler.name
             )},

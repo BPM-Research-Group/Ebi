@@ -840,7 +840,8 @@ mod tests {
     #[test]
     fn all_fallible_exporters() {
         for (object, importer, _, f) in crate::tests::tests::get_all_test_files() {
-            if let EbiInput::Object(object, file_handler) = object {
+            if let EbiInput::Object(object, input_source) = object {
+                let file_handler = input_source.file_handler().unwrap();
                 for file_handler2 in EBI_FILE_HANDLERS {
                     for exporter in file_handler2.object_exporters_fallible {
                         if exporter.get_type() == importer.clone().unwrap().get_type() {

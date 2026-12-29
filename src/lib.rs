@@ -218,8 +218,8 @@ pub mod ebi_framework {
     pub use ebi_importer_parameters::extract_parameter_values;
     pub use ebi_input::{
         list_of_list_of_types::EbiInputTypess, list_of_types::EbiInputTypes, read_as_any_object,
-        EbiInput, EbiInputType, EbiObjectImporter, EbiObjectImporterFallible, EbiTraitImporter,
-        FallibleImporterError,
+        EbiInput, EbiInputSource, EbiInputType, EbiObjectImporter, EbiObjectImporterFallible,
+        EbiTraitImporter, FallibleImporterError,
     };
     pub use ebi_object_type::EbiObjectTypeHelper;
     pub use ebi_output::{EbiExporter, EbiObjectExporter, EbiOutput, EbiOutputType};

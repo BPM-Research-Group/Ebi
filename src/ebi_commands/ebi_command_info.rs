@@ -25,8 +25,10 @@ pub const EBI_INFO: EbiCommand = EbiCommand::Command {
     input_names: &["FILE"],
     input_helps: &["Any file supported by Ebi."],
     execute: |mut inputs, _| {
-        if let EbiInput::Object(object, file_handler) = inputs.remove(0) {
+        if let EbiInput::Object(object, input_source) = inputs.remove(0) {
             let mut f = vec![];
+
+            let file_handler = input_source.file_handler().unwrap();
 
             writeln!(
                 f,

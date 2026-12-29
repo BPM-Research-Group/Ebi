@@ -33,7 +33,7 @@ pub const EBI_VISUALISE_TEXT: EbiCommand = EbiCommand::Command {
     execute: |mut inputs, _| {
         let object = inputs.remove(0);
         let result = match object {
-            EbiInput::Object(EbiObject::BusinessProcessModelAndNotation(bpmn), _) => {
+            EbiInput::Object(EbiObject::BusinessProcessModelAndNotation(bpmn), _z) => {
                 bpmn.to_string()
             }
             EbiInput::Object(EbiObject::NondeterministicFiniteAutomaton(nfa), _) => nfa.to_string(),
@@ -144,7 +144,10 @@ mod tests {
         ebi_commands::ebi_command_visualise::EBI_VISUALISE_TEXT,
         ebi_file_handlers::EBI_STOCHASTIC_LABELLED_PETRI_NET,
         ebi_framework::{
-            ebi_input::{TEST_INPUT_TYPE_FRACTION, TEST_INPUT_TYPE_STRING, TEST_INPUT_TYPE_USIZE},
+            ebi_input::{
+                EbiInputSource, TEST_INPUT_TYPE_FRACTION, TEST_INPUT_TYPE_STRING,
+                TEST_INPUT_TYPE_USIZE,
+            },
             EbiCommand, EbiInput, EbiTraitObject,
         },
     };
@@ -202,7 +205,7 @@ mod tests {
         let lang = net.parse::<FiniteLanguage>().unwrap();
         let object = EbiInput::Trait(
             EbiTraitObject::FiniteLanguage(Box::new(lang)),
-            &EBI_STOCHASTIC_LABELLED_PETRI_NET,
+            EbiInputSource::Other,
         );
         if let EbiCommand::Command { execute, .. } = EBI_VISUALISE_TEXT {
             assert!((execute)(vec![object], None).is_err());

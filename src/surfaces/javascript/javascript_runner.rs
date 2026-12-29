@@ -1,8 +1,6 @@
 use crate::{
-    ebi_framework::{
-        EbiCommand, EbiOutputType, {EbiInput, EbiInputTypes},
-    },
-    multiple_reader::MultipleReader,
+    ebi_framework::{EbiCommand, EbiInput, EbiInputTypes, EbiOutputType},
+    multiple_reader::{MultipleReader, MultipleReaderSource},
 };
 use ebi_objects::anyhow::{anyhow, Context, Error, Result};
 use itertools::Itertools;
@@ -98,8 +96,12 @@ pub fn read_inputs(
         {
             //read input
             let reader = match (javascript_input.textual, javascript_input.binary) {
-                (Some(string_input), None) => MultipleReader::String(string_input),
-                (None, Some(array)) => MultipleReader::Bytes(array.to_vec()),
+                (Some(string_input), None) => {
+                    MultipleReader::String(string_input, MultipleReaderSource::Other)
+                }
+                (None, Some(array)) => {
+                    MultipleReader::Bytes(array.to_vec(), MultipleReaderSource::Other)
+                }
                 _ => {
                     return Err(anyhow!(
                         "No inputs or both textual and binary inputs given."

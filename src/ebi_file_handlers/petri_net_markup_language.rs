@@ -67,11 +67,12 @@ mod tests {
         multiple_reader::MultipleReader,
     };
     use ebi_objects::{Importable, PetriNetMarkupLanguage};
-    use std::fs::File;
+    use std::{fs::File, path::PathBuf};
 
     #[test]
     fn pnml_empty() {
-        let mut reader = MultipleReader::from_file(File::open("testfiles/empty.pnml").unwrap());
+        let mut reader =
+            MultipleReader::from_file(File::open("testfiles/empty.pnml").unwrap(), &PathBuf::new());
         let semantics = PetriNetMarkupLanguage::import_as_semantics_trait(
             &mut reader.get().unwrap(),
             &PetriNetMarkupLanguage::default_importer_parameter_values(),
