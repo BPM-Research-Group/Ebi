@@ -245,7 +245,7 @@ pub mod list_of_types {
         multiple_reader::MultipleReader,
         text::Joiner,
     };
-    use clap::{builder::ValueParser, value_parser};
+    use clap::{builder::ValueParser, value_parser, ArgMatches};
     use ebi_objects::{
         anyhow::{anyhow, Context, Result},
         ebi_arithmetic::{Fraction, FractionNotParsedYet},
@@ -266,6 +266,14 @@ pub mod list_of_types {
 
         /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
         fn attempt_parse(&self, reader: MultipleReader) -> Result<EbiInput>;
+
+        /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
+        fn attempt_parse_cli(
+            &self,
+            cli_matches: &ArgMatches,
+            cli_id: &str,
+            input_index: usize,
+        ) -> Result<EbiInput>;
 
         /// Returns a CLI parser that can handle the list (it is not possible in Ebi to mix files and non-files).
         fn get_parser_of_list(&self) -> ValueParser;
@@ -509,6 +517,171 @@ pub mod list_of_types {
             match error {
                 Some(e) => Err(e),
                 None => Err(anyhow!("Argument was not given.")),
+            }
+        }
+
+        fn attempt_parse_cli(
+            &self,
+            cli_matches: &ArgMatches,
+            cli_id: &str,
+            input_index: usize,
+        ) -> Result<EbiInput> {
+            //an input may be of several types; go through each of them
+            let mut error = None;
+            let mut reader = match MultipleReader::try_new_from_cli(cli_matches, cli_id)
+                .context("Getting reader.")
+            {
+                Ok(x) => Some(x),
+                Err(e) => {
+                    error = Some(e);
+                    None
+                }
+            };
+
+            for input_type in self.iter() {
+                //try to parse the input as this type
+                match input_type {
+                    EbiInputType::Trait(etrait) => {
+                        //try to parse a trait
+                        if let Some(ref mut reader) = reader {
+                            match etrait
+                                .try_read(reader, Some(cli_matches), input_index)
+                                .with_context(|| format!("Parsing as the trait `{}`.", etrait))
+                            {
+                                Ok((object, file_handler)) => {
+                                    return Ok(EbiInput::Trait(object, file_handler));
+                                }
+                                Err(e) => error = Some(e),
+                            }
+                        }
+                    }
+                    EbiInputType::Object(etype) => {
+                        //try to parse a specific object
+                        if let Some(ref mut reader) = reader {
+                            match etype
+                                .read_as_object(reader, Some(cli_matches), input_index)
+                                .with_context(|| format!("Parsing as the object type `{}`.", etype))
+                            {
+                                Ok((object, file_handler)) => {
+                                    return Ok(EbiInput::Object(object, file_handler));
+                                }
+                                Err(e) => error = Some(e),
+                            }
+                        }
+                    }
+                    EbiInputType::AnyObject => {
+                        if let Some(ref mut reader) = reader {
+                            match read_as_any_object(reader, Some(cli_matches), input_index)
+                                .context("Parsing as any object.")
+                            {
+                                Ok((object, file_handler)) => {
+                                    return Ok(EbiInput::Object(object, file_handler));
+                                }
+                                Err(e) => error = Some(e),
+                            }
+                        }
+                    }
+                    EbiInputType::FileHandler => {
+                        if let Some(value) = cli_matches.get_one::<EbiFileHandler>(cli_id) {
+                            return Ok(EbiInput::FileHandler(value.clone()));
+                        }
+                    }
+                    EbiInputType::String(None, _) => {
+                        if let Some(value) = cli_matches.get_one::<String>(cli_id) {
+                            return Ok(EbiInput::String(value.clone(), input_type));
+                        }
+                    }
+                    EbiInputType::String(Some(allowed_values), _) => {
+                        if let Some(value) = cli_matches.get_one::<String>(cli_id) {
+                            if allowed_values.contains(&value.as_str()) {
+                                return Ok(EbiInput::String(value.clone(), input_type));
+                            } else {
+                                error =
+                                    Some(anyhow!("value should be one of {:?}", allowed_values));
+                            }
+                        }
+                    }
+                    EbiInputType::Usize(min, max, _) => {
+                        if let Some(value) = cli_matches.get_one::<usize>(cli_id) {
+                            match (min, max) {
+                                (Some(min), Some(max)) => {
+                                    if value < min || value > max {
+                                        error = Some(anyhow!(
+                                            "Value must be between {} and {}.",
+                                            min,
+                                            max
+                                        ))
+                                    } else {
+                                        return Ok(EbiInput::Usize(*value, input_type));
+                                    }
+                                }
+                                (Some(min), None) => {
+                                    if value < min {
+                                        error = Some(anyhow!("Value must be below {}.", min))
+                                    } else {
+                                        return Ok(EbiInput::Usize(*value, input_type));
+                                    }
+                                }
+                                (None, Some(max)) => {
+                                    if value > max {
+                                        error = Some(anyhow!("Value must be above {}.", max))
+                                    } else {
+                                        return Ok(EbiInput::Usize(*value, input_type));
+                                    }
+                                }
+                                (None, None) => {
+                                    return Ok(EbiInput::Usize(*value, input_type));
+                                }
+                            }
+                        }
+                    }
+                    EbiInputType::StringList => {
+                        if let Some(values) = cli_matches.get_many::<String>(cli_id) {
+                            return Ok(EbiInput::StringList(values.cloned().collect(), input_type));
+                        }
+                    }
+                    EbiInputType::Fraction(min, max, _) => {
+                        if let Some(value) = cli_matches.get_one::<FractionNotParsedYet>(cli_id) {
+                            let value: Fraction = value.try_into()?;
+
+                            match (min, max) {
+                                (Some(min), Some(max)) => {
+                                    if min > &value || max < &value {
+                                        error = Some(anyhow!(
+                                            "Value must be between {} and {}.",
+                                            min,
+                                            max
+                                        ))
+                                    } else {
+                                        return Ok(EbiInput::Fraction(value, input_type));
+                                    }
+                                }
+                                (Some(min), None) => {
+                                    if min > &value {
+                                        error = Some(anyhow!("Value must be below {}.", min))
+                                    } else {
+                                        return Ok(EbiInput::Fraction(value, input_type));
+                                    }
+                                }
+                                (None, Some(max)) => {
+                                    if max > &value {
+                                        error = Some(anyhow!("Value must be above {}.", max))
+                                    } else {
+                                        return Ok(EbiInput::Fraction(value, input_type));
+                                    }
+                                }
+                                (None, None) => {
+                                    return Ok(EbiInput::Fraction(value, input_type));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            match error {
+                Some(e) => Err(e),
+                None => Err(anyhow!("argument was not given")),
             }
         }
 
@@ -916,9 +1089,9 @@ pub mod list_of_types {
 }
 
 pub mod list_of_list_of_types {
-    use clap::{Arg, ArgAction, Command};
-
-    use crate::ebi_framework::{ebi_importer_parameters, EbiInputType, EbiInputTypes};
+    use crate::ebi_framework::{ebi_importer_parameters, EbiInput, EbiInputType, EbiInputTypes};
+    use clap::{Arg, ArgAction, ArgMatches, Command};
+    use ebi_objects::anyhow::{Context, Result};
 
     /// Functions on lists of lists of [EbiInputType].
     pub trait EbiInputTypess {
@@ -933,7 +1106,16 @@ pub mod list_of_list_of_types {
             command: Command,
         ) -> Command;
 
+        /// Extends a CLI command with [crate::ebi_objects::ImporterParameter]s.
         fn build_cli_importer_parameters(&self, command: Command) -> Command;
+
+        /// Reads inputs from a parsed command line by opening
+        /// the files and selecting the importers.
+        fn read_inputs(
+            &self,
+            input_names: &[&str],
+            cli_matches: &ArgMatches,
+        ) -> Result<Vec<EbiInput>>;
     }
 
     impl EbiInputTypess for &[&[&'static EbiInputType]] {
@@ -987,6 +1169,33 @@ pub mod list_of_list_of_types {
                 );
             }
             command
+        }
+
+        fn read_inputs(
+            &self,
+            input_names: &[&str],
+            cli_matches: &ArgMatches,
+        ) -> Result<Vec<EbiInput>> {
+            let mut inputs = vec![];
+            for (i, (input_types, input_name)) in self.iter().zip(input_names.iter()).enumerate() {
+                let cli_id = format!("{}x{}", input_name, i);
+
+                //read input
+                log::info!("Reading {}", input_name);
+                let input = input_types
+                    .attempt_parse_cli(cli_matches, &cli_id, i)
+                    .with_context(|| format!("Reading parameter {}.", input_name))?;
+                log::debug!(
+                    "Read {input_name} as {} ({})",
+                    input.get_type(),
+                    input
+                        .importing_file_handler()
+                        .map(|x| format!("file handler: {}", x.name))
+                        .unwrap_or_else(|| "no file handler".to_string())
+                );
+                inputs.push(input);
+            }
+            Ok(inputs)
         }
     }
 }

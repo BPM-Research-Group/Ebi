@@ -3,7 +3,8 @@ use clap::{builder::ValueParser, value_parser, Arg, ArgAction, ArgMatches, Comma
 use ebi_objects::{
     anyhow::{anyhow, Result},
     ebi_arithmetic::{Fraction, FractionNotParsedYet},
-    traits::importable::{ImporterParameter, ImporterParameterValue, ImporterParameterValues},
+    traits::importable::{ImporterParameterValue, ImporterParameterValues},
+    ImporterParameter,
 };
 use std::collections::BTreeSet;
 
