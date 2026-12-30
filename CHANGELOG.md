@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - EbiInput now carries an EbiInputSource, which indicates where the input was derived from, such as the file name and the ImporterParameterValues.
+- Importing has been revamped to allow importing objects by providing ImporterParameters. Importing methods are now consistently called `try_read`, `try_read_cli` and `try_read_default`.
 - Policy from now on is that a technique should not require &mut if it is not expected to change its input(s). A consequence is that if there are multiple inputs, it is the responsibility of the caller to ensure they use the same ActivityKey (the Ebi command should thus do this). This removes the need for &mut, which allows the use of these techniques in Arc settings. 
 
 ## [0.3.42] - 2026-12-20

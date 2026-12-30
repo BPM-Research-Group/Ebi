@@ -64,7 +64,7 @@ pub fn import_or_load(
         }
 
         // parse the content string
-        input_types.attempt_parse(MultipleReader::String(content, MultipleReaderSource::Other)).map_err(|e| {
+        input_types.try_read_default(&mut MultipleReader::String(content, MultipleReaderSource::Other)).map_err(|e| {
             PyValueError::new_err(format!("Failed to parse argument {}, which was given as a string literal. Last attempted parsing gave the error {}. Expected {}.", index, e, input_types.get_possible_inputs().join_with(", ", " or ")))
         })?
     } else {

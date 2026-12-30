@@ -3,7 +3,7 @@ use super::{
 };
 use crate::{
     ebi_commands::ebi_command_validate::ebi_validate,
-    ebi_framework::{extract_parameter_values, EbiFileHandlers, EbiTraitObject},
+    ebi_framework::{extract_parameter_values, EbiFileHandlers, EbiTraitImporter, EbiTraitObject},
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
         EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
@@ -167,12 +167,15 @@ impl EbiTrait {
         }
     }
 
-    /// Attempt to read the trait from the CLI.
+    /// Attempt to read the trait.
+    ///
+    /// `importer_parameter_values` is a function that returns the [ImporterParameterValues] for an importer.
     pub fn try_read(
         &self,
         reader: &mut MultipleReader,
-        cli_matches: Option<&ArgMatches>,
-        input_index: usize,
+        importer_parameter_values: &impl Fn(
+            &'static EbiTraitImporter,
+        ) -> Result<ImporterParameterValues>,
     ) -> Result<(
         EbiTraitObject,
         &'static EbiFileHandler,
@@ -182,26 +185,49 @@ impl EbiTrait {
         for file_handler in EBI_FILE_HANDLERS {
             for importer in file_handler.trait_importers {
                 if &importer.get_trait() == self {
+                    match importer_parameter_values(importer) {
+                        Ok(ipv) =>
                     //attempt to import
-                    match extract_parameter_values(
-                        cli_matches,
-                        importer.importer_parameters(),
-                        input_index,
-                    ) {
-                        Ok(importer_parameter_values) => {
-                            match importer.import(reader.get().with_context(|| "Obtaining reader.")?.as_mut(), &importer_parameter_values)
+                    match importer.import(reader.get().with_context(|| "Obtaining reader.")?.as_mut(), &ipv)
                             .with_context(|| {format!("The last attempted importer was: {}.", file_handler)})
                             .with_context(|| format!("Attempting to parse file as either {}.\nIf you know the type of your file, use `Ebi {}` to check it.", self.get_file_handlers().as_slice().show_file_handlers().join(", "), ebi_validate!())) {
-                            Ok(object) => {return Ok((object, file_handler, importer_parameter_values));}, //object parsed, return it
+                            Ok(object) => {return Ok((object, file_handler, ipv));}, //object parsed, return it
                             Err(err) => {error = Some(err);}
                         }
-                        }
-                        Err(e) => error = Some(e),
+                        Err(err) => error = Some(err),
                     }
                 }
             }
         }
         Err(error.unwrap())
+    }
+
+    /// Attempt to read the trait from the CLI.
+    pub fn try_read_cli(
+        &self,
+        reader: &mut MultipleReader,
+        cli_matches: &ArgMatches,
+        input_index: usize,
+    ) -> Result<(
+        EbiTraitObject,
+        &'static EbiFileHandler,
+        ImporterParameterValues,
+    )> {
+        self.try_read(reader, &|importer| {
+            extract_parameter_values(cli_matches, importer.parameters(), input_index)
+        })
+    }
+
+    /// Attempt to read the trait from the reader, using default importer parameters.
+    pub fn try_read_default(
+        &self,
+        reader: &mut MultipleReader,
+    ) -> Result<(
+        EbiTraitObject,
+        &'static EbiFileHandler,
+        ImporterParameterValues,
+    )> {
+        self.try_read(reader, &|importer| Ok(importer.default_parameter_values()))
     }
 }
 

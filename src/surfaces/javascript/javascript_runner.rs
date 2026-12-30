@@ -95,7 +95,7 @@ pub fn read_inputs(
             .zip(javascript_inputs.into_iter())
         {
             //read input
-            let reader = match (javascript_input.textual, javascript_input.binary) {
+            let mut reader = match (javascript_input.textual, javascript_input.binary) {
                 (Some(string_input), None) => {
                     MultipleReader::String(string_input, MultipleReaderSource::Other)
                 }
@@ -111,7 +111,7 @@ pub fn read_inputs(
 
             inputs.push(
                 input_types
-                    .attempt_parse(reader)
+                    .try_read_default(&mut reader)
                     .with_context(|| format!("Reading parameter {}.", input_name))?,
             );
         }

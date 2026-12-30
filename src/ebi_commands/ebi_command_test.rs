@@ -82,7 +82,7 @@ pub const EBI_TEST_LOG_ATTRIBUTE: EbiCommand = EbiCommand::Command {
         let attribute = event_log
             .attribute_key()
             .label_to_attribute(&attribute_label)
-            .ok_or_else(|| anyhow!("the log does not contain the attribute {}", attribute_label))?;
+            .ok_or_else(|| anyhow!("The log does not contain the attribute `{}`.", attribute_label))?;
 
         let (value, sustained) = event_log
             .test_log_categorical_attribute(*number_of_samples, attribute, &p_value)

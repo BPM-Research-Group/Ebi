@@ -1,8 +1,8 @@
 use crate::{
     ebi_framework::{
-        ebi_input::EbiInputSource, read_as_any_object,
-        trait_importers::ToQueriableStochasticLanguageTrait, EbiCommand, EbiFileHandler, EbiInput,
-        EbiInputType, EbiInputTypes, EbiObjectTypeHelper, EbiOutput, EbiTrait, EbiTraitObject,
+        ebi_input::EbiInputSource, trait_importers::ToQueriableStochasticLanguageTrait,
+        try_read_as_any_object_default, EbiCommand, EbiFileHandler, EbiInput, EbiInputType,
+        EbiInputTypes, EbiObjectTypeHelper, EbiOutput, EbiTrait, EbiTraitObject,
     },
     multiple_reader::{MultipleReader, MultipleReaderSource},
     surfaces::python::python_import::ImportableFromPM4Py,
@@ -28,7 +28,7 @@ impl Model {
     fn from_text(text: &str) -> PyResult<Self> {
         set_exact_globally(true);
         let mut reader = MultipleReader::String(text.to_string(), MultipleReaderSource::Other);
-        let (object, _, _) = read_as_any_object(&mut reader, None, 0)
+        let (object, _, _) = try_read_as_any_object_default(&mut reader)
             .map_err(|e| PyValueError::new_err(format!("Could not read a model: {e}")))?;
         Ok(Model {
             object,
@@ -147,7 +147,7 @@ pub(crate) fn object_into_input(
         ));
     }
 
-    let input = wanted.attempt_parse(MultipleReader::String(
+    let input = wanted.try_read_default(&mut MultipleReader::String(
         object_to_text(&object)?,
         MultipleReaderSource::Other,
     ))?;

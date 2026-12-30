@@ -4,7 +4,7 @@ use super::{
     EbiCommand, EBI_COMMANDS,
 };
 use crate::{
-    ebi_framework::{ebi_file_handler::EbiFileHandler, ebi_importer_parameters, EbiTraitObject},
+    ebi_framework::{ebi_file_handler::EbiFileHandler, EbiTraitObject},
     ebi_traits::{
         EbiTraitActivities, EbiTraitBoundedSemantics, EbiTraitEventLog,
         EbiTraitEventLogEventAttributes, EbiTraitEventLogTraceAttributes, EbiTraitFiniteLanguage,
@@ -14,7 +14,6 @@ use crate::{
     },
     multiple_reader::MultipleReader,
 };
-use clap::ArgMatches;
 use ebi_objects::{
     anyhow::{anyhow, Context, Error, Result},
     ebi_arithmetic::{ConstFraction, Fraction},
@@ -104,6 +103,8 @@ macro_rules! EbiInputTypeEnumDefault {
 }
 
 /// The type of an input object.
+///
+/// If multiple input options apply, then this must be all file-based (`Trait`, `Object` or `AnyObject`) or a single other type.
 #[derive(PartialEq, Eq, EnumIter, Clone, Debug, EnumIs)]
 pub enum EbiInputType {
     /// A trait.
@@ -240,8 +241,9 @@ impl Display for EbiInputType {
 pub mod list_of_types {
     use crate::{
         ebi_framework::{
-            read_as_any_object, EbiFileHandler, EbiFileHandlers, EbiInput, EbiInputType,
-            EbiObjectTypeHelper, EBI_FILE_HANDLERS,
+            ebi_input::try_read_as_any_object, extract_parameter_values, EbiFileHandler,
+            EbiFileHandlers, EbiInput, EbiInputType, EbiObjectImporter, EbiObjectImporterFallible,
+            EbiObjectTypeHelper, EbiTraitImporter, EBI_FILE_HANDLERS,
         },
         multiple_reader::MultipleReader,
         text::Joiner,
@@ -250,7 +252,7 @@ pub mod list_of_types {
     use ebi_objects::{
         anyhow::{anyhow, Context, Result},
         ebi_arithmetic::{Fraction, FractionNotParsedYet},
-        traits::importable::ImporterParameter,
+        traits::importable::{ImporterParameter, ImporterParameterValues},
     };
     use std::{
         collections::{BTreeSet, HashSet},
@@ -266,15 +268,32 @@ pub mod list_of_types {
         fn union_importer_parameters(&self) -> BTreeSet<&'static ImporterParameter>;
 
         /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
-        fn attempt_parse(&self, reader: MultipleReader) -> Result<EbiInput>;
+        fn try_read(
+            &self,
+            reader: &mut MultipleReader,
+            trait_importer_parameter_values: &impl Fn(
+                &'static EbiTraitImporter,
+            ) -> Result<ImporterParameterValues>,
+            object_importer_parameter_values: &impl Fn(
+                &'static EbiObjectImporter,
+            ) -> Result<ImporterParameterValues>,
+            fallible_object_importer_parameter_values: &impl Fn(
+                &'static EbiObjectImporterFallible,
+            )
+                -> Result<ImporterParameterValues>,
+        ) -> Result<EbiInput>;
 
         /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
-        fn attempt_parse_cli(
+        fn try_read_cli(
             &self,
             cli_matches: &ArgMatches,
             cli_id: &str,
             input_index: usize,
         ) -> Result<EbiInput>;
+
+        /// Attempt to parse an input as any of the given input types with default importer parameters.
+        /// Returns the last error if unsuccessful.
+        fn try_read_default(&self, reader: &mut MultipleReader) -> Result<EbiInput>;
 
         /// Returns a CLI parser that can handle the list (it is not possible in Ebi to mix files and non-files).
         fn get_parser_of_list(&self) -> ValueParser;
@@ -315,7 +334,7 @@ pub mod list_of_types {
                             for importer in file_handler.trait_importers {
                                 if &importer.get_trait() == ebi_trait {
                                     //found an importer for this trait; copy its parameters
-                                    for parameter in importer.importer_parameters() {
+                                    for parameter in importer.parameters() {
                                         result.insert(parameter);
                                     }
                                 }
@@ -361,7 +380,20 @@ pub mod list_of_types {
         }
 
         /// Attempt to parse an input as any of the given input types. Returns the last error if unsuccessful.
-        fn attempt_parse(&self, mut reader: MultipleReader) -> Result<EbiInput> {
+        fn try_read(
+            &self,
+            reader: &mut MultipleReader,
+            trait_importer_parameter_values: &impl Fn(
+                &'static EbiTraitImporter,
+            ) -> Result<ImporterParameterValues>,
+            object_importer_parameter_values: &impl Fn(
+                &'static EbiObjectImporter,
+            ) -> Result<ImporterParameterValues>,
+            fallible_object_importer_parameter_values: &impl Fn(
+                &'static EbiObjectImporterFallible,
+            )
+                -> Result<ImporterParameterValues>,
+        ) -> Result<EbiInput> {
             //an input may be of several types; go through each of them
             let mut error = None;
             for input_type in self.iter() {
@@ -370,7 +402,7 @@ pub mod list_of_types {
                     EbiInputType::Trait(etrait) => {
                         //try to parse a trait
                         match etrait
-                            .try_read(&mut reader, None, 0)
+                            .try_read(reader, trait_importer_parameter_values)
                             .with_context(|| format!("Parsing as the trait `{}`.", etrait))
                         {
                             Ok((object, file_handler, importer_parameter_values)) => {
@@ -385,7 +417,11 @@ pub mod list_of_types {
                     EbiInputType::Object(etype) => {
                         //try to parse a specific object
                         match etype
-                            .read_as_object(&mut reader, None, 0)
+                            .try_read(
+                                reader,
+                                object_importer_parameter_values,
+                                fallible_object_importer_parameter_values,
+                            )
                             .with_context(|| format!("Parsing as the object type `{}`.", etype))
                         {
                             Ok((object, file_handler, importer_parameter_values)) => {
@@ -398,8 +434,12 @@ pub mod list_of_types {
                         }
                     }
                     EbiInputType::AnyObject => {
-                        match read_as_any_object(&mut reader, None, 0)
-                            .context("Parsing as any object.")
+                        match try_read_as_any_object(
+                            reader,
+                            object_importer_parameter_values,
+                            fallible_object_importer_parameter_values,
+                        )
+                        .context("Parsing as any object.")
                         {
                             Ok((object, file_handler, importer_parameter_values)) => {
                                 return Ok(EbiInput::Object(
@@ -530,178 +570,143 @@ pub mod list_of_types {
             }
         }
 
-        fn attempt_parse_cli(
+        fn try_read_cli(
             &self,
             cli_matches: &ArgMatches,
             cli_id: &str,
             input_index: usize,
         ) -> Result<EbiInput> {
-            //an input may be of several types; go through each of them
-            let mut error = None;
-            let mut reader = match MultipleReader::try_new_from_cli(cli_matches, cli_id)
-                .context("Getting reader.")
-            {
-                Ok(x) => Some(x),
-                Err(e) => {
-                    error = Some(e);
-                    None
-                }
+            let Some(input_type) = self.iter().next() else {
+                return Err(anyhow!("No input type found."));
             };
 
-            for input_type in self.iter() {
-                //try to parse the input as this type
-                match input_type {
-                    EbiInputType::Trait(etrait) => {
-                        //try to parse a trait
-                        if let Some(ref mut reader) = reader {
-                            match etrait
-                                .try_read(reader, Some(cli_matches), input_index)
-                                .with_context(|| format!("Parsing as the trait `{}`.", etrait))
-                            {
-                                Ok((object, file_handler, importer_parameter_values)) => {
-                                    return Ok(EbiInput::Trait(
-                                        object,
-                                        reader.source(file_handler, importer_parameter_values),
-                                    ));
-                                }
-                                Err(e) => error = Some(e),
-                            }
-                        }
-                    }
-                    EbiInputType::Object(etype) => {
-                        //try to parse a specific object
-                        if let Some(ref mut reader) = reader {
-                            match etype
-                                .read_as_object(reader, Some(cli_matches), input_index)
-                                .with_context(|| format!("Parsing as the object type `{}`.", etype))
-                            {
-                                Ok((object, file_handler, importer_parameter_values)) => {
-                                    return Ok(EbiInput::Object(
-                                        object,
-                                        reader.source(file_handler, importer_parameter_values),
-                                    ));
-                                }
-                                Err(e) => error = Some(e),
-                            }
-                        }
-                    }
-                    EbiInputType::AnyObject => {
-                        if let Some(ref mut reader) = reader {
-                            match read_as_any_object(reader, Some(cli_matches), input_index)
-                                .context("Parsing as any object.")
-                            {
-                                Ok((object, file_handler, importer_parameter_values)) => {
-                                    return Ok(EbiInput::Object(
-                                        object,
-                                        reader.source(file_handler, importer_parameter_values),
-                                    ));
-                                }
-                                Err(e) => error = Some(e),
-                            }
-                        }
-                    }
-                    EbiInputType::FileHandler => {
-                        if let Some(value) = cli_matches.get_one::<EbiFileHandler>(cli_id) {
-                            return Ok(EbiInput::FileHandler(value.clone()));
-                        }
-                    }
-                    EbiInputType::String(None, _) => {
-                        if let Some(value) = cli_matches.get_one::<String>(cli_id) {
-                            return Ok(EbiInput::String(value.clone(), input_type));
-                        }
-                    }
-                    EbiInputType::String(Some(allowed_values), _) => {
-                        if let Some(value) = cli_matches.get_one::<String>(cli_id) {
-                            if allowed_values.contains(&value.as_str()) {
-                                return Ok(EbiInput::String(value.clone(), input_type));
-                            } else {
-                                error =
-                                    Some(anyhow!("value should be one of {:?}", allowed_values));
-                            }
-                        }
-                    }
-                    EbiInputType::Usize(min, max, _) => {
-                        if let Some(value) = cli_matches.get_one::<usize>(cli_id) {
-                            match (min, max) {
-                                (Some(min), Some(max)) => {
-                                    if value < min || value > max {
-                                        error = Some(anyhow!(
-                                            "Value must be between {} and {}.",
-                                            min,
-                                            max
-                                        ))
-                                    } else {
-                                        return Ok(EbiInput::Usize(*value, input_type));
-                                    }
-                                }
-                                (Some(min), None) => {
-                                    if value < min {
-                                        error = Some(anyhow!("Value must be below {}.", min))
-                                    } else {
-                                        return Ok(EbiInput::Usize(*value, input_type));
-                                    }
-                                }
-                                (None, Some(max)) => {
-                                    if value > max {
-                                        error = Some(anyhow!("Value must be above {}.", max))
-                                    } else {
-                                        return Ok(EbiInput::Usize(*value, input_type));
-                                    }
-                                }
-                                (None, None) => {
-                                    return Ok(EbiInput::Usize(*value, input_type));
-                                }
-                            }
-                        }
-                    }
-                    EbiInputType::StringList => {
-                        if let Some(values) = cli_matches.get_many::<String>(cli_id) {
-                            return Ok(EbiInput::StringList(values.cloned().collect(), input_type));
-                        }
-                    }
-                    EbiInputType::Fraction(min, max, _) => {
-                        if let Some(value) = cli_matches.get_one::<FractionNotParsedYet>(cli_id) {
-                            let value: Fraction = value.try_into()?;
+            match input_type {
+                EbiInputType::Trait(_) | EbiInputType::Object(_) | EbiInputType::AnyObject => {
+                    // Input must be a file.
+                    let mut reader = MultipleReader::try_new_from_cli(cli_matches, cli_id)?;
+                    self.try_read(
+                        &mut reader,
+                        &|importer| {
+                            extract_parameter_values(
+                                cli_matches,
+                                importer.parameters(),
+                                input_index,
+                            )
+                        },
+                        &|importer| {
+                            extract_parameter_values(
+                                cli_matches,
+                                importer.parameters(),
+                                input_index,
+                            )
+                        },
+                        &|importer| {
+                            extract_parameter_values(
+                                cli_matches,
+                                importer.parameters(),
+                                input_index,
+                            )
+                        },
+                    )
+                }
 
-                            match (min, max) {
-                                (Some(min), Some(max)) => {
-                                    if min > &value || max < &value {
-                                        error = Some(anyhow!(
-                                            "Value must be between {} and {}.",
-                                            min,
-                                            max
-                                        ))
-                                    } else {
-                                        return Ok(EbiInput::Fraction(value, input_type));
-                                    }
-                                }
-                                (Some(min), None) => {
-                                    if min > &value {
-                                        error = Some(anyhow!("Value must be below {}.", min))
-                                    } else {
-                                        return Ok(EbiInput::Fraction(value, input_type));
-                                    }
-                                }
-                                (None, Some(max)) => {
-                                    if max > &value {
-                                        error = Some(anyhow!("Value must be above {}.", max))
-                                    } else {
-                                        return Ok(EbiInput::Fraction(value, input_type));
-                                    }
-                                }
-                                (None, None) => {
-                                    return Ok(EbiInput::Fraction(value, input_type));
-                                }
+                EbiInputType::FileHandler => cli_matches
+                    .get_one::<EbiFileHandler>(cli_id)
+                    .and_then(|value| Some(EbiInput::FileHandler(value.clone())))
+                    .ok_or_else(|| anyhow!("Could not parse file handler.")),
+
+                EbiInputType::String(None, _) => cli_matches
+                    .get_one::<String>(cli_id)
+                    .and_then(|value| Some(EbiInput::String(value.clone(), input_type)))
+                    .ok_or_else(|| anyhow!("Could not parse string.")),
+
+                EbiInputType::String(Some(allowed_values), _) => {
+                    let value = cli_matches
+                        .get_one::<String>(cli_id)
+                        .ok_or_else(|| anyhow!("Could not parse string."))?;
+                    if allowed_values.contains(&value.as_str()) {
+                        Ok(EbiInput::String(value.clone(), input_type))
+                    } else {
+                        Err(anyhow!("Value should be one of {:?}.", allowed_values))
+                    }
+                }
+
+                EbiInputType::Usize(min, max, _) => {
+                    let value = cli_matches
+                        .get_one::<usize>(cli_id)
+                        .ok_or_else(|| anyhow!("Could not parse integer."))?;
+                    match (min, max) {
+                        (Some(min), Some(max)) => {
+                            if value < min || value > max {
+                                Err(anyhow!("Value must be between {} and {}.", min, max))
+                            } else {
+                                Ok(EbiInput::Usize(*value, input_type))
                             }
                         }
+                        (Some(min), None) => {
+                            if value < min {
+                                Err(anyhow!("Value must be below {}.", min))
+                            } else {
+                                Ok(EbiInput::Usize(*value, input_type))
+                            }
+                        }
+                        (None, Some(max)) => {
+                            if value > max {
+                                Err(anyhow!("Value must be above {}.", max))
+                            } else {
+                                Ok(EbiInput::Usize(*value, input_type))
+                            }
+                        }
+                        (None, None) => Ok(EbiInput::Usize(*value, input_type)),
+                    }
+                }
+
+                EbiInputType::StringList => cli_matches
+                    .get_many::<String>(cli_id)
+                    .ok_or_else(|| anyhow!("Could not parse string list."))
+                    .map(|values| EbiInput::StringList(values.cloned().collect(), input_type)),
+
+                EbiInputType::Fraction(min, max, _) => {
+                    let value = cli_matches
+                        .get_one::<FractionNotParsedYet>(cli_id)
+                        .ok_or_else(|| anyhow!("Could not parse string list."))?;
+                    let value: Fraction = value.try_into()?;
+
+                    match (min, max) {
+                        (Some(min), Some(max)) => {
+                            if min > &value || max < &value {
+                                Err(anyhow!("Value must be between {} and {}.", min, max))
+                            } else {
+                                Ok(EbiInput::Fraction(value, input_type))
+                            }
+                        }
+                        (Some(min), None) => {
+                            if min > &value {
+                                Err(anyhow!("Value must be below {}.", min))
+                            } else {
+                                Ok(EbiInput::Fraction(value, input_type))
+                            }
+                        }
+                        (None, Some(max)) => {
+                            if max > &value {
+                                Err(anyhow!("Value must be above {}.", max))
+                            } else {
+                                Ok(EbiInput::Fraction(value, input_type))
+                            }
+                        }
+                        (None, None) => Ok(EbiInput::Fraction(value, input_type)),
                     }
                 }
             }
+        }
 
-            match error {
-                Some(e) => Err(e),
-                None => Err(anyhow!("argument was not given")),
-            }
+        fn try_read_default(&self, reader: &mut MultipleReader) -> Result<EbiInput> {
+            self.try_read(
+                reader,
+                &|importer| Ok(importer.default_parameter_values()),
+                &|importer| Ok(importer.default_parameter_values()),
+                &|importer| Ok(importer.default_parameter_values()),
+            )
         }
 
         fn get_parser_of_list(&self) -> ValueParser {
@@ -1108,13 +1113,15 @@ pub mod list_of_types {
 }
 
 pub mod list_of_list_of_types {
-    use crate::ebi_framework::{ebi_importer_parameters, EbiInput, EbiInputType, EbiInputTypes};
+    use crate::ebi_framework::{
+        ebi_importer_parameters, ebi_input::cli_id, EbiInput, EbiInputType, EbiInputTypes,
+    };
     use clap::{Arg, ArgAction, ArgMatches, Command};
-    use ebi_objects::anyhow::{Context, Result};
+    use ebi_objects::anyhow::{anyhow, Context, Result};
 
     /// Functions on lists of lists of [EbiInputType].
     pub trait EbiInputTypess {
-        /// Returns whether a command takes a list of texts.
+        /// Returns whether a command takes a list of [String]s.
         fn takes_a_string_list(&self) -> bool;
 
         /// Extends a CLI Command with the [EbiInputType]s.
@@ -1128,9 +1135,9 @@ pub mod list_of_list_of_types {
         /// Extends a CLI command with [crate::ebi_objects::ImporterParameter]s.
         fn build_cli_importer_parameters(&self, command: Command) -> Command;
 
-        /// Reads inputs from a parsed command line by opening
+        // Reads inputs from a parsed command line by opening
         /// the files and selecting the importers.
-        fn read_inputs(
+        fn try_read_cli(
             &self,
             input_names: &[&str],
             cli_matches: &ArgMatches,
@@ -1138,7 +1145,6 @@ pub mod list_of_list_of_types {
     }
 
     impl EbiInputTypess for &[&[&'static EbiInputType]] {
-        /// Whether a command takes a list of texts. A surface that cannot carry a list does not offer such a command.
         fn takes_a_string_list(&self) -> bool {
             self.iter()
                 .any(|alternatives| alternatives.contains(&&EbiInputType::StringList))
@@ -1155,7 +1161,7 @@ pub mod list_of_list_of_types {
                 .zip(self.iter().zip(input_helps.iter()))
                 .enumerate()
             {
-                let mut arg = Arg::new(format!("{}x{}", input_name, i))
+                let mut arg = Arg::new(cli_id(input_name, i, input_names.len()))
                     .action(ArgAction::Set)
                     .value_name(input_name)
                     .help(input_help)
@@ -1190,32 +1196,21 @@ pub mod list_of_list_of_types {
             command
         }
 
-        fn read_inputs(
+        fn try_read_cli(
             &self,
             input_names: &[&str],
             cli_matches: &ArgMatches,
         ) -> Result<Vec<EbiInput>> {
-            let mut inputs = vec![];
-            for (i, (input_types, input_name)) in self.iter().zip(input_names.iter()).enumerate() {
-                let cli_id = format!("{}x{}", input_name, i);
-
-                //read input
-                log::info!("Reading {}", input_name);
-                let input = input_types
-                    .attempt_parse_cli(cli_matches, &cli_id, i)
-                    .with_context(|| format!("Reading parameter {}.", input_name))?;
-                log::debug!(
-                    "Read {input_name} as {} ({})",
-                    input.get_type(),
-                    input
-                        .source()
-                        .file_handler()
-                        .map(|x| format!("file handler: {}", x.name))
-                        .unwrap_or_else(|| "no file handler".to_string())
-                );
-                inputs.push(input);
-            }
-            Ok(inputs)
+            self.iter()
+                .enumerate()
+                .map(|(input_index, input_types)| {
+                    log::info!("Reading parameter {}.", input_names[input_index]);
+                    let cli_id = cli_id(input_names[input_index], input_index, input_names.len());
+                    input_types
+                        .try_read_cli(cli_matches, &cli_id, input_index)
+                        .with_context(|| anyhow!("Reading parameter {}.", input_names[input_index]))
+                })
+                .collect()
         }
     }
 }
@@ -1233,6 +1228,7 @@ pub enum EbiInputSource {
 }
 
 impl EbiInputSource {
+    /// Returns the file handler with which the object was imported, if any.
     pub fn file_handler(&self) -> Option<&'static EbiFileHandler> {
         match self {
             EbiInputSource::File(ebi_file_handler, _, _) => Some(ebi_file_handler),
@@ -1369,7 +1365,7 @@ impl EbiTraitImporter {
     }
 
     /// Return the list of [ImporterParameter]s that this importer may use.
-    pub fn importer_parameters(&self) -> &'static [ImporterParameter] {
+    pub fn parameters(&self) -> &'static [ImporterParameter] {
         match self {
             EbiTraitImporter::BoundedSemantics(_, importer_parameters)
             | EbiTraitImporter::FiniteLanguage(_, importer_parameters)
@@ -1390,7 +1386,7 @@ impl EbiTraitImporter {
     /// Return the default importer parameters for this importer.
     pub fn default_parameter_values(&self) -> ImporterParameterValues {
         let mut result = ImporterParameterValues::default();
-        for parameter in self.importer_parameters() {
+        for parameter in self.parameters() {
             result.insert(*parameter, (parameter.default(), false));
         }
         result
@@ -2054,31 +2050,75 @@ impl Display for EbiObjectImporterFallible {
     }
 }
 
+pub fn cli_id(input_name: &str, input_index: usize, number_of_inputs: usize) -> String {
+    if number_of_inputs > 1 {
+        format!("{}x{}", input_name, input_index)
+    } else {
+        format!("{}", input_name)
+    }
+}
+
 /// Attempt to read from `reader` using any [EbiFileHandler].
-pub fn read_as_any_object(
+pub fn try_read_as_any_object(
     reader: &mut MultipleReader,
-    cli_matches: Option<&ArgMatches>,
-    input_index: usize,
+    object_importer_parameter_values: &impl Fn(
+        &'static EbiObjectImporter,
+    ) -> Result<ImporterParameterValues>,
+    fallible_object_importer_parameter_values: &impl Fn(
+        &'static EbiObjectImporterFallible,
+    ) -> Result<ImporterParameterValues>,
 ) -> Result<(EbiObject, &'static EbiFileHandler, ImporterParameterValues)> {
+    let mut error = None;
     for file_handler in EBI_FILE_HANDLERS {
         //attempt to import
         for importer in file_handler.object_importers {
-            if let Ok(importer_parameter_values) = ebi_importer_parameters::extract_parameter_values(
-                cli_matches,
-                importer.parameters(),
-                input_index,
-            ) && let Ok(object) = (importer.get_importer())(
-                reader.get().context("Could not obtain reader.")?.as_mut(),
-                &importer_parameter_values,
-            ) {
-                //object parsed; return it
-                return Ok((object, file_handler, importer_parameter_values));
+            match object_importer_parameter_values(importer) {
+                Ok(ipv) => {
+                    if let Ok(object) = (importer.get_importer())(
+                        reader.get().context("Could not obtain reader.")?.as_mut(),
+                        &ipv,
+                    ) {
+                        //object parsed; return it
+                        return Ok((object, file_handler, ipv));
+                    }
+                }
+                Err(err) => error = Some(err),
+            }
+        }
+        for importer in file_handler.object_importers_fallible {
+            match fallible_object_importer_parameter_values(importer) {
+                Ok(ipv) => {
+                    if let Ok(object) = (importer.get_importer())(
+                        reader.get().context("Could not obtain reader.")?.as_mut(),
+                        &ipv,
+                    ) {
+                        //object parsed; return it
+                        return Ok((object, file_handler, ipv));
+                    }
+                }
+                Err(err) => error = Some(err),
             }
         }
     }
-    Err(anyhow!(
+
+    if let Some(err) = error {
+        Err(err.context("The last attempted importer returned:"))
+    } else {
+        Err(anyhow!(
         "File could not be recognised. If you know the file type, try validating it with `Ebi validate [file type]'."
     ))
+    }
+}
+
+/// Attempt to read from `reader` using any [EbiFileHandler] using default importer parameters.
+pub fn try_read_as_any_object_default(
+    reader: &mut MultipleReader,
+) -> Result<(EbiObject, &'static EbiFileHandler, ImporterParameterValues)> {
+    try_read_as_any_object(
+        reader,
+        &|importer| Ok(importer.default_parameter_values()),
+        &|importer| Ok(importer.default_parameter_values()),
+    )
 }
 
 #[cfg(test)]
@@ -2118,8 +2158,8 @@ mod tests {
         //A surface that cannot carry a list does not offer the command, and
         //must not guess a convention (such as one text per line) either.
         let wanted: &[&'static EbiInputType] = &[&EbiInputType::StringList];
-        let text = MultipleReader::String("a\nb".to_string(), MultipleReaderSource::Other);
-        assert!(wanted.attempt_parse(text).is_err());
+        let mut text = MultipleReader::String("a\nb".to_string(), MultipleReaderSource::Other);
+        assert!(wanted.try_read_default(&mut text).is_err());
     }
 
     #[test]

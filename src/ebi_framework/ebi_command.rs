@@ -427,7 +427,7 @@ impl EbiCommand {
             return Err(anyhow!("Not a command."));
         };
 
-        input_types.read_inputs(input_names, cli_matches)
+        input_types.try_read_cli(input_names, cli_matches)
     }
 
     /// Execute a command (given as a string) with inputs (given as strings).
@@ -458,11 +458,9 @@ impl EbiCommand {
                 .zip(string_inputs)
             {
                 //read input
+                let mut reader = MultipleReader::String(string_input, MultipleReaderSource::Other);
                 let input = input_types
-                    .attempt_parse(MultipleReader::String(
-                        string_input,
-                        MultipleReaderSource::Other,
-                    ))
+                    .try_read_default(&mut reader)
                     .with_context(|| format!("Reading parameter {}.", input_name))?;
                 inputs.push(input);
             }

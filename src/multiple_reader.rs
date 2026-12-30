@@ -1,3 +1,4 @@
+use crate::ebi_framework::{ebi_input::EbiInputSource, EbiFileHandler};
 use clap::ArgMatches;
 use ebi_objects::{
     anyhow::{anyhow, Context, Result},
@@ -9,16 +10,21 @@ use std::{
     path::PathBuf,
 };
 
-use crate::ebi_framework::{ebi_input::EbiInputSource, EbiFileHandler};
-
+/// Read a file, string or byte array multiple times.
 #[derive(Debug)]
 pub enum MultipleReader {
+    /// A string.
     String(String, MultipleReaderSource),
+
+    /// A file.
     File(File, MultipleReaderSource),
+
+    /// A byte array.
     Bytes(Vec<u8>, MultipleReaderSource),
 }
 
 impl MultipleReader {
+    /// Create a reader from STDIN.
     pub fn from_stdin() -> Result<Self> {
         let stdin = io::stdin();
         let mut reader = stdin.lock();
@@ -36,10 +42,12 @@ impl MultipleReader {
         }
     }
 
+    /// Create a reader from a file.
     pub fn from_file(file: File, path: &PathBuf) -> Self {
         Self::File(file, MultipleReaderSource::File(path.clone()))
     }
 
+    /// Create a reader from a path.
     pub fn try_new(path: &PathBuf) -> Result<Self> {
         if path.as_os_str() == "-" {
             MultipleReader::from_stdin()
@@ -50,6 +58,7 @@ impl MultipleReader {
         }
     }
 
+    /// Create a reader from CLI.
     pub fn try_new_from_cli(cli_matches: &ArgMatches, cli_id: &str) -> Result<MultipleReader> {
         if let Some(from_file) = cli_matches.try_get_one::<PathBuf>(cli_id)? {
             if from_file.as_os_str() == "-" {
@@ -66,6 +75,7 @@ impl MultipleReader {
         }
     }
 
+    /// Returns a reader that can be used to parse things.
     pub fn get(&mut self) -> Result<Box<dyn BufRead + '_>> {
         match self {
             MultipleReader::String(s, _) => Ok(Box::new(Cursor::new(s))),
@@ -77,6 +87,7 @@ impl MultipleReader {
         }
     }
 
+    /// Creates a source struct.
     pub fn source(
         &self,
         file_handler: &'static EbiFileHandler,

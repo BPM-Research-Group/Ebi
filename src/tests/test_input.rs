@@ -2,8 +2,8 @@
 use crate::ebi_framework::EbiInput;
 use crate::{
     ebi_framework::{
-        ebi_input::read_as_any_object, EbiFileHandler, EbiInputType, EbiObjectTypeHelper, EbiTrait,
-        EBI_FILE_HANDLERS,
+        try_read_as_any_object_default, EbiFileHandler, EbiInputType, EbiObjectTypeHelper,
+        EbiTrait, EBI_FILE_HANDLERS,
     },
     multiple_reader::MultipleReader,
 };
@@ -198,7 +198,7 @@ impl TestInput {
                                 EbiInputType::Trait(etrait) => {
                                     //try to parse a trait
 
-                                    match etrait.try_read(&mut reader, None, 0) {
+                                    match etrait.try_read_default(&mut reader) {
                                         Ok((_, _, _)) => {
                                             result.push(TestInput::Trait(*etrait, path));
                                         }
@@ -207,7 +207,7 @@ impl TestInput {
                                 }
                                 EbiInputType::Object(etype) => {
                                     //try to parse a specific object
-                                    match etype.read_as_object(&mut reader, None, 0) {
+                                    match etype.try_read_default(&mut reader) {
                                         Ok((object, file_handler, _)) => {
                                             result.push(TestInput::Object(
                                                 object.get_type(),
@@ -219,7 +219,7 @@ impl TestInput {
                                     }
                                 }
                                 EbiInputType::AnyObject => {
-                                    match read_as_any_object(&mut reader, None, 0) {
+                                    match try_read_as_any_object_default(&mut reader) {
                                         Ok((object, file_handler, _)) => {
                                             result.push(TestInput::Object(
                                                 object.get_type(),

@@ -136,7 +136,7 @@ pub fn has_accepted_values(parameter: &ImporterParameter) -> bool {
 
 /// Get parameters from CLI, appended with defaults.
 pub fn extract_parameter_values(
-    cli_matches: Option<&ArgMatches>,
+    cli_matches: &ArgMatches,
     parameters: &'static [ImporterParameter],
     input_index: usize,
 ) -> Result<ImporterParameterValues> {
@@ -146,47 +146,34 @@ pub fn extract_parameter_values(
         result.insert(
             *parameter,
             match parameter {
-                ImporterParameter::Flag { name, .. } => {
-                    if let Some(cli_matches) = cli_matches {
-                        (
-                            ImporterParameterValue::Boolean(
-                                *cli_matches
-                                    .get_one::<bool>(&name_to_id(name, input_index))
-                                    .unwrap_or(&false),
-                            ),
-                            true,
-                        )
-                    } else {
-                        (ImporterParameterValue::Boolean(false), true)
-                    }
-                }
+                ImporterParameter::Flag { name, .. } => (
+                    ImporterParameterValue::Boolean(
+                        *cli_matches
+                            .get_one::<bool>(&name_to_id(name, input_index))
+                            .unwrap_or(&false),
+                    ),
+                    true,
+                ),
                 ImporterParameter::String {
                     name,
                     allowed_values,
                     default_value,
                     ..
                 } => {
-                    if let Some(cli_matches) = cli_matches {
-                        if let Some(value) =
-                            cli_matches.get_one::<String>(&name_to_id(name, input_index))
-                        {
-                            if let Some(allowed_values) = allowed_values {
-                                if allowed_values.contains(&value.as_str()) {
-                                    (ImporterParameterValue::String(value.to_string()), true)
-                                } else {
-                                    return Err(anyhow!(
-                                        "Value should be one of {:?}.",
-                                        allowed_values
-                                    ));
-                                }
-                            } else {
+                    if let Some(value) =
+                        cli_matches.get_one::<String>(&name_to_id(name, input_index))
+                    {
+                        if let Some(allowed_values) = allowed_values {
+                            if allowed_values.contains(&value.as_str()) {
                                 (ImporterParameterValue::String(value.to_string()), true)
+                            } else {
+                                return Err(anyhow!(
+                                    "Value should be one of {:?}.",
+                                    allowed_values
+                                ));
                             }
                         } else {
-                            (
-                                ImporterParameterValue::String(default_value.to_string()),
-                                true,
-                            )
+                            (ImporterParameterValue::String(value.to_string()), true)
                         }
                     } else {
                         (
@@ -202,40 +189,36 @@ pub fn extract_parameter_values(
                     default_value,
                     ..
                 } => {
-                    if let Some(cli_matches) = cli_matches {
-                        if let Some(value) =
-                            cli_matches.get_one::<usize>(&name_to_id(name, input_index))
-                        {
-                            match (minimum_value, maximum_value) {
-                                (Some(min), Some(max)) => {
-                                    if value < min || value > max {
-                                        return Err(anyhow!(
-                                            "Value must be between {} and {}.",
-                                            min,
-                                            max
-                                        ));
-                                    } else {
-                                        (ImporterParameterValue::Usize(*value), true)
-                                    }
+                    if let Some(value) =
+                        cli_matches.get_one::<usize>(&name_to_id(name, input_index))
+                    {
+                        match (minimum_value, maximum_value) {
+                            (Some(min), Some(max)) => {
+                                if value < min || value > max {
+                                    return Err(anyhow!(
+                                        "Value must be between {} and {}.",
+                                        min,
+                                        max
+                                    ));
+                                } else {
+                                    (ImporterParameterValue::Usize(*value), true)
                                 }
-                                (Some(min), None) => {
-                                    if value < min {
-                                        return Err(anyhow!("Value must be below {}.", min));
-                                    } else {
-                                        (ImporterParameterValue::Usize(*value), true)
-                                    }
-                                }
-                                (None, Some(max)) => {
-                                    if value > max {
-                                        return Err(anyhow!("Value must be above {}.", max));
-                                    } else {
-                                        (ImporterParameterValue::Usize(*value), true)
-                                    }
-                                }
-                                (None, None) => (ImporterParameterValue::Usize(*value), true),
                             }
-                        } else {
-                            (ImporterParameterValue::Usize(*default_value), true)
+                            (Some(min), None) => {
+                                if value < min {
+                                    return Err(anyhow!("Value must be below {}.", min));
+                                } else {
+                                    (ImporterParameterValue::Usize(*value), true)
+                                }
+                            }
+                            (None, Some(max)) => {
+                                if value > max {
+                                    return Err(anyhow!("Value must be above {}.", max));
+                                } else {
+                                    (ImporterParameterValue::Usize(*value), true)
+                                }
+                            }
+                            (None, None) => (ImporterParameterValue::Usize(*value), true),
                         }
                     } else {
                         (ImporterParameterValue::Usize(*default_value), true)
@@ -248,44 +231,37 @@ pub fn extract_parameter_values(
                     default_value,
                     ..
                 } => {
-                    if let Some(cli_matches) = cli_matches {
-                        if let Some(value) = cli_matches
-                            .get_one::<FractionNotParsedYet>(&name_to_id(name, input_index))
-                        {
-                            let value: Fraction = value.try_into()?;
-                            match (minimum_value, maximum_value) {
-                                (Some(min), Some(max)) => {
-                                    if min > &value || max < &value {
-                                        return Err(anyhow!(
-                                            "Value must be between {} and {}.",
-                                            min,
-                                            max
-                                        ));
-                                    } else {
-                                        (ImporterParameterValue::Fraction(value), true)
-                                    }
+                    if let Some(value) =
+                        cli_matches.get_one::<FractionNotParsedYet>(&name_to_id(name, input_index))
+                    {
+                        let value: Fraction = value.try_into()?;
+                        match (minimum_value, maximum_value) {
+                            (Some(min), Some(max)) => {
+                                if min > &value || max < &value {
+                                    return Err(anyhow!(
+                                        "Value must be between {} and {}.",
+                                        min,
+                                        max
+                                    ));
+                                } else {
+                                    (ImporterParameterValue::Fraction(value), true)
                                 }
-                                (Some(min), None) => {
-                                    if min > &value {
-                                        return Err(anyhow!("Value must be below {}.", min));
-                                    } else {
-                                        (ImporterParameterValue::Fraction(value), true)
-                                    }
-                                }
-                                (None, Some(max)) => {
-                                    if max > &value {
-                                        return Err(anyhow!("Value must be above {}.", max));
-                                    } else {
-                                        (ImporterParameterValue::Fraction(value), true)
-                                    }
-                                }
-                                (None, None) => (ImporterParameterValue::Fraction(value), true),
                             }
-                        } else {
-                            (
-                                ImporterParameterValue::Fraction(default_value.to_fraction()),
-                                true,
-                            )
+                            (Some(min), None) => {
+                                if min > &value {
+                                    return Err(anyhow!("Value must be below {}.", min));
+                                } else {
+                                    (ImporterParameterValue::Fraction(value), true)
+                                }
+                            }
+                            (None, Some(max)) => {
+                                if max > &value {
+                                    return Err(anyhow!("Value must be above {}.", max));
+                                } else {
+                                    (ImporterParameterValue::Fraction(value), true)
+                                }
+                            }
+                            (None, None) => (ImporterParameterValue::Fraction(value), true),
                         }
                     } else {
                         (
