@@ -180,7 +180,8 @@ Before submitting a pull request:
 
 1. Run `cargo clippy` and address new lints if they are sensible.
 1. Check that Ebi compiles with all feature flags using `src/tests/compile_all.sh`.
-1. Test Ebi locally using `src/tests/test.sh`. On Windows, rename this file to .bat and remove the first 7 lines.
+1. Test Ebi locally using two steps. The first is `src/tests/test.sh`. On Windows, rename this file to .bat and remove the first 7 lines. This script is targeted to be replaced by `cargo xtask test`
+1. The second stage, `cargo xtask test` runs the Rust and Python tests. It does not yet cover Java or JavaScript. Run `cargo xtask python env rebuild` once first.
 
 ## Exact arithmetic
 

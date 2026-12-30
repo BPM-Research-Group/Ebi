@@ -16,6 +16,7 @@ authors = [
   {name = "Felix Rupprath"}
 ]
 description = "Ebi: a stochastic process mining utility"
+requires-python = ">=3.12,<4"
 readme = "README.md"
 keywords = ["process mining", "stochastic process mining", "business process analysis"]
 

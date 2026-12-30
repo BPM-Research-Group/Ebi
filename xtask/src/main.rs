@@ -1,12 +1,9 @@
 //! Developer tasks for Ebi, run as `cargo xtask`. The stages are data in
 //! `stages.rs`; the Python tooling (the environment, the wheel, the Python
-//! tests) is in `xtask/python`.
+//! tests) is in `xtask/src/surfaces/python`.
 
 mod stages;
 mod summary;
-
-#[cfg(test)]
-mod parity;
 
 use clap::{
     builder::{PossibleValue, PossibleValuesParser, TypedValueParser},
@@ -22,7 +19,7 @@ use std::{
     ffi::{OsStr, OsString},
     fs::{self, File},
     path::{Path, PathBuf},
-    process::{Command, ExitCode, Stdio},
+    process::{Command, ExitCode, ExitStatus, Stdio},
     time::Instant,
 };
 
@@ -51,7 +48,7 @@ enum Task {
     Generate { group: Group },
     /// Put every generated file back as checked in
     Clear,
-    /// Run xtask/python/ebi_python.py, for example `python env rebuild`
+    /// Run the Python tooling script, for example `python env rebuild`
     #[command(disable_help_flag = true)]
     Python {
         /// Passed on to the script as they are; `python --help` lists them
@@ -158,18 +155,41 @@ fn run_step(
     for name in &summary.failed_tests {
         println!("      FAILED {name}");
     }
+    // A CI run keeps no var/ directory to look in, so a failure shows its log.
+    if !ok && env::var_os("CI").is_some() {
+        println!("---- {label}: log ----\n{text}\n---- end of {label} log ----");
+    }
     ok
+}
+
+/// The interpreter that runs the Python script, found on PATH by name.
+const PYTHON: &str = "python";
+
+/// Run the Python script with `program`. A program that cannot be started is
+/// an error that names it: the script never runs, so it cannot say so itself.
+fn python_status(
+    program: &str,
+    root: &Path,
+    arguments: &[impl AsRef<OsStr>],
+) -> Result<ExitStatus, String> {
+    let script = root.join("xtask/src/surfaces/python/ebi_python.py");
+    Command::new(program)
+        .arg(script)
+        .args(arguments)
+        .current_dir(root)
+        .status()
+        .map_err(|error| format!("cannot run `{program}`: {error}. Is it installed and on PATH?"))
 }
 
 /// Run the Python script that owns the Python-only stages.
 fn run_python(root: &Path, arguments: &[impl AsRef<OsStr>]) -> bool {
-    let script = root.join("xtask").join("python").join("ebi_python.py");
-    let status = Command::new("python")
-        .arg(script)
-        .args(arguments)
-        .current_dir(root)
-        .status();
-    matches!(status, Ok(status) if status.success())
+    match python_status(PYTHON, root, arguments) {
+        Ok(status) => status.success(),
+        Err(message) => {
+            eprintln!("{message}");
+            false
+        }
+    }
 }
 
 /// Put a group's files back as checked in. Files that already are stay
@@ -323,7 +343,7 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::{Cli, Selected, Task};
+    use super::{python_status, Cli, Selected, Task};
     use crate::stages::{cargo_steps, Group, DEFAULT_STAGES, STAGES};
     use clap::{error::ErrorKind, CommandFactory, Parser};
 
@@ -343,6 +363,17 @@ mod tests {
             Selected::Step(_, step) => step.label,
         });
         (names.collect(), keep)
+    }
+
+    /// Without a launchable `python`, `env rebuild` used to exit 1 and say
+    /// nothing, so the next test run only reported a missing environment.
+    #[test]
+    fn a_python_that_cannot_be_started_is_named_in_the_error() {
+        let root = std::env::current_dir().unwrap();
+        let error = python_status("no-such-python-for-xtask", &root, &["test"])
+            .expect_err("no such program can start");
+        assert!(error.contains("no-such-python-for-xtask"), "{error}");
+        assert!(error.contains("PATH"), "{error}");
     }
 
     #[test]

@@ -16,65 +16,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run Clippy test
-        run: cargo clippy -- --A warnings
+        run: cargo xtask test lint-clippy
 
   test_fmt:
       runs-on: ubuntu-latest
       steps:
         - uses: actions/checkout@v4
         - name: Run fmt test for layouting
-          run: cargo fmt --check
-        
+          run: cargo xtask test lint-fmt
+
   test_exact_arithmetic:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: generate tests and links
-        run: |
-              > src/tests/cli_tests_autogen.rs
-              > src/tests/command_tests_autogen.rs
-              > src/tests/io_tests_autogen.rs
-              cargo run --features test_generation itself tests cli -o src/tests/cli_tests_autogen.rs
-              cargo run --features test_generation itself tests commands -o src/tests/command_tests_autogen.rs
-              cargo run --features test_generation itself tests io -o src/tests/io_tests_autogen.rs
-
       - name: Run tests exact mode
-        run: cargo test --verbose --features exactarithmetic
-        
+        run: cargo xtask test rust-exact
+
   test_approximate_arithmetic:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: generate tests and links
-        run: |
-              > src/tests/cli_tests_autogen.rs
-              > src/tests/command_tests_autogen.rs
-              > src/tests/io_tests_autogen.rs
-              cargo run --features test_generation itself tests cli -o src/tests/cli_tests_autogen.rs
-              cargo run --features test_generation itself tests commands -o src/tests/command_tests_autogen.rs
-              cargo run --features test_generation itself tests io -o src/tests/io_tests_autogen.rs
-
       - name: Run tests approximate mode
-        run: cargo test --verbose --features approximatearithmetic
-        
+        run: cargo xtask test rust-approximate
+
   test_mixed_arithmetic:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: generate tests and links
-        run: |
-              > src/tests/cli_tests_autogen.rs
-              > src/tests/command_tests_autogen.rs
-              > src/tests/io_tests_autogen.rs
-              cargo run --features test_generation itself tests cli -o src/tests/cli_tests_autogen.rs
-              cargo run --features test_generation itself tests commands -o src/tests/command_tests_autogen.rs
-              cargo run --features test_generation itself tests io -o src/tests/io_tests_autogen.rs
-
-      - name: Run tests mixed mode 1
-        run: cargo test --verbose
-
-      - name: Run tests mixed mode 2
-        run: cargo test --verbose --features exactarithmetic,approximatearithmetic
+      - name: Run tests mixed mode
+        run: cargo xtask test rust-default rust-both
 
   test_surface_java:
     runs-on: ubuntu-latest

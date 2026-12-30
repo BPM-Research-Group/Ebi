@@ -768,6 +768,7 @@ mod tests {
             .object_importers
             .iter()
             .map(|importer| EbiInputType::Object(importer.get_type()));
+        // EbiInput needs 'static. Leak scope limited to test.
         let declared: Vec<&'static EbiInputType> = traits
             .chain(objects)
             .map(|input_type| &*Box::leak(Box::new(input_type)))

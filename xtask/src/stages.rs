@@ -1,6 +1,7 @@
 //! What `cargo xtask test` runs, as data: the generated files, the stages and
-//! their steps. The help text, the runner and the parity test with
-//! `.github/workflows/test.yml` (in `parity.rs`) all read these tables.
+//! their steps. The help text and the runner read these tables, and so
+//! does CI: its jobs in `.github/workflows/test.yml` call `cargo xtask test`
+//! with a stage or step name from here.
 
 use clap::ValueEnum;
 
@@ -114,7 +115,7 @@ pub struct StepSpec {
 }
 
 /// How a stage runs: commands (nearly all cargo's), or a command of
-/// `xtask/python/ebi_python.py`.
+/// `xtask/src/surfaces/python/ebi_python.py`.
 pub enum Run {
     Cargo(&'static [StepSpec]),
     Python(&'static str),
@@ -190,7 +191,14 @@ pub const STAGES: [Stage; 10] = [
             },
             StepSpec {
                 label: "tooling-python",
-                command: &["python", "-m", "unittest", "discover", "-s", "xtask/python"],
+                command: &[
+                    "python",
+                    "-m",
+                    "unittest",
+                    "discover",
+                    "-s",
+                    "xtask/src/surfaces/python",
+                ],
             },
             StepSpec {
                 label: "tooling-generators",
@@ -356,7 +364,7 @@ mod tests {
         );
         assert_eq!(
             command("tooling-python"),
-            "python -m unittest discover -s xtask/python"
+            "python -m unittest discover -s xtask/src/surfaces/python"
         );
         assert_eq!(
             command("tooling-generators"),
@@ -460,7 +468,7 @@ mod tests {
 
     #[test]
     fn the_python_stages_name_commands_of_the_python_script() {
-        let script = include_str!("../python/ebi_python.py");
+        let script = include_str!("surfaces/python/ebi_python.py");
         for stage in &STAGES {
             if let Run::Python(command) = stage.run {
                 let parser = format!("add_parser(\"{command}\"");
