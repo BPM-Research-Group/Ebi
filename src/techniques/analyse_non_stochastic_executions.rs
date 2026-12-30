@@ -214,7 +214,7 @@ impl C {
                         fired_transition: transition,
                         other_enabled_transitions,
                         move_index_of_enablement,
-                        time_of_execution: self.get_time(Some(move_index), log).cloned(),
+                        time_of_execution: self.get_time(Some(move_index), log),
                         resource: self.get_resource(Some(move_index), log, resource_key),
                         resource_utilisation_fired_transition: None,
                         resource_utilisation_other_enabled_transitions: vec![None; l],
@@ -255,7 +255,7 @@ impl C {
         &self,
         move_index: Option<usize>,
         log: &'a dyn EbiTraitEventLogEventAttributes,
-    ) -> Option<&'a DateTime<FixedOffset>> {
+    ) -> Option<DateTime<FixedOffset>> {
         let event_index = self.get_event_index(move_index?)?;
         log.get_event_time(self.trace_index, event_index)
     }
