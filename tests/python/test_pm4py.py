@@ -4,6 +4,7 @@ import unittest
 try:
     from pm4py.objects.log.importer.xes import importer as xes_importer
     from pm4py.objects.log.obj import Event, EventLog, Trace
+    from pm4py.objects.process_tree.utils.generic import parse as parse_tree
 except ImportError as error:
     raise unittest.SkipTest("pm4py is not installed") from error
 
@@ -49,6 +50,33 @@ class LogHandles(unittest.TestCase):
     def test_something_that_is_not_a_log_is_rejected(self):
         with self.assertRaises(ValueError):
             ebi.Log.from_pm4py("not a log")
+
+
+class UnsupportedObjects(unittest.TestCase):
+    """A PM4Py object that a function does not take is named in the error,
+    followed by what the function does take."""
+
+    def assert_not_supported(self, name, function, *args):
+        with self.assertRaises(ValueError) as caught:
+            function(*args)
+        message = str(caught.exception)
+        self.assertIn(f"a PM4Py object ({name}) is not supported here", message)
+        self.assertRegex(message, r"; expected \w")
+
+    def test_a_process_tree(self):
+        tree = parse_tree("->( 'a', 'b' )")
+        self.assertIn("a", str(ebi.analyse_non_stochastic_activities(tree)))
+        self.assert_not_supported(
+            "process tree", ebi.analyse_non_stochastic_empty_traces, tree
+        )
+
+    def test_a_log_and_a_log_handle(self):
+        model = (TESTFILES / "aa-ab-ba_occ.slpn").read_text()
+        pm4py_log = log_of("ab")
+        for log in (pm4py_log, ebi.Log.from_pm4py(pm4py_log)):
+            self.assert_not_supported(
+                "Python event log", ebi.probability_explain_trace, model, log, ["a"]
+            )
 
 
 def cohort_rows(result):

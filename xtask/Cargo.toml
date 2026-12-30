@@ -6,3 +6,4 @@ publish = false
 description = "Developer tasks for Ebi: `cargo xtask`"
 
 [dependencies]
+clap = { version = "4.6.6", features = ["derive"] }

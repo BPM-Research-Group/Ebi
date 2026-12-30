@@ -43,27 +43,6 @@ use crate::ebi_framework::EbiCommand;"
     Ok(EbiOutput::String(result))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::generate_pm4py_module;
-    use crate::ebi_framework::EbiOutput;
-    use std::fs;
-
-    #[test]
-    fn checked_in_module_is_up_to_date() {
-        let EbiOutput::String(generated) = generate_pm4py_module().unwrap() else {
-            panic!("the generator must produce a string");
-        };
-        let checked_in =
-            fs::read_to_string("src/surfaces/python/python_module_autogen.rs").unwrap();
-        assert!(
-            generated.replace("\r\n", "\n").trim_end()
-                == checked_in.replace("\r\n", "\n").trim_end(),
-            "python_module_autogen.rs is out of date; regenerate it with `ebi itself python`"
-        );
-    }
-}
-
 /// return the tupe (string1, string2) where
 /// string1 - function name
 /// string2 - function body

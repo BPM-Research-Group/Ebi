@@ -1,11 +1,12 @@
 use crate::{
+    ebi_file_handlers::EBI_EVENT_LOG_PYTHON,
     ebi_framework::{
         read_as_any_object, trait_importers::ToQueriableStochasticLanguageTrait, EbiCommand,
         EbiFileHandler, EbiInput, EbiInputType, EbiInputTypes, EbiObjectTypeHelper, EbiOutput,
         EbiTrait, EbiTraitObject,
     },
     multiple_reader::MultipleReader,
-    surfaces::python::python_import::ImportableFromPM4Py,
+    surfaces::python::python_import::{pm4py_object_not_supported, ImportableFromPM4Py},
 };
 use ebi_objects::{
     anyhow::{anyhow, Result},
@@ -79,12 +80,7 @@ impl Log {
         self.log
             .clone()
             .py_object_to_ebi_input(wanted)
-            .ok_or_else(|| {
-                PyValueError::new_err(format!(
-                    "an event log cannot be used here; expected {}",
-                    wanted.get_possible_inputs().join(", ")
-                ))
-            })
+            .ok_or_else(|| pm4py_object_not_supported(&EBI_EVENT_LOG_PYTHON, wanted))
     }
 }
 
