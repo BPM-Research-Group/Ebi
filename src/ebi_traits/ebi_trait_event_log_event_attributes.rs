@@ -78,6 +78,15 @@ impl EbiTraitEventLogEventAttributes for EventLogEventAttributes {
     }
 }
 
+impl EbiTraitEventLogEventAttributes for EventLogCsv {
+    fn retain_traces_attributes<'a>(
+        &'a mut self,
+        f: Box<dyn Fn(&(Vec<Activity>, Vec<IntMap<Attribute, AttributeValue>>)) -> bool + 'static>,
+    ) {
+        Self::retain_traces_attributes(self, f);
+    }
+}
+
 impl ToEventLogEventAttributesTrait for EventLogEventAttributes {
     fn to_event_log_event_attributes_trait(self) -> Box<dyn EbiTraitEventLogEventAttributes> {
         Box::new(self)
@@ -92,7 +101,7 @@ impl ToEventLogEventAttributesTrait for CompressedEventLogEventAttributes {
 
 impl ToEventLogEventAttributesTrait for EventLogCsv {
     fn to_event_log_event_attributes_trait(self) -> Box<dyn EbiTraitEventLogEventAttributes> {
-        Box::new(EventLogEventAttributes::from(self))
+        Box::new(self)
     }
 }
 

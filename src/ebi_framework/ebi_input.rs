@@ -621,7 +621,7 @@ pub mod list_of_types {
                 EbiInputType::FileHandler => Ok((
                     cli_matches
                         .get_one::<EbiFileHandler>(cli_id)
-                        .and_then(|value| Some(EbiInput::FileHandler(value.clone())))
+                        .map(|value| EbiInput::FileHandler(value.clone()))
                         .ok_or_else(|| anyhow!("Could not parse file handler."))?,
                     None,
                 )),
@@ -629,7 +629,7 @@ pub mod list_of_types {
                 EbiInputType::String(None, _) => Ok((
                     cli_matches
                         .get_one::<String>(cli_id)
-                        .and_then(|value| Some(EbiInput::String(value.clone(), input_type)))
+                        .map(|value| EbiInput::String(value.clone(), input_type))
                         .ok_or_else(|| anyhow!("Could not parse string."))?,
                     None,
                 )),
@@ -2099,7 +2099,7 @@ pub fn cli_id(input_name: &str, input_index: usize, number_of_inputs: usize) -> 
     if number_of_inputs > 1 {
         format!("{}x{}", input_name, input_index)
     } else {
-        format!("{}", input_name)
+        input_name.to_string()
     }
 }
 

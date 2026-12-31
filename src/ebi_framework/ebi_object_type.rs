@@ -90,18 +90,14 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
             for importer in file_handler.object_importers {
                 if &importer.get_type() == self {
                     //attempt to import
-
-                    match importer_parameter_values(importer) {
-                        Ok(ipv) => {
-                            if let Ok(object) = (importer.get_importer())(
-                                reader.get().context("Could not obtain reader.")?.as_mut(),
-                                &ipv,
-                            ) {
-                                //object parsed; return it
-                                return Ok((object, file_handler, ipv));
-                            }
-                        }
-                        Err(_) => {}
+                    if let Ok(ipv) = importer_parameter_values(importer)
+                        && let Ok(object) = (importer.get_importer())(
+                            reader.get().context("Could not obtain reader.")?.as_mut(),
+                            &ipv,
+                        )
+                    {
+                        //object parsed; return it
+                        return Ok((object, file_handler, ipv));
                     }
                 }
             }
@@ -112,8 +108,8 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
             for importer in file_handler.object_importers_fallible {
                 if &importer.get_type() == self {
                     //attempt to import
-                    match fallible_importer_parameter_values(importer) {
-                        Ok(ipv) => match (importer.get_importer())(
+                    if let Ok(ipv) = fallible_importer_parameter_values(importer) {
+                        match (importer.get_importer())(
                             reader.get().context("Could not obtain reader.")?.as_mut(),
                             &ipv,
                         ) {
@@ -122,8 +118,7 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
                                 conversion_error = Some((e, file_handler));
                             }
                             Err(FallibleImporterError::ImporterError(_)) => {}
-                        },
-                        Err(_) => {}
+                        }
                     }
                 }
             }
@@ -197,26 +192,22 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
         for importer in file_handler.object_importers {
             if &importer.get_type() == self {
                 //attempt to import
-
-                match importer_parameter_values(importer) {
-                    Ok(ipv) => {
-                        if let Ok(object) = (importer.get_importer())(
-                            reader.get().context("Could not obtain reader.")?.as_mut(),
-                            &ipv,
-                        ) {
-                            //object parsed; return it
-                            return Ok((object, file_handler, ipv));
-                        }
-                    }
-                    Err(_) => {}
+                if let Ok(ipv) = importer_parameter_values(importer)
+                    && let Ok(object) = (importer.get_importer())(
+                        reader.get().context("Could not obtain reader.")?.as_mut(),
+                        &ipv,
+                    )
+                {
+                    //object parsed; return it
+                    return Ok((object, file_handler, ipv));
                 }
             }
         }
         for importer in file_handler.object_importers_fallible {
             if &importer.get_type() == self {
                 //attempt to import
-                match fallible_importer_parameter_values(importer) {
-                    Ok(ipv) => match (importer.get_importer())(
+                if let Ok(ipv) = fallible_importer_parameter_values(importer) {
+                    match (importer.get_importer())(
                         reader.get().context("Could not obtain reader.")?.as_mut(),
                         &ipv,
                     ) {
@@ -225,8 +216,7 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
                             conversion_error = Some((e, file_handler));
                         }
                         Err(FallibleImporterError::ImporterError(_)) => {}
-                    },
-                    Err(_) => {}
+                    }
                 }
             }
         }

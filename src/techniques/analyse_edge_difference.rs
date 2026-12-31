@@ -87,8 +87,8 @@ impl AnalyseEdgeDifference for DirectlyFollowsGraph {
         let mut result = Fraction::zero();
 
         //empty traces
-        let empty1 = is_present(&self.empty_traces_weight());
-        let empty2 = is_present(&other.empty_traces_weight());
+        let empty1 = is_present(self.empty_traces_weight());
+        let empty2 = is_present(other.empty_traces_weight());
         if empty1 != empty2 {
             log::debug!(
                 "empty trace presence differs: first={} second={}",

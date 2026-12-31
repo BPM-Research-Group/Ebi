@@ -7,7 +7,7 @@ use ebi_objects::{
 use std::{
     fs::File,
     io::{self, BufRead, BufReader, Cursor, Read, Seek},
-    path::PathBuf,
+    path::{Path, PathBuf},
 };
 
 /// Read a file, string or byte array multiple times.
@@ -33,18 +33,18 @@ impl MultipleReader {
             let mut buf = String::new();
             reader.read_to_string(&mut buf).context("Could not read text from STDIN (on Windows, reading bytes from STDIN is not supported.")?;
             log::info!("read from stdin in text mode with length {}", buf.len());
-            Ok(Self::String(buf, MultipleReaderSource::STDIN))
+            Ok(Self::String(buf, MultipleReaderSource::Stdin))
         } else {
             let mut buf = Vec::new();
             reader.read_to_end(&mut buf)?;
             log::info!("read from stdin in binary mode with length {}", buf.len());
-            Ok(Self::Bytes(buf, MultipleReaderSource::STDIN))
+            Ok(Self::Bytes(buf, MultipleReaderSource::Stdin))
         }
     }
 
     /// Create a reader from a file.
-    pub fn from_file(file: File, path: &PathBuf) -> Self {
-        Self::File(file, MultipleReaderSource::File(path.clone()))
+    pub fn from_file(file: File, path: &Path) -> Self {
+        Self::File(file, MultipleReaderSource::File(path.to_path_buf()))
     }
 
     /// Create a reader from a path.
@@ -105,7 +105,7 @@ impl MultipleReader {
                 path,
                 importer_parameter_values,
             },
-            MultipleReaderSource::STDIN => EbiInputSource::STDIN {
+            MultipleReaderSource::Stdin => EbiInputSource::STDIN {
                 file_handler,
                 importer_parameter_values,
             },
@@ -117,6 +117,6 @@ impl MultipleReader {
 #[derive(Debug, Clone)]
 pub enum MultipleReaderSource {
     File(PathBuf),
-    STDIN,
+    Stdin,
     Other,
 }

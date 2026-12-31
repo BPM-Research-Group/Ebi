@@ -61,27 +61,26 @@ tree!(ProcessTree, process_tree);
 tree!(StochasticProcessTree, stochastic_process_tree);
 
 macro_rules! log {
-    ($t:ty) => {
+    ($t:ty, $u:ident) => {
         impl AnalyseNonStochasticHasEmptyTrace for $t {
             fn has_empty_trace(&self) -> bool {
-                self.iter_traces().any(|trace| trace.is_empty())
+                $u::iter_traces(self).any(|trace| trace.is_empty())
             }
         }
     };
 }
 
-log!(EventLog);
-log!(EventLogCsv);
-log!(EventLogOcel);
-log!(EventLogXes);
-log!(EventLogEventAttributes);
-log!(EventLogTraceAttributes);
-log!(FiniteLanguage);
-log!(FiniteStochasticLanguage);
-log!(FiniteStochasticPartiallyOrderedLanguage);
-log!(dyn EbiTraitEventLog);
-log!(dyn EbiTraitEventLogEventAttributes);
-log!(dyn EbiTraitEventLogTraceAttributes);
+log!(EventLog, IntoRefTraceIterator);
+log!(EventLogCsv, IntoTraceIterator);
+log!(EventLogOcel, IntoTraceIterator);
+log!(EventLogXes, IntoTraceIterator);
+log!(EventLogEventAttributes, IntoRefTraceIterator);
+log!(EventLogTraceAttributes, IntoRefTraceIterator);
+log!(FiniteLanguage, IntoRefTraceIterator);
+log!(FiniteStochasticLanguage, IntoRefTraceIterator);
+log!(dyn EbiTraitEventLog, IntoRefTraceIterator);
+log!(dyn EbiTraitEventLogEventAttributes, IntoRefTraceIterator);
+log!(dyn EbiTraitEventLogTraceAttributes, IntoRefTraceIterator);
 
 impl AnalyseNonStochasticHasEmptyTrace for EbiTraitBoundedSemantics {
     fn has_empty_trace(&self) -> bool {
@@ -244,5 +243,11 @@ fn powl_has_empty_trace(powl: &PartiallyOrderedWorkflowLanguage, node: usize) ->
 
             false
         }
+    }
+}
+
+impl AnalyseNonStochasticHasEmptyTrace for FiniteStochasticPartiallyOrderedLanguage {
+    fn has_empty_trace(&self) -> bool {
+        self.iter_traces().any(|trace| trace.is_empty())
     }
 }

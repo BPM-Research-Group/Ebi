@@ -251,10 +251,10 @@ impl C {
         Ok(executions)
     }
 
-    fn get_time<'a>(
+    fn get_time(
         &self,
         move_index: Option<usize>,
-        log: &'a dyn EbiTraitEventLogEventAttributes,
+        log: &dyn EbiTraitEventLogEventAttributes,
     ) -> Option<DateTime<FixedOffset>> {
         let event_index = self.get_event_index(move_index?)?;
         log.get_event_time(self.trace_index, event_index)

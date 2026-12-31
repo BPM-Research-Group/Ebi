@@ -159,6 +159,12 @@ impl EbiTraitEventLog for EventLogEventAttributes {
     }
 }
 
+impl EbiTraitEventLog for EventLogCsv {
+    fn retain_traces<'a>(&'a mut self, f: Box<dyn Fn(&Vec<Activity>) -> bool + 'static>) {
+        self.retain_traces(f);
+    }
+}
+
 impl<T> ToEventLogTrait for T
 where
     T: EbiTraitEventLog + Importable + 'static,
@@ -190,7 +196,6 @@ macro_rules! via_log {
     };
 }
 
-via_log!(EventLogCsv);
 via_log!(EventLogOcel);
 via_log!(EventLogPython);
 via_log!(EventLogXes);
