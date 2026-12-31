@@ -289,6 +289,7 @@ pub mod list_of_types {
             cli_matches: &ArgMatches,
             cli_id: &str,
             input_index: usize,
+            number_of_inputs: usize,
         ) -> Result<EbiInput>;
 
         /// Attempt to parse an input as any of the given input types with default importer parameters.
@@ -575,6 +576,7 @@ pub mod list_of_types {
             cli_matches: &ArgMatches,
             cli_id: &str,
             input_index: usize,
+            number_of_inputs: usize,
         ) -> Result<EbiInput> {
             let Some(input_type) = self.iter().next() else {
                 return Err(anyhow!("No input type found."));
@@ -591,6 +593,7 @@ pub mod list_of_types {
                                 cli_matches,
                                 importer.parameters(),
                                 input_index,
+                                number_of_inputs,
                             )
                         },
                         &|importer| {
@@ -598,6 +601,7 @@ pub mod list_of_types {
                                 cli_matches,
                                 importer.parameters(),
                                 input_index,
+                                number_of_inputs,
                             )
                         },
                         &|importer| {
@@ -605,6 +609,7 @@ pub mod list_of_types {
                                 cli_matches,
                                 importer.parameters(),
                                 input_index,
+                                number_of_inputs,
                             )
                         },
                     )
@@ -1191,6 +1196,7 @@ pub mod list_of_list_of_types {
                     command,
                     merged_importer_parameters,
                     input_index,
+                    self.len(),
                 );
             }
             command
@@ -1207,7 +1213,7 @@ pub mod list_of_list_of_types {
                     log::info!("Reading parameter {}.", input_names[input_index]);
                     let cli_id = cli_id(input_names[input_index], input_index, input_names.len());
                     input_types
-                        .try_read_cli(cli_matches, &cli_id, input_index)
+                        .try_read_cli(cli_matches, &cli_id, input_index, self.len())
                         .with_context(|| anyhow!("Reading parameter {}.", input_names[input_index]))
                 })
                 .collect()

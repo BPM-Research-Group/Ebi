@@ -541,7 +541,7 @@ fn write_command(f: &mut Vec<u8>, path: Vec<&EbiCommand>) -> Result<()> {
             input_typess.iter().zip(input_names.iter()).enumerate()
         {
             for parameter in input_types.union_importer_parameters() {
-                writeln!(f, "\\texttt{{--{}}} & {}. This parameter applies to some of the importers of the {} input {}. {}\\\\", ebi_importer_parameters::name_to_id(parameter.name(), input_index).escape_latex(), parameter.explanation().escape_latex(), input_index.rank(), input_name.escape_latex(), ebi_importer_parameters::explanation_with_values(parameter).escape_latex())?;
+                writeln!(f, "\\texttt{{--{}}} & {}. This parameter applies to some of the importers of the {} input {}. {}\\\\", ebi_importer_parameters::gui_id(input_index, parameter.name(), input_typess.len()).escape_latex(), parameter.explanation().escape_latex(), input_index.rank(), input_name.escape_latex(), ebi_importer_parameters::explanation_with_values(parameter).escape_latex())?;
                 writeln!(f, "&\\textit{{Mandatory:}}\\quad no\\\\")?;
                 if ebi_importer_parameters::has_accepted_values(parameter) {
                     writeln!(

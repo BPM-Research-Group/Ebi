@@ -208,13 +208,19 @@ impl EbiTrait {
         reader: &mut MultipleReader,
         cli_matches: &ArgMatches,
         input_index: usize,
+        number_of_inputs: usize,
     ) -> Result<(
         EbiTraitObject,
         &'static EbiFileHandler,
         ImporterParameterValues,
     )> {
         self.try_read(reader, &|importer| {
-            extract_parameter_values(cli_matches, importer.parameters(), input_index)
+            extract_parameter_values(
+                cli_matches,
+                importer.parameters(),
+                input_index,
+                number_of_inputs,
+            )
         })
     }
 

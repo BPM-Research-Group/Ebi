@@ -38,6 +38,7 @@ pub trait EbiObjectTypeHelper {
         reader: &mut MultipleReader,
         cli_matches: &ArgMatches,
         input_index: usize,
+        number_of_inputs: usize,
     ) -> Result<(EbiObject, &'static EbiFileHandler, ImporterParameterValues)>;
 
     /// Attempt to read an object with default importer parameters.
@@ -147,11 +148,26 @@ impl EbiObjectTypeHelper for ebi_objects::EbiObjectType {
         reader: &mut MultipleReader,
         cli_matches: &ArgMatches,
         input_index: usize,
+        number_of_inputs: usize,
     ) -> Result<(EbiObject, &'static EbiFileHandler, ImporterParameterValues)> {
         self.try_read(
             reader,
-            &|importer| extract_parameter_values(cli_matches, importer.parameters(), input_index),
-            &|importer| extract_parameter_values(cli_matches, importer.parameters(), input_index),
+            &|importer| {
+                extract_parameter_values(
+                    cli_matches,
+                    importer.parameters(),
+                    input_index,
+                    number_of_inputs,
+                )
+            },
+            &|importer| {
+                extract_parameter_values(
+                    cli_matches,
+                    importer.parameters(),
+                    input_index,
+                    number_of_inputs,
+                )
+            },
         )
     }
 

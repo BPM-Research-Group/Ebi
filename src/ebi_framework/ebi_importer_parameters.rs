@@ -12,9 +12,10 @@ pub fn build_cli(
     mut command: Command,
     parameters: BTreeSet<&'static ImporterParameter>,
     input_index: usize,
+    number_of_inputs: usize,
 ) -> Command {
     for parameter in parameters {
-        let gui_id = format!("input{}_{}", input_index, parameter.name());
+        let gui_id = gui_id(input_index, parameter.name(), number_of_inputs);
         let mut arg = Arg::new(&gui_id)
             .long(gui_id)
             .help(parameter.explanation())
@@ -139,6 +140,7 @@ pub fn extract_parameter_values(
     cli_matches: &ArgMatches,
     parameters: &'static [ImporterParameter],
     input_index: usize,
+    number_of_inputs: usize,
 ) -> Result<ImporterParameterValues> {
     let mut result = ImporterParameterValues::default();
 
@@ -149,7 +151,7 @@ pub fn extract_parameter_values(
                 ImporterParameter::Flag { name, .. } => (
                     ImporterParameterValue::Boolean(
                         *cli_matches
-                            .get_one::<bool>(&name_to_id(name, input_index))
+                            .get_one::<bool>(&gui_id(input_index, name, number_of_inputs))
                             .unwrap_or(&false),
                     ),
                     true,
@@ -161,7 +163,7 @@ pub fn extract_parameter_values(
                     ..
                 } => {
                     if let Some(value) =
-                        cli_matches.get_one::<String>(&name_to_id(name, input_index))
+                        cli_matches.get_one::<String>(&gui_id(input_index, name, number_of_inputs))
                     {
                         if let Some(allowed_values) = allowed_values {
                             if allowed_values.contains(&value.as_str()) {
@@ -190,7 +192,7 @@ pub fn extract_parameter_values(
                     ..
                 } => {
                     if let Some(value) =
-                        cli_matches.get_one::<usize>(&name_to_id(name, input_index))
+                        cli_matches.get_one::<usize>(&gui_id(input_index, name, number_of_inputs))
                     {
                         match (minimum_value, maximum_value) {
                             (Some(min), Some(max)) => {
@@ -231,9 +233,11 @@ pub fn extract_parameter_values(
                     default_value,
                     ..
                 } => {
-                    if let Some(value) =
-                        cli_matches.get_one::<FractionNotParsedYet>(&name_to_id(name, input_index))
-                    {
+                    if let Some(value) = cli_matches.get_one::<FractionNotParsedYet>(&gui_id(
+                        input_index,
+                        name,
+                        number_of_inputs,
+                    )) {
                         let value: Fraction = value.try_into()?;
                         match (minimum_value, maximum_value) {
                             (Some(min), Some(max)) => {
@@ -277,6 +281,10 @@ pub fn extract_parameter_values(
     Ok(result)
 }
 
-pub fn name_to_id(name: &str, input_index: usize) -> String {
-    format!("input{}_{}", input_index, name)
+pub fn gui_id(input_index: usize, parameter_name: &str, number_of_inputs: usize) -> String {
+    if number_of_inputs > 1 {
+        format!("input{}_{}", input_index, parameter_name)
+    } else {
+        parameter_name.to_string()
+    }
 }
