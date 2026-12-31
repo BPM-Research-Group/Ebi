@@ -100,12 +100,15 @@ impl MultipleReader {
         };
 
         match reader_source {
-            MultipleReaderSource::File(path_buf) => {
-                EbiInputSource::File(file_handler, path_buf, importer_parameter_values)
-            }
-            MultipleReaderSource::STDIN => {
-                EbiInputSource::STDIN(file_handler, importer_parameter_values)
-            }
+            MultipleReaderSource::File(path) => EbiInputSource::File {
+                file_handler,
+                path,
+                importer_parameter_values,
+            },
+            MultipleReaderSource::STDIN => EbiInputSource::STDIN {
+                file_handler,
+                importer_parameter_values,
+            },
             MultipleReaderSource::Other => EbiInputSource::Other,
         }
     }

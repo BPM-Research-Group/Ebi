@@ -427,7 +427,9 @@ impl EbiCommand {
             return Err(anyhow!("Not a command."));
         };
 
-        input_types.try_read_cli(input_names, cli_matches)
+        input_types
+            .try_read_cli(input_names, cli_matches)
+            .map(|vec| vec.into_iter().map(|(a, _)| a).collect())
     }
 
     /// Execute a command (given as a string) with inputs (given as strings).

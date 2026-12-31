@@ -174,11 +174,11 @@ pub fn import_all_test_files_for_file(
                             &importer.default_parameter_values(),
                         )
                         .unwrap(),
-                        EbiInputSource::File(
+                        EbiInputSource::File {
                             file_handler,
-                            file.path(),
-                            importer.default_parameter_values(),
-                        ),
+                            path: file.path(),
+                            importer_parameter_values: importer.default_parameter_values(),
+                        },
                     );
 
                     result.push((object, Some(importer.clone()), None, format!("{:?}", file)));
@@ -193,11 +193,11 @@ pub fn import_all_test_files_for_file(
                             &importer.default_parameter_values(),
                         )
                         .unwrap(),
-                    EbiInputSource::File(
+                    EbiInputSource::File {
                         file_handler,
-                        file.path(),
-                        importer.default_parameter_values(),
-                    ),
+                        path: file.path(),
+                        importer_parameter_values: importer.default_parameter_values(),
+                    },
                 );
 
                 result.push((object, None, Some(importer.clone()), format!("{:?}", file)));
