@@ -1266,6 +1266,21 @@ impl EbiInputSource {
             EbiInputSource::Other => None,
         }
     }
+
+    /// Returns which importer parameter values were used at import.
+    pub fn importer_parameter_value(&self) -> Option<&ImporterParameterValues> {
+        match self {
+            EbiInputSource::File {
+                importer_parameter_values,
+                ..
+            }
+            | EbiInputSource::STDIN {
+                importer_parameter_values,
+                ..
+            } => Some(importer_parameter_values),
+            EbiInputSource::Other => None,
+        }
+    }
 }
 
 /// Wrapper enum for importers of traits.
