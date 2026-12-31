@@ -174,7 +174,7 @@ macro_rules! align_tree {
                     match node {
                         TreeNode::Activity(_) | TreeNode::Tau => {
                             ensure!(
-                                self.tree.node_to_transition(*next_transition_index) == Some(node_index),
+                                self.tree.transition_to_node(*next_transition_index) == Some(node_index),
                                 "Invalid transition mapping at node {node_index}."
                             );
                             self.node_metadata[node_index].transition_index = Some(*next_transition_index);
