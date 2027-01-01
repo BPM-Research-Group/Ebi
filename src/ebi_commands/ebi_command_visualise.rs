@@ -63,6 +63,7 @@ pub const EBI_VISUALISE_TEXT: EbiCommand = EbiCommand::Command {
             EbiInput::Object(EbiObject::DirectlyFollowsModel(d), _) => d.to_string(),
             EbiInput::Object(EbiObject::StochasticDirectlyFollowsModel(d), _) => d.to_string(),
             EbiInput::Object(EbiObject::LanguageOfAlignments(a), _) => a.to_string(),
+            EbiInput::Object(EbiObject::LogOfAlignments(a), _) => a.to_string(),
             EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(a), _) => a.to_string(),
             EbiInput::Object(EbiObject::DeterministicFiniteAutomaton(s), _) => s.to_string(),
             EbiInput::Object(EbiObject::ProcessTree(pt), _) => pt.to_string(),

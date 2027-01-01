@@ -6,7 +6,7 @@ use crate::{
         EBI_EVENT_LOG_CSV, EBI_EVENT_LOG_OCEL, EBI_EVENT_LOG_PYTHON, EBI_EXECUTIONS,
         EBI_FINITE_LANGUAGE, EBI_FINITE_STOCHASTIC_LANGUAGE,
         EBI_FINITE_STOCHASTIC_PARTIALLY_ORDERED_LANGUAGE, EBI_LABELLED_PETRI_NET,
-        EBI_LANGUAGE_OF_ALIGNMENTS, EBI_PARTIALLY_ORDERED_WORKFLOW_LANGUAGE,
+        EBI_LANGUAGE_OF_ALIGNMENTS, EBI_LOG_OF_ALIGNMENTS, EBI_PARTIALLY_ORDERED_WORKFLOW_LANGUAGE,
         EBI_PORTABLE_DOCUMENT_FORMAT, EBI_PORTABLE_NETWORK_GRAPHICS, EBI_PROCESS_TREE,
         EBI_SCALABLE_VECTOR_GRAPHICS, EBI_STOCHASTIC_DETERMINISTIC_FINITE_AUTOMATON,
         EBI_STOCHASTIC_DIRECTLY_FOLLOWS_MODEL, EBI_STOCHASTIC_LABELLED_PETRI_NET,
@@ -40,8 +40,8 @@ use ebi_objects::{
         stochastic_process_tree::StochasticProcessTree,
     },
     BusinessProcessModelAndNotation, CompressedEventLogXes, EbiObject, EbiObjectType,
-    EventLogPython, Exportable, FiniteStochasticPartiallyOrderedLanguage, PortableDocumentFormat,
-    PortableNetworkGraphics, StochasticBusinessProcessModelAndNotation,
+    EventLogPython, Exportable, FiniteStochasticPartiallyOrderedLanguage, LogOfAlignments,
+    PortableDocumentFormat, PortableNetworkGraphics, StochasticBusinessProcessModelAndNotation,
     StochasticNondeterministicFiniteAutomaton,
 };
 use ebi_optimisation::ebi_arithmetic::LogPolynomial;
@@ -237,6 +237,10 @@ impl EbiOutputType {
             EbiOutputType::ObjectType(EbiObjectType::LanguageOfAlignments) => EbiExporter::Object(
                 &EbiObjectExporter::LanguageOfAlignments(LanguageOfAlignments::export_from_object),
                 &EBI_LANGUAGE_OF_ALIGNMENTS,
+            ),
+            EbiOutputType::ObjectType(EbiObjectType::LogOfAlignments) => EbiExporter::Object(
+                &EbiObjectExporter::LogOfAlignments(LogOfAlignments::export_from_object),
+                &EBI_LOG_OF_ALIGNMENTS,
             ),
             EbiOutputType::ObjectType(EbiObjectType::StochasticLanguageOfAlignments) => {
                 EbiExporter::Object(
@@ -628,6 +632,9 @@ pub enum EbiObjectExporter {
     /// Language of alignments.
     LanguageOfAlignments(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
 
+    /// Log of alignments.
+    LogOfAlignments(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
+
     /// Stochastic language of alignments.
     StochasticLanguageOfAlignments(fn(object: EbiObject, &mut dyn std::io::Write) -> Result<()>),
 
@@ -701,6 +708,7 @@ impl EbiObjectExporter {
                 EbiObjectType::StochasticLabelledPetriNet
             }
             EbiObjectExporter::LanguageOfAlignments(_) => EbiObjectType::LanguageOfAlignments,
+            EbiObjectExporter::LogOfAlignments(_) => EbiObjectType::LogOfAlignments,
             EbiObjectExporter::StochasticLanguageOfAlignments(_) => {
                 EbiObjectType::StochasticLanguageOfAlignments
             }
@@ -758,6 +766,7 @@ impl EbiObjectExporter {
                 }
                 EbiObjectExporter::StochasticLabelledPetriNet(exporter) => (exporter)(object, f),
                 EbiObjectExporter::LanguageOfAlignments(exporter) => (exporter)(object, f),
+                EbiObjectExporter::LogOfAlignments(exporter) => (exporter)(object, f),
                 EbiObjectExporter::StochasticLanguageOfAlignments(exporter) => {
                     (exporter)(object, f)
                 }

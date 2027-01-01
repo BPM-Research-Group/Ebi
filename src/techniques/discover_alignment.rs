@@ -1,146 +1,266 @@
-use crate::semantics::UnboundedSemantics;
-use ebi_objects::{
-    anyhow::{anyhow, Context, Result},
-    ebi_arithmetic::{Fraction, Zero},
-    ebi_bpmn::Token,
-    ebi_objects::language_of_alignments::Move,
-    AutomatonSemantics, BusinessProcessModelAndNotation, DirectlyFollowsGraph, LabelledPetriNet,
-    ProcessTree, StochasticBusinessProcessModelAndNotation, StochasticLabelledPetriNet,
-    StochasticLanguageOfAlignments, StochasticProcessTree,
-};
+use ebi_objects::anyhow::Result;
 
 /// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
-pub trait DiscoverAlignment {
+pub trait DiscoverAlignment<F> {
     /// The return type.
     type T;
 
     /// Annotate every transition with an alignment-based estimation of how often it was executed (Burke, Leemans, Wynn, 2020).
-    fn discover_alignment(self, alignments: &StochasticLanguageOfAlignments) -> Result<Self::T>;
+    ///
+    /// It is the responsibility of the caller to ensure that the [ActivityKey](crate::ActivityKey)s match,
+    /// and that the `alignments` belong to the model, see [ValidateAlignments](crate::helpers::ValidateAlignments).
+    fn discover_alignment(self, alignments: &F) -> Result<Self::T>;
 }
 
-impl DiscoverAlignment for BusinessProcessModelAndNotation {
-    type T = StochasticBusinessProcessModelAndNotation;
+mod bpmn {
+    use crate::techniques::DiscoverAlignment;
+    use ebi_objects::{
+        anyhow::{anyhow, Context, Result},
+        ebi_arithmetic::{Fraction, Recip, Zero},
+        ebi_bpmn::Token,
+        ebi_objects::language_of_alignments::Move,
+        BusinessProcessModelAndNotation, LogOfAlignments,
+        StochasticBusinessProcessModelAndNotation, StochasticLanguageOfAlignments,
+    };
 
-    fn discover_alignment(
-        mut self,
-        alignments: &StochasticLanguageOfAlignments,
-    ) -> Result<Self::T> {
-        if self.get_initial_marking()?.is_none() {
-            //empty language stays empty
-            return Ok(StochasticBusinessProcessModelAndNotation { bpmn: self });
-        }
+    impl DiscoverAlignment<StochasticLanguageOfAlignments> for BusinessProcessModelAndNotation {
+        type T = StochasticBusinessProcessModelAndNotation;
 
-        //reset the weights
-        {
-            let ids = self
-                .sequence_flows()
-                .iter()
-                .map(|sequence_flow| sequence_flow.global_index())
-                .collect::<Vec<_>>();
-            for sequence_flow_global_index in ids {
-                self.global_index_2_sequence_flow_mut(sequence_flow_global_index)
-                    .ok_or_else(|| anyhow!("sequence flow not found"))?
-                    .weight = Some(Fraction::zero());
+        fn discover_alignment(
+            mut self,
+            alignments: &StochasticLanguageOfAlignments,
+        ) -> Result<Self::T> {
+            if self.get_initial_marking()?.is_none() {
+                //empty language stays empty
+                return Ok(StochasticBusinessProcessModelAndNotation { bpmn: self });
             }
-        }
 
-        for (alignment, probability) in alignments {
-            if let Some(mut marking) = self.get_initial_marking()? {
+            //reset the weights
+            {
+                let ids = self
+                    .sequence_flows()
+                    .iter()
+                    .map(|sequence_flow| sequence_flow.global_index())
+                    .collect::<Vec<_>>();
+                for sequence_flow_global_index in ids {
+                    self.global_index_2_sequence_flow_mut(sequence_flow_global_index)
+                        .ok_or_else(|| anyhow!("sequence flow not found"))?
+                        .weight = Some(Fraction::zero());
+                }
+            }
+
+            for (alignment, probability) in alignments {
+                if let Some(mut marking) = self.get_initial_marking()? {
+                    for movee in alignment {
+                        match movee {
+                            Move::LogMove { .. } => {}
+                            Move::ModelMove { transition, .. }
+                            | Move::SynchronousMove { transition, .. }
+                            | Move::SilentMove { transition, .. } => {
+                                for token in
+                                    self.transition_2_produced_tokens(*transition, &marking)?
+                                {
+                                    if let Token::SequenceFlow(sequence_flow_index) = token {
+                                        let sequence_flow = self
+                                        .global_index_2_sequence_flow_mut(sequence_flow_index)
+                                        .ok_or_else(|| anyhow!("sequence flow not found. Does the alignment belong to the model?"))?;
+
+                                        *sequence_flow.weight.get_or_insert_with(Fraction::zero) +=
+                                            probability;
+                                    }
+                                }
+
+                                self.execute_transition(&mut marking, *transition)?;
+                            }
+                        }
+                    }
+                }
+            }
+
+            self.try_into().with_context(|| anyhow!("Creating SBPMN."))
+        }
+    }
+
+    impl DiscoverAlignment<LogOfAlignments> for BusinessProcessModelAndNotation {
+        type T = StochasticBusinessProcessModelAndNotation;
+
+        fn discover_alignment(mut self, alignments: &LogOfAlignments) -> Result<Self::T> {
+            if self.get_initial_marking()?.is_none() {
+                //empty language stays empty
+                return Ok(StochasticBusinessProcessModelAndNotation { bpmn: self });
+            }
+
+            //reset the weights
+            {
+                let ids = self
+                    .sequence_flows()
+                    .iter()
+                    .map(|sequence_flow| sequence_flow.global_index())
+                    .collect::<Vec<_>>();
+                for sequence_flow_global_index in ids {
+                    self.global_index_2_sequence_flow_mut(sequence_flow_global_index)
+                        .ok_or_else(|| anyhow!("sequence flow not found"))?
+                        .weight = Some(Fraction::zero());
+                }
+            }
+
+            let probability = Fraction::from(alignments.len()).recip();
+
+            for trace in alignments {
+                if let Some(mut marking) = self.get_initial_marking()? {
+                    for movee in trace {
+                        match movee.amove() {
+                            Move::LogMove { .. } => {}
+                            Move::ModelMove { transition, .. }
+                            | Move::SynchronousMove { transition, .. }
+                            | Move::SilentMove { transition, .. } => {
+                                for token in
+                                    self.transition_2_produced_tokens(transition, &marking)?
+                                {
+                                    if let Token::SequenceFlow(sequence_flow_index) = token {
+                                        let sequence_flow = self
+                                        .global_index_2_sequence_flow_mut(sequence_flow_index)
+                                        .ok_or_else(|| anyhow!("sequence flow not found. Does the alignment belong to the model?"))?;
+
+                                        *sequence_flow.weight.get_or_insert_with(Fraction::zero) +=
+                                            &probability;
+                                    }
+                                }
+
+                                self.execute_transition(&mut marking, transition)?;
+                            }
+                        }
+                    }
+                }
+            }
+
+            self.try_into().with_context(|| anyhow!("Creating SBPMN."))
+        }
+    }
+}
+
+mod lpn {
+    use crate::techniques::DiscoverAlignment;
+    use ebi_objects::{
+        anyhow::{anyhow, Result},
+        ebi_arithmetic::{Fraction, Recip, Zero},
+        ebi_objects::language_of_alignments::Move,
+        LabelledPetriNet, LogOfAlignments, StochasticLabelledPetriNet,
+        StochasticLanguageOfAlignments,
+    };
+
+    impl DiscoverAlignment<StochasticLanguageOfAlignments> for LabelledPetriNet {
+        type T = StochasticLabelledPetriNet;
+
+        fn discover_alignment(
+            self,
+            alignments: &StochasticLanguageOfAlignments,
+        ) -> Result<StochasticLabelledPetriNet> {
+            if self.initial_marking.is_none() {
+                return Ok(StochasticLabelledPetriNet::new_empty_language());
+            }
+
+            let mut probabilities: Vec<Fraction> =
+                vec![Fraction::zero(); self.get_number_of_transitions()];
+
+            for (alignment, probability) in alignments {
                 for movee in alignment {
                     match movee {
                         Move::LogMove { .. } => {}
                         Move::ModelMove { transition, .. }
                         | Move::SynchronousMove { transition, .. }
-                        | Move::SilentMove { transition, .. } => {
-                            for token in self.transition_2_produced_tokens(*transition, &marking)? {
-                                if let Token::SequenceFlow(sequence_flow_index) = token {
-                                    let sequence_flow = self
-                                        .global_index_2_sequence_flow_mut(sequence_flow_index)
-                                        .ok_or_else(|| anyhow!("sequence flow not found. Does the alignment belong to the model?"))?;
-
-                                    *sequence_flow.weight.get_or_insert_with(Fraction::zero) +=
-                                        probability;
-                                }
-                            }
-
-                            self.execute_transition(&mut marking, *transition)?;
+                        | Move::SilentMove { transition } => {
+                            *probabilities
+                            .get_mut(*transition)
+                            .ok_or_else(|| anyhow!("Transition {transition} does not exist. Does the alignment belong to the model?"))? +=
+                            probability;
                         }
                     }
                 }
             }
-        }
 
-        self.try_into().with_context(|| anyhow!("Creating SBPMN."))
+            Ok((self, probabilities).into())
+        }
     }
-}
 
-impl DiscoverAlignment for LabelledPetriNet {
-    type T = StochasticLabelledPetriNet;
+    impl DiscoverAlignment<LogOfAlignments> for LabelledPetriNet {
+        type T = StochasticLabelledPetriNet;
 
-    fn discover_alignment(
-        self,
-        alignments: &StochasticLanguageOfAlignments,
-    ) -> Result<StochasticLabelledPetriNet> {
-        if self.initial_marking.is_none() {
-            return Ok(StochasticLabelledPetriNet::new_empty_language());
-        }
+        fn discover_alignment(self, alignments: &LogOfAlignments) -> Result<Self::T> {
+            if self.initial_marking.is_none() {
+                return Ok(StochasticLabelledPetriNet::new_empty_language());
+            }
 
-        let mut probabilities: Vec<Fraction> =
-            vec![Fraction::zero(); self.get_number_of_transitions()];
+            let mut probabilities: Vec<Fraction> =
+                vec![Fraction::zero(); self.get_number_of_transitions()];
+            let probability = Fraction::from(alignments.len()).recip();
 
-        for (alignment, probability) in alignments {
-            for movee in alignment {
-                match movee {
-                    Move::LogMove { .. } => {}
-                    Move::ModelMove { transition, .. }
-                    | Move::SynchronousMove { transition, .. }
-                    | Move::SilentMove { transition } => {
-                        *probabilities
-                            .get_mut(*transition)
+            for trace in alignments {
+                for movee in trace {
+                    match movee.amove() {
+                        Move::LogMove { .. } => {}
+                        Move::ModelMove { transition, .. }
+                        | Move::SynchronousMove { transition, .. }
+                        | Move::SilentMove { transition } => {
+                            *probabilities
+                            .get_mut(transition)
                             .ok_or_else(|| anyhow!("Transition {transition} does not exist. Does the alignment belong to the model?"))? +=
-                            probability;
+                            &probability;
+                        }
                     }
                 }
             }
-        }
 
-        Ok((self, probabilities).into())
+            Ok((self, probabilities).into())
+        }
     }
 }
 
-impl DiscoverAlignment for ProcessTree {
-    type T = StochasticProcessTree;
+mod tree {
+    use crate::{semantics::UnboundedSemantics, techniques::DiscoverAlignment};
+    use ebi_objects::{
+        anyhow::{anyhow, Result},
+        ebi_arithmetic::{Fraction, Recip, Zero},
+        ebi_objects::language_of_alignments::Move,
+        LogOfAlignments, ProcessTree, StochasticLanguageOfAlignments, StochasticProcessTree,
+    };
 
-    fn discover_alignment(self, alignments: &StochasticLanguageOfAlignments) -> Result<Self::T> {
-        if self.get_initial_state().is_none() {
-            return Ok(StochasticProcessTree::new_empty_language());
-        }
+    impl DiscoverAlignment<StochasticLanguageOfAlignments> for ProcessTree {
+        type T = StochasticProcessTree;
 
-        let mut probabilities: Vec<Fraction> = vec![Fraction::zero(); self.number_of_leaves()];
-        let mut termination_probability = Fraction::zero();
-
-        for (alignment, probability) in alignments {
-            termination_probability += probability;
-
-            //filter log moves
-            let mut it = alignment
-                .iter()
-                .filter(|movee| !matches!(movee, Move::LogMove { .. }))
-                .rev();
-
-            if let Some(movee) = it.next() {
-                //the last step should be termination
-                if let Move::SilentMove { transition } = movee {
-                    if *transition != self.number_of_leaves() {
-                        return Err(anyhow!("Last non-log move should be a terminating silent move. Does the alignment belong to the model?"));
-                    }
-                } else {
-                    return Err(anyhow!("Last non-log move should be a silent move. Does the alignment belong to the model?"));
-                }
+        fn discover_alignment(
+            self,
+            alignments: &StochasticLanguageOfAlignments,
+        ) -> Result<Self::T> {
+            if self.get_initial_state().is_none() {
+                return Ok(StochasticProcessTree::new_empty_language());
             }
 
-            for movee in it {
-                match movee {
+            let mut probabilities: Vec<Fraction> = vec![Fraction::zero(); self.number_of_leaves()];
+            let mut termination_probability = Fraction::zero();
+
+            for (alignment, probability) in alignments {
+                termination_probability += probability;
+
+                //filter log moves
+                let mut it = alignment
+                    .iter()
+                    .filter(|movee| !matches!(movee, Move::LogMove { .. }))
+                    .rev();
+
+                if let Some(movee) = it.next() {
+                    //the last step should be termination
+                    if let Move::SilentMove { transition } = movee {
+                        if *transition != self.number_of_leaves() {
+                            return Err(anyhow!("Last non-log move should be a terminating silent move. Does the alignment belong to the model?"));
+                        }
+                    } else {
+                        return Err(anyhow!("Last non-log move should be a silent move. Does the alignment belong to the model?"));
+                    }
+                }
+
+                for movee in it {
+                    match movee {
                     Move::LogMove { .. } => {}
                     Move::ModelMove { transition, .. }
                     | Move::SynchronousMove { transition, .. }
@@ -149,90 +269,232 @@ impl DiscoverAlignment for ProcessTree {
                             .ok_or_else(|| anyhow!("Transition {transition} does not exist. Does the alignment belong to the model?"))? +=
                             probability,
                 }
+                }
             }
-        }
 
-        StochasticProcessTree::try_from((self, probabilities, termination_probability))
+            StochasticProcessTree::try_from((self, probabilities, termination_probability))
+        }
+    }
+
+    impl DiscoverAlignment<LogOfAlignments> for ProcessTree {
+        type T = StochasticProcessTree;
+
+        fn discover_alignment(self, alignments: &LogOfAlignments) -> Result<Self::T> {
+            if self.get_initial_state().is_none() {
+                return Ok(StochasticProcessTree::new_empty_language());
+            }
+
+            let mut probabilities: Vec<Fraction> = vec![Fraction::zero(); self.number_of_leaves()];
+            let mut termination_probability = Fraction::zero();
+            let probability = Fraction::from(alignments.len()).recip();
+
+            for trace in alignments {
+                termination_probability += &probability;
+
+                //filter log moves
+                let mut it = trace
+                    .iter()
+                    .filter(|movee| !matches!(movee.amove(), Move::LogMove { .. }))
+                    .rev();
+
+                if let Some(movee) = it.next().map(|x| x.amove()) {
+                    //the last step should be termination
+                    if let Move::SilentMove { transition } = movee {
+                        if transition != self.number_of_leaves() {
+                            return Err(anyhow!("Last non-log move should be a terminating silent move. Does the alignment belong to the model?"));
+                        }
+                    } else {
+                        return Err(anyhow!("Last non-log move should be a silent move. Does the alignment belong to the model?"));
+                    }
+                }
+
+                for movee in it {
+                    match movee.amove() {
+                        Move::LogMove { .. } => {}
+                        Move::ModelMove { transition, .. }
+                        | Move::SynchronousMove { transition, .. }
+                        | Move::SilentMove { transition }=> *probabilities
+                                .get_mut(transition)
+                                .ok_or_else(|| anyhow!("Transition {transition} does not exist. Does the alignment belong to the model?"))? +=
+                                &probability,
+                    }
+                }
+            }
+
+            StochasticProcessTree::try_from((self, probabilities, termination_probability))
+        }
     }
 }
 
-impl DiscoverAlignment for DirectlyFollowsGraph {
-    type T = DirectlyFollowsGraph;
+mod dfg {
+    use crate::techniques::DiscoverAlignment;
+    use ebi_objects::{
+        anyhow::{anyhow, Result},
+        ebi_arithmetic::{Fraction, Recip, Zero},
+        ebi_objects::language_of_alignments::Move,
+        AutomatonSemantics, DirectlyFollowsGraph, LogOfAlignments, StochasticLanguageOfAlignments,
+    };
 
-    /// Replace the stochastic perspective of the DFG with one obtained from the alignments.
-    fn discover_alignment(
-        mut self,
-        alignments: &StochasticLanguageOfAlignments,
-    ) -> Result<Self::T> {
-        // set weights to zero
-        {
-            let (w, x, y, z) = self.weights_mut_unchecked();
-            w.for_each(|f| f.set_zero());
-            x.for_each(|f| f.set_zero());
-            y.for_each(|f| f.set_zero());
-            z.set_zero();
-        }
+    impl DiscoverAlignment<StochasticLanguageOfAlignments> for DirectlyFollowsGraph {
+        type T = DirectlyFollowsGraph;
 
-        for (alignment, probability) in alignments {
-            //filter log moves
-            let mut it = alignment
-                .iter()
-                .filter(|movee| !matches!(movee, Move::LogMove { .. }));
+        /// Replace the stochastic perspective of the DFG with one obtained from the alignments.
+        fn discover_alignment(
+            mut self,
+            alignments: &StochasticLanguageOfAlignments,
+        ) -> Result<Self::T> {
+            // set weights to zero
+            {
+                let (w, x, y, z) = self.weights_mut_unchecked();
+                w.for_each(|f| f.set_zero());
+                x.for_each(|f| f.set_zero());
+                y.for_each(|f| f.set_zero());
+                z.set_zero();
+            }
 
-            let mut last_activity;
+            for (alignment, probability) in alignments {
+                //filter log moves
+                let mut it = alignment
+                    .iter()
+                    .filter(|movee| !matches!(movee, Move::LogMove { .. }));
 
-            // first move
-            match it.next() {
-                Some(Move::SilentMove { transition }) if *transition == self.number_of_edges() => {
-                    //empty trace
-                    self.add_empty_trace_unchecked(probability);
-                    continue;
-                }
-                Some(Move::SynchronousMove { transition, .. })
-                | Some(Move::ModelMove { transition, .. }) => {
-                    //start activity
-                    let Some(start_activity) = self.transition_2_activity(*transition) else {
-                        return Err(anyhow!("Expected an activity."));
-                    };
+                let mut last_activity;
 
-                    last_activity = start_activity;
-                    self.add_start_activity_unchecked(start_activity, probability);
-                }
-                _ => {
-                    return Err(anyhow!(
-                        "Expected a non-log move. Does the alignment belong to the model?"
-                    ))
-                }
-            };
-
-            for movee in it {
-                match movee {
-                    Move::ModelMove { transition, .. }
-                    | Move::SynchronousMove { transition, .. } => {
-                        // normal move
-                        let Some(activity) = self.transition_2_activity(*transition) else {
+                // first move
+                match it.next() {
+                    Some(Move::SilentMove { transition })
+                        if *transition == self.number_of_edges() =>
+                    {
+                        //empty trace
+                        self.add_empty_trace_unchecked(probability);
+                        continue;
+                    }
+                    Some(Move::SynchronousMove { transition, .. })
+                    | Some(Move::ModelMove { transition, .. }) => {
+                        //start activity
+                        let Some(start_activity) = self.transition_2_activity(*transition) else {
                             return Err(anyhow!("Expected an activity."));
                         };
 
-                        *self
-                            .edge_weight_mut_unchecked(last_activity, activity)
-                            .ok_or_else(|| anyhow!("Expected an edge."))? += probability;
-
-                        last_activity = activity;
+                        last_activity = start_activity;
+                        self.add_start_activity_unchecked(start_activity, probability);
                     }
-                    Move::LogMove { .. } => {
-                        //filtered out before
-                        return Err(anyhow!("Unreachable."));
-                    }
-                    Move::SilentMove { .. } => {
-                        // this should be an end transition
-                        self.add_end_activity_unchecked(last_activity, probability);
+                    _ => {
+                        return Err(anyhow!(
+                            "Expected a non-log move. Does the alignment belong to the model?"
+                        ))
                     }
                 };
-            }
-        }
 
-        Ok(self)
+                for movee in it {
+                    match movee {
+                        Move::ModelMove { transition, .. }
+                        | Move::SynchronousMove { transition, .. } => {
+                            // normal move
+                            let Some(activity) = self.transition_2_activity(*transition) else {
+                                return Err(anyhow!("Expected an activity."));
+                            };
+
+                            *self
+                                .edge_weight_mut_unchecked(last_activity, activity)
+                                .ok_or_else(|| anyhow!("Expected an edge."))? += probability;
+
+                            last_activity = activity;
+                        }
+                        Move::LogMove { .. } => {
+                            //filtered out before
+                            return Err(anyhow!("Unreachable."));
+                        }
+                        Move::SilentMove { .. } => {
+                            // this should be an end transition
+                            self.add_end_activity_unchecked(last_activity, probability);
+                        }
+                    };
+                }
+            }
+
+            Ok(self)
+        }
+    }
+
+    impl DiscoverAlignment<LogOfAlignments> for DirectlyFollowsGraph {
+        type T = DirectlyFollowsGraph;
+
+        fn discover_alignment(mut self, alignments: &LogOfAlignments) -> Result<Self::T> {
+            // set weights to zero
+            {
+                let (w, x, y, z) = self.weights_mut_unchecked();
+                w.for_each(|f| f.set_zero());
+                x.for_each(|f| f.set_zero());
+                y.for_each(|f| f.set_zero());
+                z.set_zero();
+            }
+
+            let probability = Fraction::from(alignments.len()).recip();
+
+            for ltrace in alignments {
+                //filter log moves
+                let mut it = ltrace
+                    .iter()
+                    .filter(|movee| !matches!(movee.amove(), Move::LogMove { .. }));
+
+                let mut last_activity;
+
+                // first move
+                match it.next().map(|x| x.amove()) {
+                    Some(Move::SilentMove { transition })
+                        if transition == self.number_of_edges() =>
+                    {
+                        //empty trace
+                        self.add_empty_trace_unchecked(&probability);
+                        continue;
+                    }
+                    Some(Move::SynchronousMove { transition, .. })
+                    | Some(Move::ModelMove { transition, .. }) => {
+                        //start activity
+                        let Some(start_activity) = self.transition_2_activity(transition) else {
+                            return Err(anyhow!("Expected an activity."));
+                        };
+
+                        last_activity = start_activity;
+                        self.add_start_activity_unchecked(start_activity, &probability);
+                    }
+                    _ => {
+                        return Err(anyhow!(
+                            "Expected a non-log move. Does the alignment belong to the model?"
+                        ))
+                    }
+                };
+
+                for lmove in it {
+                    match lmove.amove() {
+                        Move::ModelMove { transition, .. }
+                        | Move::SynchronousMove { transition, .. } => {
+                            // normal move
+                            let Some(activity) = self.transition_2_activity(transition) else {
+                                return Err(anyhow!("Expected an activity."));
+                            };
+
+                            *self
+                                .edge_weight_mut_unchecked(last_activity, activity)
+                                .ok_or_else(|| anyhow!("Expected an edge."))? += &probability;
+
+                            last_activity = activity;
+                        }
+                        Move::LogMove { .. } => {
+                            //filtered out before
+                            return Err(anyhow!("Unreachable."));
+                        }
+                        Move::SilentMove { .. } => {
+                            // this should be an end transition
+                            self.add_end_activity_unchecked(last_activity, &probability);
+                        }
+                    };
+                }
+            }
+
+            Ok(self)
+        }
     }
 }
 

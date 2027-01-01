@@ -1096,6 +1096,20 @@ pub(crate) const FALLIBLE_TESTS: &'static [(&'static EbiCommand, &'static [&'sta
 				"object process tree#./testfiles/valid nested.ptml"			
 			]
 		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"*",
+				"object process tree#./testfiles/empty.ptree"			
+			]
+		),
+        (
+			&EBI_DISCOVER_ALIGNMENTS_TREE,
+			&[
+				"*",
+				"object process tree#./testfiles/empty_2.ptree"			
+			]
+		),
     (
         &EBI_SAMPLE_TRACES,
         &[

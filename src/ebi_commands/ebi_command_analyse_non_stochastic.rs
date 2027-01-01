@@ -125,6 +125,11 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_BOUNDED: EbiCommand = EbiCommand::Command {
                 object.bounded()?
             }
             EbiInput::Object(EbiObject::DirectlyFollowsGraph(object), _) => object.bounded()?,
+            EbiInput::Object(EbiObject::LanguageOfAlignments(object), _) => object.bounded()?,
+            EbiInput::Object(EbiObject::LogOfAlignments(object), _) => object.bounded()?,
+            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(object), _) => {
+                object.bounded()?
+            }
 
             EbiInput::Object(EbiObject::BusinessProcessModelAndNotation(_), _) => {
                 return Err(anyhow!("Cannot compute whether object is bounded."));
@@ -151,12 +156,6 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_BOUNDED: EbiCommand = EbiCommand::Command {
                 return Err(anyhow!("Cannot compute whether object is bounded."));
             }
             EbiInput::Object(EbiObject::Executions(_), _) => {
-                return Err(anyhow!("Cannot compute whether object is bounded."));
-            }
-            EbiInput::Object(EbiObject::LanguageOfAlignments(_), _) => {
-                return Err(anyhow!("Cannot compute whether object is bounded."));
-            }
-            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(_), _) => {
                 return Err(anyhow!("Cannot compute whether object is bounded."));
             }
             EbiInput::Object(EbiObject::ScalableVectorGraphics(_), _) => {
@@ -285,6 +284,9 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_ANY_TRACES: EbiCommand = EbiCommand::Comman
         &EbiInputType::Object(EbiObjectType::StochasticNondeterministicFiniteAutomaton),
         &EbiInputType::Object(EbiObjectType::StochasticLabelledPetriNet),
         &EbiInputType::Object(EbiObjectType::LabelledPetriNet),
+        &EbiInputType::Object(EbiObjectType::LanguageOfAlignments),
+        &EbiInputType::Object(EbiObjectType::LogOfAlignments),
+        &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments),
     ]],
     input_names: &["MODEL"],
     input_helps: &["The model."],
@@ -325,6 +327,15 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_ANY_TRACES: EbiCommand = EbiCommand::Comman
             EbiInput::Object(EbiObject::DirectlyFollowsModel(object), _) => object.any_traces()?,
             EbiInput::Object(EbiObject::StochasticDirectlyFollowsModel(object), _) => object.any_traces()?,
             EbiInput::Object(EbiObject::DirectlyFollowsGraph(object), _) => object.any_traces()?,
+             EbiInput::Object(EbiObject::LanguageOfAlignments(object), _) => {
+                object.any_traces()?
+            }
+            EbiInput::Object(EbiObject::LogOfAlignments(object), _) => {
+                object.any_traces()?
+            }
+            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(object), _) => {
+                object.any_traces()?
+            }
             //
             EbiInput::Object(EbiObject::BusinessProcessModelAndNotation(_), _) => {
                 return Err(anyhow!("Cannot compute whether object has traces."));
@@ -353,12 +364,6 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_ANY_TRACES: EbiCommand = EbiCommand::Comman
             EbiInput::Object(EbiObject::Executions(_), _) => {
                 return Err(anyhow!("Cannot compute whether object has traces."));
             }
-            EbiInput::Object(EbiObject::LanguageOfAlignments(_), _) => {
-                return Err(anyhow!("Cannot compute whether object has traces."));
-            }
-            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(_), _) => {
-                return Err(anyhow!("Cannot compute whether object has traces."));
-            }
             EbiInput::Object(EbiObject::ScalableVectorGraphics(_), _) => {
                 return Err(anyhow!("Cannot compute whether object has traces."));
             }
@@ -370,9 +375,9 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_ANY_TRACES: EbiCommand = EbiCommand::Comman
             }
         };
         if result {
-            log::debug!("The model cannot terminate and has an empty language.");
+            log::debug!("The object has an empty language.");
         } else {
-            log::debug!("The model can terminate and has traces.")
+            log::debug!("The object has a non-empty language.")
         }
         Ok(EbiOutput::Bool(result))
     },

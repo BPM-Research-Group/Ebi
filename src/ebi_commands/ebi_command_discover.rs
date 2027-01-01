@@ -4,7 +4,6 @@ use crate::{
     },
     ebi_traits::{EbiTraitEventLog, EbiTraitFiniteStochasticLanguage},
     helpers::ValidateAlignments,
-    semantics::UnboundedSemantics,
     techniques::{
         ConformanceNonStochasticAlign, DiscoverAlergia, DiscoverAlignment, DiscoverCIBDO,
         DiscoverDirectlyFollowsFiltering, DiscoverOccurrence, DiscoverRandom, DiscoverUniform,
@@ -14,8 +13,7 @@ use ebi_objects::{
     anyhow::{anyhow, Context},
     ebi_arithmetic::{ConstFraction, Fraction, Random},
     BusinessProcessModelAndNotation, DirectlyFollowsGraph, EbiObject, EbiObjectType,
-    HasActivityKey, LabelledPetriNet, ProcessTree, StochasticLabelledPetriNet,
-    StochasticProcessTree, TranslateActivityKey,
+    HasActivityKey, LabelledPetriNet, ProcessTree, TranslateActivityKey,
 };
 
 /// Discover a stochastic process model.
@@ -82,6 +80,38 @@ pub const EBI_DISCOVER_ALIGNMENTS: EbiCommand = EbiCommand::Group {
     children: &[&EBI_DISCOVER_ALIGNMENTS_BPMN, &EBI_DISCOVER_ALIGNMENTS_DFG, &EBI_DISCOVER_ALIGNMENTS_LPN, &EBI_DISCOVER_ALIGNMENTS_TREE],
 };
 
+macro_rules! discover_alignments_inner {
+    ($log:tt, $model:tt) => {
+        match $log {
+            EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(mut slang), _) => {
+                $model.translate_using_activity_key(slang.activity_key_mut());
+                let sali = $model
+                    .align_stochastic_language(slang.as_ref())
+                    .with_context(|| anyhow!("Computing alignments."))?;
+                $model.discover_alignment(&sali)
+            }
+            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
+                $model.translate_using_activity_key(sali.activity_key_mut());
+                $model
+                    .validate_stochastic_alignments(&sali)
+                    .with_context(|| {
+                        anyhow!("Validate that the alignments belong to this model.")
+                    })?;
+                $model.discover_alignment(&sali)
+            }
+            EbiInput::Object(EbiObject::LogOfAlignments(mut sali), _) => {
+                $model.translate_using_activity_key(sali.activity_key_mut());
+                $model.validate_log_of_alignments(&sali).with_context(|| {
+                    anyhow!("Validate that the alignments belong to this model.")
+                })?;
+                $model.discover_alignment(&sali)
+            }
+            _ => return Err(anyhow!("Unrecognised input.")),
+        }
+        .with_context(|| anyhow!("Discovering using alignments."))?
+    };
+}
+
 /// Give each transition a weight that matches the aligned occurrences of its label.
 pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
     name_short: "bpmn",
@@ -95,6 +125,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
     exact_arithmetic: true,
     input_types: &[
         &[
+            &EbiInputType::Object(EbiObjectType::LogOfAlignments),
             &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments),
             &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage)
         ],
@@ -108,29 +139,15 @@ pub const EBI_DISCOVER_ALIGNMENTS_BPMN: EbiCommand = EbiCommand::Command {
         "A business process model and notation with the control flow.",
     ],
     execute: |mut inputs, _| {
-        let sali_or_slang = inputs.remove(0);
-        let mut bpmn = inputs
+        let log = inputs.remove(0);
+        let mut model = inputs
             .remove(0)
             .to_type::<BusinessProcessModelAndNotation>()?;
 
-            //obtain alignments
-            let sali = match sali_or_slang{
-                EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                    bpmn.align_stochastic_language(slang.as_ref()).with_context(|| anyhow!("Computing alignments."))?
-                },
-                EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
-                    bpmn.translate_using_activity_key(sali.activity_key_mut());
-                    bpmn.validate_stochastic_alignments(&sali).with_context(|| anyhow!("Validate that the alignments belong to this model."))?;
-                    sali
-                },
-                _ => return Err(anyhow!("Unrecognised input."))
-            };
+        let smodel = discover_alignments_inner!(log, model);
 
         Ok(EbiOutput::Object(
-            EbiObject::StochasticBusinessProcessModelAndNotation(
-                bpmn.discover_alignment(&sali)
-                    .with_context(|| anyhow!("Discovering using alignments."))?,
-            ),
+            EbiObject::StochasticBusinessProcessModelAndNotation(smodel),
         ))
     },
     output_type: &EbiOutputType::ObjectType(
@@ -151,6 +168,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_DFG: EbiCommand = EbiCommand::Command {
     exact_arithmetic: true,
     input_types: &[
         &[
+            &EbiInputType::Object(EbiObjectType::LogOfAlignments),
             &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments),
             &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage)
         ],
@@ -164,29 +182,15 @@ pub const EBI_DISCOVER_ALIGNMENTS_DFG: EbiCommand = EbiCommand::Command {
         "A directly follows graph with the control flow (stochastics will be replaced).",
     ],
     execute: |mut inputs, _| {
-        let sali_or_slang = inputs.remove(0);
-        let mut dfg = inputs
+        let log = inputs.remove(0);
+        let mut model = inputs
             .remove(0)
             .to_type::<DirectlyFollowsGraph>()?;
 
-            //obtain alignments
-            let sali = match sali_or_slang{
-                EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                    dfg.align_stochastic_language(slang.as_ref()).with_context(|| anyhow!("Computing alignments."))?
-                },
-                EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
-                    dfg.translate_using_activity_key(sali.activity_key_mut());
-                    dfg.validate_stochastic_alignments(&sali).with_context(|| anyhow!("Validate that the alignments belong to this model."))?;
-                    sali
-                },
-                _ => return Err(anyhow!("Unrecognised input."))
-            };
+        let smodel = discover_alignments_inner!(log, model);
 
         Ok(EbiOutput::Object(
-            EbiObject::DirectlyFollowsGraph(
-                dfg.discover_alignment(&sali)
-                    .with_context(|| anyhow!("Discovering using alignments."))?,
-            ),
+            EbiObject::DirectlyFollowsGraph(smodel),
         ))
     },
     output_type: &EbiOutputType::ObjectType(
@@ -207,8 +211,9 @@ pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
     exact_arithmetic: true,
     input_types: &[
         &[
+            &EbiInputType::Object(EbiObjectType::LogOfAlignments),
+            &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments),
             &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage),
-            &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments)
         ],
         &[&EbiInputType::Object(EbiObjectType::LabelledPetriNet)],
     ],
@@ -218,29 +223,16 @@ pub const EBI_DISCOVER_ALIGNMENTS_LPN: EbiCommand = EbiCommand::Command {
         "A labelled Petri net with the control flow.",
     ],
     execute: |mut inputs, _| {
-        let sali_or_slang = inputs.remove(0);
-        let mut lpn = inputs.remove(0).to_type::<LabelledPetriNet>()?;
+        let log = inputs.remove(0);
+        let mut model = inputs
+            .remove(0)
+            .to_type::<LabelledPetriNet>()?;
 
-        if lpn.get_initial_marking().is_none() {
-            return Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(StochasticLabelledPetriNet::new_empty_language())));
-        }
+        let smodel = discover_alignments_inner!(log, model);
 
-        //obtain alignments
-        let sali = match sali_or_slang{
-            EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                lpn.align_stochastic_language(slang.as_ref()).with_context(|| anyhow!("Computing alignments."))?
-            },
-            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
-                lpn.translate_using_activity_key(sali.activity_key_mut());
-                lpn.validate_stochastic_alignments(&sali).with_context(|| anyhow!("Validate that the alignments belong to this net."))?;
-                sali
-            },
-            _ => return Err(anyhow!("Unrecognised input."))
-        };
-
-        Ok(EbiOutput::Object(EbiObject::StochasticLabelledPetriNet(
-            lpn.discover_alignment(&sali)?,
-        )))
+        Ok(EbiOutput::Object(
+            EbiObject::StochasticLabelledPetriNet(smodel),
+        ))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticLabelledPetriNet),
 };
@@ -258,6 +250,7 @@ pub const EBI_DISCOVER_ALIGNMENTS_TREE: EbiCommand = EbiCommand::Command {
     exact_arithmetic: true,
     input_types: &[
         &[
+            &EbiInputType::Object(EbiObjectType::LogOfAlignments),
             &EbiInputType::Trait(EbiTrait::FiniteStochasticLanguage),
             &EbiInputType::Object(EbiObjectType::StochasticLanguageOfAlignments)
         ],
@@ -269,29 +262,16 @@ pub const EBI_DISCOVER_ALIGNMENTS_TREE: EbiCommand = EbiCommand::Command {
         "A process tree with the control flow.",
     ],
     execute: |mut inputs, _| {
-        let sali_or_slang = inputs.remove(0);
-        let mut tree = inputs.remove(0).to_type::<ProcessTree>()?;
+        let log = inputs.remove(0);
+        let mut model = inputs
+            .remove(0)
+            .to_type::<ProcessTree>()?;
 
-        if tree.get_initial_state().is_none() {
-            return Ok(EbiOutput::Object(EbiObject::StochasticProcessTree(StochasticProcessTree::new_empty_language())));
-        }
+        let smodel = discover_alignments_inner!(log, model);
 
-        //obtain alignments
-        let sali = match sali_or_slang{
-            EbiInput::Trait(EbiTraitObject::FiniteStochasticLanguage(slang), _) => {
-                tree.align_stochastic_language(slang.as_ref()).with_context(|| anyhow!("Computing alignments."))?
-            },
-            EbiInput::Object(EbiObject::StochasticLanguageOfAlignments(mut sali), _) => {
-                tree.translate_using_activity_key(sali.activity_key_mut());
-                tree.validate_stochastic_alignments(&sali).with_context(|| anyhow!("Validate that the alignments belong to this tree."))?;
-                sali
-            },
-            _ => return Err(anyhow!("Unrecognised input."))
-        };
-
-        Ok(EbiOutput::Object(EbiObject::StochasticProcessTree(
-            tree.discover_alignment(&sali)?,
-        )))
+        Ok(EbiOutput::Object(
+            EbiObject::StochasticProcessTree(smodel),
+        ))
     },
     output_type: &EbiOutputType::ObjectType(EbiObjectType::StochasticProcessTree),
 };

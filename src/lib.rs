@@ -140,6 +140,7 @@ pub mod ebi_file_handlers {
     mod finite_stochastic_partially_ordered_language;
     mod labelled_petri_net;
     mod language_of_alignments;
+    mod log_of_alignments;
     mod lola_net;
     mod nondeterministic_finite_automaton;
     mod partially_ordered_workflow_language;
@@ -172,6 +173,7 @@ pub mod ebi_file_handlers {
     pub use finite_stochastic_partially_ordered_language::EBI_FINITE_STOCHASTIC_PARTIALLY_ORDERED_LANGUAGE;
     pub use labelled_petri_net::EBI_LABELLED_PETRI_NET;
     pub use language_of_alignments::EBI_LANGUAGE_OF_ALIGNMENTS;
+    pub use log_of_alignments::EBI_LOG_OF_ALIGNMENTS;
     pub use lola_net::EBI_LOLA_NET;
     pub use nondeterministic_finite_automaton::EBI_NONDETERMINISTIC_FINITE_AUTOMATON;
     pub use partially_ordered_workflow_language::EBI_PARTIALLY_ORDERED_WORKFLOW_LANGUAGE;

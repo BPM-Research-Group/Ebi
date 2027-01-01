@@ -1610,6 +1610,12 @@ pub enum EbiObjectImporter {
         &'static [ImporterParameter],
     ),
 
+    /// Importer of an [ebi_objects::LogOfAlignments] object.
+    LogOfAlignments(
+        fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
+        &'static [ImporterParameter],
+    ),
+
     /// Importer of an [ebi_objects::DeterministicFiniteAutomaton] object.
     DeterministicFiniteAutomaton(
         fn(&mut dyn BufRead, &ImporterParameterValues) -> Result<EbiObject>,
@@ -1696,6 +1702,7 @@ impl EbiObjectImporter {
                 EbiObjectType::StochasticLabelledPetriNet
             }
             EbiObjectImporter::LanguageOfAlignments(_, _) => EbiObjectType::LanguageOfAlignments,
+            EbiObjectImporter::LogOfAlignments(_, _) => EbiObjectType::LogOfAlignments,
             EbiObjectImporter::StochasticLanguageOfAlignments(_, _) => {
                 EbiObjectType::StochasticLanguageOfAlignments
             }
@@ -1742,6 +1749,7 @@ impl EbiObjectImporter {
             }
             EbiObjectImporter::StochasticLabelledPetriNet(_, parameters) => parameters,
             EbiObjectImporter::LanguageOfAlignments(_, parameters) => parameters,
+            EbiObjectImporter::LogOfAlignments(_, parameters) => parameters,
             EbiObjectImporter::DeterministicFiniteAutomaton(_, parameters) => parameters,
             EbiObjectImporter::NondeterministicFiniteAutomaton(_, parameters) => parameters,
             EbiObjectImporter::ProcessTree(_, parameters) => parameters,
@@ -1785,6 +1793,7 @@ impl EbiObjectImporter {
             EbiObjectImporter::StochasticNondeterministicFiniteAutomaton(importer, _) => *importer,
             EbiObjectImporter::StochasticLabelledPetriNet(importer, _) => *importer,
             EbiObjectImporter::LanguageOfAlignments(importer, _) => *importer,
+            EbiObjectImporter::LogOfAlignments(importer, _) => *importer,
             EbiObjectImporter::StochasticLanguageOfAlignments(importer, _) => *importer,
             EbiObjectImporter::DeterministicFiniteAutomaton(importer, _) => *importer,
             EbiObjectImporter::NondeterministicFiniteAutomaton(importer, _) => *importer,

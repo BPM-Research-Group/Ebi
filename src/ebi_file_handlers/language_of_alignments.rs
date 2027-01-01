@@ -26,6 +26,7 @@ pub const EBI_LANGUAGE_OF_ALIGNMENTS: EbiFileHandler = EbiFileHandler {
     object_exporters: &[
         EbiObjectExporter::LanguageOfAlignments(LanguageOfAlignments::export_from_object),
         EbiObjectExporter::StochasticLanguageOfAlignments(LanguageOfAlignments::export_from_object),
+        EbiObjectExporter::LogOfAlignments(LanguageOfAlignments::export_from_object),
     ],
     object_exporters_fallible: &[],
     java_object_handlers: &[],

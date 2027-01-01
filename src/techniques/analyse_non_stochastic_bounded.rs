@@ -1,4 +1,4 @@
-use crate::{ebi_framework::Displayable, semantics::UnboundedSemantics};
+use crate::semantics::UnboundedSemantics;
 use ebi_objects::{
     anyhow::Result,
     ebi_objects::{
@@ -8,28 +8,24 @@ use ebi_objects::{
     },
     DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel, EventLog,
     EventLogPython, EventLogTraceAttributes, EventLogXes, FiniteLanguage, FiniteStochasticLanguage,
-    FiniteStochasticPartiallyOrderedLanguage, LPNMarking, LabelledPetriNet,
-    NondeterministicFiniteAutomaton, ProcessTree, StochasticDeterministicFiniteAutomaton,
-    StochasticDirectlyFollowsModel, StochasticLabelledPetriNet,
-    StochasticNondeterministicFiniteAutomaton, StochasticProcessTree, TreeMarking,
+    FiniteStochasticPartiallyOrderedLanguage, LPNMarking, LabelledPetriNet, LanguageOfAlignments,
+    LogOfAlignments, NondeterministicFiniteAutomaton, ProcessTree,
+    StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
+    StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
+    StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
 };
 use fnv::FnvBuildHasher;
 use std::collections::{hash_map::Entry, HashMap};
 
 /// Compute whether the struct has a bounded state space.
 pub trait AnalyseNonStochasticIsBounded {
-    /// The state on which the analyses function.
-    type LivState: Displayable;
-
     /// Returns whether the model has a bounded state space.
     fn bounded(&self) -> Result<bool>;
 }
 
-macro_rules! for_TreeMarking {
+macro_rules! always_true {
     ($t:ty) => {
         impl AnalyseNonStochasticIsBounded for $t {
-            type LivState = TreeMarking;
-
             fn bounded(&self) -> Result<bool> {
                 Ok(true)
             }
@@ -40,8 +36,6 @@ macro_rules! for_TreeMarking {
 macro_rules! for_LPNMarking {
     ($t:ident) => {
         impl AnalyseNonStochasticIsBounded for $t {
-            type LivState = ebi_objects::LPNMarking;
-
             fn bounded(&self) -> Result<bool> {
                 let mut graph = CoverabilityGraph::new();
                 let mut queue;
@@ -143,40 +137,31 @@ impl CoverabilityGraph {
     }
 }
 
-macro_rules! usize {
-    ($t:ident) => {
-        impl AnalyseNonStochasticIsBounded for $t {
-            type LivState = usize;
-
-            fn bounded(&self) -> Result<bool> {
-                Ok(true)
-            }
-        }
-    };
-}
-
-usize!(StochasticDeterministicFiniteAutomaton);
-usize!(StochasticNondeterministicFiniteAutomaton);
-usize!(NondeterministicFiniteAutomaton);
-usize!(DeterministicFiniteAutomaton);
-usize!(DirectlyFollowsModel);
-usize!(StochasticDirectlyFollowsModel);
-usize!(FiniteLanguage);
-usize!(EventLog);
-usize!(EventLogCsv);
-usize!(EventLogEventAttributes);
-usize!(EventLogOcel);
-usize!(EventLogPython);
-usize!(EventLogTraceAttributes);
-usize!(EventLogXes);
-usize!(FiniteStochasticLanguage);
-usize!(DirectlyFollowsGraph);
-usize!(FiniteStochasticPartiallyOrderedLanguage);
+always_true!(StochasticDeterministicFiniteAutomaton);
+always_true!(StochasticNondeterministicFiniteAutomaton);
+always_true!(NondeterministicFiniteAutomaton);
+always_true!(DeterministicFiniteAutomaton);
+always_true!(DirectlyFollowsModel);
+always_true!(StochasticDirectlyFollowsModel);
+always_true!(FiniteLanguage);
+always_true!(EventLog);
+always_true!(EventLogCsv);
+always_true!(EventLogEventAttributes);
+always_true!(EventLogOcel);
+always_true!(EventLogPython);
+always_true!(EventLogTraceAttributes);
+always_true!(EventLogXes);
+always_true!(LanguageOfAlignments);
+always_true!(LogOfAlignments);
+always_true!(StochasticLanguageOfAlignments);
+always_true!(FiniteStochasticLanguage);
+always_true!(DirectlyFollowsGraph);
+always_true!(FiniteStochasticPartiallyOrderedLanguage);
 for_LPNMarking!(LabelledPetriNet);
 for_LPNMarking!(StochasticLabelledPetriNet);
-for_TreeMarking!(ProcessTree);
-for_TreeMarking!(StochasticProcessTree);
-for_TreeMarking!(PartiallyOrderedWorkflowLanguage);
+always_true!(ProcessTree);
+always_true!(StochasticProcessTree);
+always_true!(PartiallyOrderedWorkflowLanguage);
 
 #[cfg(test)]
 mod tests {

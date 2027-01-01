@@ -1,5 +1,5 @@
 use crate::{
-    ebi_framework::Displayable, semantics::UnboundedSemantics,
+    semantics::UnboundedSemantics,
     techniques::analyse_non_stochastic_livelock::AnalyseNonStochasticIsPartOfLivelock,
 };
 use ebi_objects::{
@@ -10,51 +10,40 @@ use ebi_objects::{
         event_log_ocel::EventLogOcel,
         partially_ordered_workflow_language::PartiallyOrderedWorkflowLanguage,
     },
-    AutomatonState, DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel,
-    EventLog, EventLogPython, EventLogTraceAttributes, EventLogXes, FiniteLanguage,
-    FiniteStochasticLanguage, FiniteStochasticPartiallyOrderedLanguage, LabelledPetriNet,
-    NondeterministicFiniteAutomaton, NumberOfTraces, ProcessTree,
+    DeterministicFiniteAutomaton, DirectlyFollowsGraph, DirectlyFollowsModel, EventLog,
+    EventLogPython, EventLogTraceAttributes, EventLogXes, FiniteLanguage, FiniteStochasticLanguage,
+    FiniteStochasticPartiallyOrderedLanguage, LabelledPetriNet, LanguageOfAlignments,
+    LogOfAlignments, NondeterministicFiniteAutomaton, NumberOfTraces, ProcessTree,
     StochasticDeterministicFiniteAutomaton, StochasticDirectlyFollowsModel,
-    StochasticLabelledPetriNet, StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
-    TreeMarking,
+    StochasticLabelledPetriNet, StochasticLanguageOfAlignments,
+    StochasticNondeterministicFiniteAutomaton, StochasticProcessTree,
 };
 
 /// Compute whether the struct expresses any traces.
 pub trait HasAnyTraces {
-    /// The state type on which the analyses function.
-    type LivState: Displayable;
-
     /// Returns whether the object has any traces.
     fn any_traces(&self) -> Result<bool>;
 }
 
 impl HasAnyTraces for ProcessTree {
-    type LivState = TreeMarking;
-
     fn any_traces(&self) -> Result<bool> {
         Ok(self.get_initial_state().is_none()) //an empty tree has no traces, otherwise a tree has traces
     }
 }
 
 impl HasAnyTraces for StochasticProcessTree {
-    type LivState = TreeMarking;
-
     fn any_traces(&self) -> Result<bool> {
         Ok(self.get_initial_state().is_none()) //an empty tree has no traces, otherwise a tree has traces
     }
 }
 
 impl HasAnyTraces for PartiallyOrderedWorkflowLanguage {
-    type LivState = TreeMarking;
-
     fn any_traces(&self) -> Result<bool> {
         Ok(self.get_initial_state().is_none()) //an empty tree has no traces, otherwise a tree has traces
     }
 }
 
 impl HasAnyTraces for EventLogOcel {
-    type LivState = usize;
-
     fn any_traces(&self) -> Result<bool> {
         Ok(
             !Self::get_relevant_objects(&self.rust4pm_log.objects, &self.case_object_type)
@@ -66,10 +55,18 @@ impl HasAnyTraces for EventLogOcel {
 macro_rules! lang {
     ($t:ident) => {
         impl HasAnyTraces for $t {
-            type LivState = usize;
-
             fn any_traces(&self) -> Result<bool> {
                 Ok(!self.number_of_traces().is_zero())
+            }
+        }
+    };
+}
+
+macro_rules! is_empty {
+    ($t:ident) => {
+        impl HasAnyTraces for $t {
+            fn any_traces(&self) -> Result<bool> {
+                Ok(!self.is_empty())
             }
         }
     };
@@ -79,8 +76,6 @@ macro_rules! lpn {
     ($t:ident) => {
         /// This implementation is incomplete.
         impl HasAnyTraces for $t {
-            type LivState = ebi_objects::LPNMarking;
-
             /// This implementation is incomplete.
             fn any_traces(&self) -> Result<bool> {
                 if let Some(initial_state) = self.get_initial_state() {
@@ -98,8 +93,6 @@ macro_rules! lpn {
 macro_rules! dfm {
     ($t:ident) => {
         impl HasAnyTraces for $t {
-            type LivState = AutomatonState;
-
             fn any_traces(&self) -> Result<bool> {
                 if let Some(initial_state) = self.get_initial_state() {
                     //If the initial state is not a livelock, the model has traces.
@@ -131,17 +124,18 @@ dfm!(DirectlyFollowsModel);
 dfm!(StochasticDirectlyFollowsModel);
 dfm!(DirectlyFollowsGraph);
 dfm!(NondeterministicFiniteAutomaton);
+is_empty!(LanguageOfAlignments);
+is_empty!(LogOfAlignments);
+is_empty!(StochasticLanguageOfAlignments);
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
-
+    use crate::techniques::analyse_non_stochastic_any_traces::HasAnyTraces;
     use ebi_objects::{
         DeterministicFiniteAutomaton, FiniteStochasticLanguage, LabelledPetriNet, ProcessTree,
         StochasticDeterministicFiniteAutomaton, StochasticLabelledPetriNet,
     };
-
-    use crate::techniques::analyse_non_stochastic_any_traces::HasAnyTraces;
+    use std::fs;
 
     #[test]
     fn any_traces_tree() {
