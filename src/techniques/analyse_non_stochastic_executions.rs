@@ -26,18 +26,12 @@ use std::{
 pub trait AnalyseNonStochasticFindExecutions {
     /// Compute the executions of the event log on the model.
     ///
-    /// The log and model will be translated (see [ActivityKey]).
-    fn find_executions(
-        &mut self,
-        log: &mut dyn EbiTraitEventLogEventAttributes,
-    ) -> Result<Executions>;
+    /// It is the responsibility of the caller to ensure the log and model use the same [ActivityKey].
+    fn find_executions(&self, log: &dyn EbiTraitEventLogEventAttributes) -> Result<Executions>;
 }
 
 impl AnalyseNonStochasticFindExecutions for EbiTraitSemantics {
-    fn find_executions(
-        &mut self,
-        log: &mut dyn EbiTraitEventLogEventAttributes,
-    ) -> Result<Executions> {
+    fn find_executions(&self, log: &dyn EbiTraitEventLogEventAttributes) -> Result<Executions> {
         match self {
             EbiTraitSemantics::AutomatonState(sem) => sem.find_executions(log),
             EbiTraitSemantics::Marking(sem) => sem.find_executions(log),
@@ -54,10 +48,7 @@ where
     T: UnboundedSemantics<SemState = State, AliState = State> + Send + Sync + ?Sized,
     State: Displayable,
 {
-    fn find_executions(
-        &mut self,
-        log: &mut dyn EbiTraitEventLogEventAttributes,
-    ) -> Result<Executions> {
+    fn find_executions(&self, log: &dyn EbiTraitEventLogEventAttributes) -> Result<Executions> {
         if self.get_initial_state().is_none() {
             return Err(anyhow!(
                 "Model has the empty language, and can therefore not be aligned."
@@ -69,8 +60,6 @@ where
         let error: Arc<Mutex<Option<Error>>> = Arc::new(Mutex::new(None));
         let resource_key = Arc::new(Mutex::new(ActivityKey::default()));
         let attibute_key = Arc::new(Mutex::new(log.attribute_key().clone()));
-
-        self.translate_using_activity_key(log.activity_key_mut());
 
         let trace_executions = log
             .par_iter_traces()
@@ -763,8 +752,8 @@ mod tests {
     use ebi_objects::{
         ebi_arithmetic::is_exact_globally,
         ebi_objects::event_log_event_attributes::EventLogEventAttributes, Executions,
-        LabelledPetriNet, StochasticDeterministicFiniteAutomaton,
-        StochasticNondeterministicFiniteAutomaton,
+        HasActivityKey, LabelledPetriNet, StochasticDeterministicFiniteAutomaton,
+        StochasticNondeterministicFiniteAutomaton, TranslateActivityKey,
     };
     use std::fs;
 
@@ -780,6 +769,8 @@ mod tests {
 
         let out = fs::read_to_string("testfiles/a-b.exs").unwrap();
 
+        model.translate_using_activity_key(log.activity_key_mut());
+
         let x = model.find_executions(&mut log).unwrap();
 
         assert_eq!(out, x.to_string());
@@ -794,6 +785,8 @@ mod tests {
         let lpn = fin2.parse::<LabelledPetriNet>().unwrap();
 
         let mut sem = lpn.to_semantics_trait();
+
+        sem.translate_using_activity_key(log.activity_key_mut());
         let executions = sem.find_executions(&mut log).unwrap();
 
         println!("{}", executions);
@@ -818,6 +811,7 @@ mod tests {
             .parse::<StochasticNondeterministicFiniteAutomaton>()
             .unwrap();
 
+        model.translate_using_activity_key(log.activity_key_mut());
         model.find_executions(&mut log).unwrap();
     }
 

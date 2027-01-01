@@ -12,7 +12,7 @@ use crate::{
         AnalyseNonStochasticIsBounded, AnalyseNonStochasticMedoidNonStochastic, HasAnyTraces,
     },
 };
-use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType};
+use ebi_objects::{anyhow::anyhow, EbiObject, EbiObjectType, TranslateActivityKey};
 use std::io::Write;
 
 /// Analyse a language without considering a stochastic perspective.
@@ -246,6 +246,8 @@ pub const EBI_ANALYSE_NON_STOCHASTIC_EXECUTIONS: EbiCommand = EbiCommand::Comman
     execute: |mut objects, _| {
         let mut log = objects.remove(0).to_type::<dyn EbiTraitEventLogEventAttributes>()?;
         let mut model = objects.remove(0).to_type::<EbiTraitSemantics>()?;
+
+        model.translate_using_activity_key(log.activity_key_mut());
 
         let result = model.find_executions(log.as_mut())?;
 
