@@ -24,12 +24,7 @@ use process_mining::core::event_data::case_centric::AttributeValue;
 ///
 /// For documentation on Ebi traits and mathematical definitions, please refer to the [manual](https://github.com/BPM-Research-Group/Ebi/releases/latest/download/manual.pdf).
 pub trait EbiTraitEventLogEventAttributes:
-    EbiTraitEventLog
-    + EventAttributes
-    + HasAttributeKey
-    + IntoEventAttributeIterator
-    + EventAttributes
-    + Send
+    EbiTraitEventLog + EventAttributes + HasAttributeKey + IntoEventAttributeIterator + Send
 {
     /// Remove traces for which the function returns false.
     ///

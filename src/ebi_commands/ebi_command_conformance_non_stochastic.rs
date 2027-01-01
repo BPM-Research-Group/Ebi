@@ -2,7 +2,10 @@ use crate::{
     ebi_framework::{
         EbiCommand, EbiInput, EbiInputType, EbiOutput, EbiOutputType, EbiTrait, EbiTraitObject,
     },
-    ebi_traits::{EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage, EbiTraitSemantics},
+    ebi_traits::{
+        EbiTraitEventLogEventAttributes, EbiTraitFiniteLanguage, EbiTraitFiniteStochasticLanguage,
+        EbiTraitSemantics,
+    },
     helpers::ValidateAlignments,
     techniques::{
         conformance_non_stochastic_align::AlignmentAlgorithm, ConformanceNonStochasticAlign,
@@ -27,6 +30,7 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC: EbiCommand = EbiCommand::Group {
         &EBI_CONFORMANCE_NON_STOCHASTIC_ALIGNMENTS,
         &EBI_CONFORMANCE_NON_STOCHASTIC_ESCAPING_EDGES_PRECISION,
         &EBI_CONFORMANCE_NON_STOCHASTIC_FITTING_TRACES,
+        &EBI_CONFORMANCE_NON_STOCHASTIC_LOG_ALIGNMENTS,
         &EBI_CONFORMANCE_NON_STOCHASTIC_SET_ALIGNMENTS,
         &EBI_CONFORMANCE_NON_STOCHASTIC_TRACE_FITNESS,
     ],
@@ -151,6 +155,46 @@ pub const EBI_CONFORMANCE_NON_STOCHASTIC_FITTING_TRACES: EbiCommand = EbiCommand
         Ok(EbiOutput::Fraction(alignments.fitting_traces()))
     },
     output_type: &EbiOutputType::Fraction,
+};
+
+/// Compute alignments.
+pub const EBI_CONFORMANCE_NON_STOCHASTIC_LOG_ALIGNMENTS: EbiCommand = EbiCommand::Command {
+    name_short: "lali",
+    name_long: Some("log-alignments"),
+    explanation_short: "Compute alignments as a log.",
+    explanation_long: Some(
+        "Compute log-alignments (that is, the output is a log).\nThe model must be able to terminate (that is, reach a deadlock state) and its number of states must be bounded.",
+    ),
+    latex_link: Some(
+        "If the model is a process tree that is free of duplicated activity labels, alignments will be computed using~\\cite{DBLP:conf/icpm/SchwanenPA24}.
+        Otherwise, alignments are computed according to the method described by Adriansyah~\\cite{DBLP:conf/edoc/AdriansyahDA11}.
+
+        Every deadlock is considered to be an accepting state (or final marking).
+        For Petri nets, this may lead to different outcomes compared to other alignment computing tools, where an explicit final marking must be given.
+        For sound workflow nets, process trees and automata, Ebi yields however equivalent alignments.
+
+        By default, all traces are computed concurrently on all CPU cores. 
+        If this requires too much RAM, please consider applying some speed tricks~\\ref{speedtrick:multithreaded} in Section~\\ref{sec:speedtricks} to reduce the number of CPU cores utilised.",
+    ),
+    cli_command: None,
+    exact_arithmetic: true,
+    input_types: &[
+        &[&EbiInputType::Trait(EbiTrait::EventLogEventAttributes)],
+        &[&EbiInputType::Trait(EbiTrait::Semantics)],
+    ],
+    input_names: &["LOG", "MODEL"],
+    input_helps: &["The event log.", "The model."],
+    execute: |mut objects, _| {
+        let mut log = objects.remove(0).to_type::<dyn EbiTraitEventLogEventAttributes>()?;
+        let mut model = objects.remove(0).to_type::<EbiTraitSemantics>()?;
+
+        model.translate_using_activity_key(log.activity_key_mut());
+
+        let result = model.align_log_event_attributes(log.as_ref())?;
+
+        Ok(EbiOutput::Object(EbiObject::LogOfAlignments(result)))
+    },
+    output_type: &EbiOutputType::ObjectType(EbiObjectType::LogOfAlignments),
 };
 
 /// Compute alignments as a set.

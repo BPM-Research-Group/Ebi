@@ -10,12 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Discover alignments for DirectlyFollowsGraph.
+- The object `LogOfAlignments` is an aligned log with trace and event attributes. Such a log can be obtained using alignments, and it can be used to perform stochastic alignment-based discovery.
 
 ### Changed
 
 - EbiInput now carries an EbiInputSource, which indicates where the input was derived from, such as the file name and the ImporterParameterValues.
 - Importing has been revamped to allow importing objects by providing ImporterParameters. Importing methods are now consistently called `try_read`, `try_read_cli` and `try_read_default`.
-- Policy from now on is that a technique should not require &mut if it is not expected to change its input(s). A consequence is that if there are multiple inputs, it is the responsibility of the caller to ensure they use the same ActivityKey (the Ebi command should thus do this). This removes the need for &mut, which allows the use of these techniques in Arc settings. 
+- Policy from now on is that a technique should not require &mut if it is not expected to change its input(s). A consequence is that if there are multiple inputs, it is the responsibility of the caller to ensure they use the same ActivityKey (the Ebi command should thus do this). This removes the need for &mut, which allows the use of these techniques in Arc settings, and should be more efficient in chains of techniques.
 
 ## [0.3.42] - 2026-12-20
 
